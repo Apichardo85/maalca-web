@@ -36,9 +36,18 @@ function splitDescription(html?: string | null): { headline: string | null; rest
   return m ? { headline: m[1], rest: m[2] } : { headline: plain.length <= 180 ? plain : null, rest: plain.length <= 180 ? null : plain };
 }
 
+/** Las entidades que deja el texto plano del editor ("Luces &amp; Sombras" → "Luces & Sombras"). */
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
 /** Sinopsis en una o dos líneas para las tarjetas (texto plano, cortado en palabra). */
 function excerpt(html: string | null, max = 170): string | null {
-  const plain = stripRichTextToPlain(html ?? '').replace(/\s+/g, ' ').trim();
+  const plain = decodeEntities(stripRichTextToPlain(html ?? '')).replace(/\s+/g, ' ').trim();
   if (!plain) return null;
   if (plain.length <= max) return plain;
   return plain.slice(0, plain.lastIndexOf(' ', max)) + '…';
@@ -155,7 +164,7 @@ export function CreatorTemplate({ business, items, capabilities }: PublicTemplat
                     )}
                     <div style={{ flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
                       <span style={{ alignSelf: 'flex-start', fontFamily: FONT.mono, fontSize: 13, color: CW.night, background: full ? CW.open : CW.gold, padding: '5px 10px', borderRadius: 2 }}>
-                        {full ? t('completa', 'complete') : t('muestra', 'sample')} · {readableLabel(w, lang)}
+                        {w.freeUntil ? readableLabel(w, lang) : full ? t('completa · gratis', 'complete · free') : readableLabel(w, lang)}
                       </span>
                       <span style={{ fontFamily: FONT.display, fontSize: 32, lineHeight: 1.1 }}>{workTitle(w, lang)}</span>
                       <span style={{ fontFamily: FONT.mono, fontSize: 14, color: CW.muted }}>{[kindLabel(w.kind, lang), w.year].filter(Boolean).join(' · ')}</span>
@@ -344,7 +353,7 @@ function ShelfBook({ work, href, lang, logoUrl }: { work: PublicWorkSummary; hre
       ? { text: readableLabel(work, lang), color: CW.open }
       : work.readableNow === 'sample'
         ? { text: sells ? t('muestra · a la venta', 'sample · for sale') : t('muestra gratis', 'free sample'), color: CW.gold }
-        : { text: sells ? t('a la venta', 'for sale') : kindLabel(work.kind, lang), color: CW.locked };
+        : { text: sells ? t('a la venta', 'for sale') : kindLabel(work.kind, lang), color: sells ? CW.locked : CW.muted };
   const body = (
     <>
       {cover ? (
