@@ -294,6 +294,40 @@ export const IMPRINT_STATUS_LABELS: Record<ImprintContractStatus, { es: string; 
   ended: { es: 'Terminado', en: 'Ended' },
 };
 
+/** Invitación por correo del sello (autor sin espacio todavía). */
+export interface ImprintInvitation {
+  id: string;
+  email: string;
+  name: string | null;
+  status: 'pending' | 'claimed' | 'revoked';
+  royaltyEbookPercent: number;
+  royaltyPrintPercent: number;
+  rights: ImprintRight[];
+  startsOn: string | null;
+  endsOn: string | null;
+  notes: string | null;
+  createdAt: string;
+  lastSentAt: string | null;
+  claimedAt: string | null;
+  contractId: string | null;
+}
+
+/** Lo que ve quien abre el enlace de la invitación (/editorial/invitacion/{token}). */
+export interface PublicImprintInvitation {
+  status: 'pending' | 'claimed' | 'revoked';
+  imprintName: string;
+  imprintSlug: string;
+  imprintLogoUrl: string | null;
+  invitedName: string | null;
+  royaltyEbookPercent: number;
+  royaltyPrintPercent: number;
+  rights: ImprintRight[];
+  startsOn: string | null;
+  endsOn: string | null;
+  notes: string | null;
+  claimedAuthorSlug: string | null;
+}
+
 export interface ImprintContract {
   id: string;
   imprintId: string;

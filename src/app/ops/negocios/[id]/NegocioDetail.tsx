@@ -7,6 +7,7 @@ import { useOpsCanManage } from '../../OpsRoleContext';
 import type { OpsAffiliate, OpsNote } from '../../types';
 import { MODULE_CATALOG, isModuleRelevant } from '@/lib/module-catalog';
 import { AddOnsControl } from './AddOnsControl';
+import { EditorialImprintControl } from './EditorialImprintControl';
 
 // Mismo catálogo que ModulesContent.tsx (la vitrina del dueño en /space) — un módulo nuevo se
 // define una sola vez en src/lib/module-catalog.ts y aparece acá automáticamente, con
@@ -387,6 +388,7 @@ export function NegocioDetail({
                 {a.screensOnly ? 'Solo pantallas · sin setup ✓' : 'Solo pantallas (sin setup)'}
               </button>
               {canManage && <CorporateControl affiliateId={a.id} />}
+              {canManage && businessTypeKey === 'publisher' && <EditorialImprintControl affiliateId={a.id} />}
               <button
                 onClick={() => setStatus({ isFeatured: !a.isFeatured })}
                 disabled={busy}

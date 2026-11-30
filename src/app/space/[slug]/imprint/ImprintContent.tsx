@@ -15,6 +15,7 @@ import { DirectSalePanel } from '../works/DirectSalePanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
 import { CollectionsPanel } from './CollectionsPanel';
 import {
+  type ImprintInvitation,
   IMPRINT_RIGHTS, IMPRINT_STATUS_LABELS, WORK_KIND_LABELS, workCover,
   type ImprintCollection, type ImprintContract, type ImprintContractTerms, type ImprintRight, type ImprintWork,
 } from '@/lib/creator';
@@ -89,6 +90,11 @@ export function ImprintContent({ slug }: { slug: string }) {
   // Formulario: null = cerrado; { id: null } = invitar; { id } = editar términos de una invitación.
   const [editing, setEditing] = useState<{ id: string | null } | null>(null);
   const [authorSlug, setAuthorSlug] = useState('');
+  // Invitar por la dirección de un espacio que ya existe, o por correo a quien todavía no tiene espacio.
+  const [inviteBy, setInviteBy] = useState<'space' | 'email'>('space');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteName, setInviteName] = useState('');
+  const [invitations, setInvitations] = useState<ImprintInvitation[]>([]);
   const [terms, setTerms] = useState<TermsForm>(emptyTerms);
   const [saving, setSaving] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState<string | null>(null);
@@ -96,11 +102,13 @@ export function ImprintContent({ slug }: { slug: string }) {
   const [collections, setCollections] = useState<ImprintCollection[]>([]);
 
   async function load() {
-    const [a, w, c] = await Promise.all([
+    const [a, w, c, inv] = await Promise.all([
       api<ImprintContract[]>(`${base}/authors`),
       api<ImprintWork[]>(`${base}/works`),
       api<ImprintCollection[]>(`${base}/collections`),
+      api<ImprintInvitation[]>(`${base}/invitations`),
     ]);
+    if (inv.ok && Array.isArray(inv.data)) setInvitations(inv.data);
     if (a.ok && Array.isArray(a.data)) setContracts(a.data);
     if (w.ok && Array.isArray(w.data)) setWorks(w.data);
     if (c.ok && Array.isArray(c.data)) setCollections(c.data);
@@ -113,6 +121,9 @@ export function ImprintContent({ slug }: { slug: string }) {
   function startInvite() {
     setEditing({ id: null });
     setAuthorSlug('');
+    setInviteBy('space');
+    setInviteEmail('');
+    setInviteName('');
     setTerms(emptyTerms);
   }
 
@@ -127,6 +138,21 @@ export function ImprintContent({ slug }: { slug: string }) {
     if (!editing) return;
     setSaving(true);
     const payload = termsPayload(terms);
+    if (!editing.id && inviteBy === 'email') {
+      const r = await api<ImprintInvitation>(`${base}/invitations`, { method: 'POST', body: JSON.stringify({ email: inviteEmail.trim(), name: inviteName.trim() || null, ...payload }) });
+      setSaving(false);
+      if (!r.ok || !r.data) {
+        toast.error(r.error && r.error !== 'network' ? r.error : getText('No se pudo enviar la invitación.', 'Could not send the invitation.'));
+        return;
+      }
+      const inv = r.data;
+      setInvitations((prev) => [inv, ...prev]);
+      setEditing(null);
+      toast.success(inv.lastSentAt
+        ? getText(`Invitación enviada a ${inv.email}.`, `Invitation sent to ${inv.email}.`)
+        : getText('Invitación guardada, pero el correo no salió. Reenvíala desde la lista.', 'Invitation saved, but the email did not go out. Resend it from the list.'));
+      return;
+    }
     const res = editing.id
       ? await api<ImprintContract>(`${base}/authors/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload) })
       : await api<ImprintContract>(`${base}/authors`, { method: 'POST', body: JSON.stringify({ authorSlug, ...payload }) });
@@ -222,20 +248,47 @@ export function ImprintContent({ slug }: { slug: string }) {
             <h2 className="text-base font-bold">
               {editing.id ? getText('Términos de la invitación', 'Invitation terms') : getText('Invitar autor', 'Invite author')}
             </h2>
-            <div>
-              <label className={labelClass}>{getText('Dirección del espacio del autor', "Author's space address")}</label>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-500">maalca.com/</span>
-                <input
-                  className={inputClass}
-                  value={authorSlug}
-                  onChange={(e) => setAuthorSlug(e.target.value)}
-                  disabled={!!editing.id}
-                  placeholder="ciriwhispers"
-                  required
-                />
+            {!editing.id && (
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={getText('Cómo invitar', 'How to invite')}>
+                {(['space', 'email'] as const).map((m) => (
+                  <button key={m} type="button" role="radio" aria-checked={inviteBy === m} onClick={() => setInviteBy(m)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium ${inviteBy === m ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'}`}>
+                    {m === 'space' ? getText('Ya tiene espacio en MaalCa', 'Already has a MaalCa space') : getText('No tiene espacio: invitar por correo', 'No space yet: invite by email')}
+                  </button>
+                ))}
               </div>
-            </div>
+            )}
+            {(editing.id || inviteBy === 'space') ? (
+              <div>
+                <label className={labelClass}>{getText('Dirección del espacio del autor', "Author's space address")}</label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-500">maalca.com/</span>
+                  <input
+                    className={inputClass}
+                    value={authorSlug}
+                    onChange={(e) => setAuthorSlug(e.target.value)}
+                    disabled={!!editing.id}
+                    placeholder="nombre-del-autor"
+                    required
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>{getText('Correo del autor', "Author's email")}</label>
+                  <input type="email" className={inputClass} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required autoComplete="off" />
+                </div>
+                <div>
+                  <label className={labelClass}>{getText('Nombre (opcional)', 'Name (optional)')}</label>
+                  <input className={inputClass} value={inviteName} maxLength={200} onChange={(e) => setInviteName(e.target.value)} />
+                </div>
+                <p className="text-xs text-gray-500 dark:text-neutral-400 sm:col-span-2">
+                  {getText('Le llega un enlace: crea su espacio de autor (o usa uno que ya tenga) y acepta los términos desde su panel.',
+                    'They get a link: they create their author space (or use one they have) and accept the terms from their panel.')}
+                </p>
+              </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>{getText('Regalías ebook (% para el autor)', 'Ebook royalties (% to the author)')}</label>
@@ -278,7 +331,7 @@ export function ImprintContent({ slug }: { slug: string }) {
               )}
             </p>
             <div className="flex flex-wrap gap-2">
-              <button type="submit" className={primaryBtn} disabled={saving || terms.rights.length === 0 || (!editing.id && !authorSlug.trim())}>
+              <button type="submit" className={primaryBtn} disabled={saving || terms.rights.length === 0 || (!editing.id && (inviteBy === 'space' ? !authorSlug.trim() : !inviteEmail.trim()))}>
                 {saving ? getText('Guardando…', 'Saving…') : editing.id ? getText('Guardar términos', 'Save terms') : getText('Enviar invitación', 'Send invitation')}
               </button>
               <button type="button" className={secondaryBtn} onClick={() => setEditing(null)}>{getText('Cancelar', 'Cancel')}</button>
@@ -289,6 +342,49 @@ export function ImprintContent({ slug }: { slug: string }) {
         {loaded && contracts.length === 0 && !editing && (
           <div className={`${cardClass} text-center text-sm text-gray-500 dark:text-neutral-400`}>
             {getText('Todavía no hay autores. Invita al primero con la dirección de su espacio.', 'No authors yet. Invite the first one with their space address.')}
+          </div>
+        )}
+
+        {invitations.some((i) => i.status === 'pending') && (
+          <div className={`${cardClass} mb-3`}>
+            <h2 className="text-sm font-semibold">{getText('Invitaciones por correo', 'Email invitations')}</h2>
+            <ul className="mt-2 divide-y divide-gray-100 text-sm dark:divide-neutral-800">
+              {invitations.filter((i) => i.status === 'pending').map((i) => (
+                <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                  <span className="font-medium">{i.name || i.email}</span>
+                  {i.name && <span className="text-gray-500 dark:text-neutral-400">{i.email}</span>}
+                  <span className="text-xs text-gray-500 dark:text-neutral-400">
+                    {i.lastSentAt
+                      ? getText(`enviada ${new Date(i.lastSentAt).toLocaleDateString('es-DO')}`, `sent ${new Date(i.lastSentAt).toLocaleDateString('en-US')}`)
+                      : getText('sin enviar', 'not sent')}
+                  </span>
+                  <span className="ml-auto flex gap-2">
+                    <button type="button" className="text-xs font-medium text-brand-primary hover:underline disabled:opacity-50" disabled={saving}
+                      onClick={async () => {
+                        setSaving(true);
+                        const r = await api<ImprintInvitation>(`${base}/invitations/${i.id}/resend`, { method: 'POST', body: '{}' });
+                        setSaving(false);
+                        if (!r.ok || !r.data) { toast.error(r.error ?? getText('No se pudo reenviar.', 'Could not resend.')); return; }
+                        const upd = r.data;
+                        setInvitations((prev) => prev.map((x) => (x.id === upd.id ? upd : x)));
+                        toast.success(getText('Invitación reenviada.', 'Invitation resent.'));
+                      }}>
+                      {getText('Reenviar', 'Resend')}
+                    </button>
+                    <button type="button" className="text-xs font-medium text-red-600 hover:underline disabled:opacity-50 dark:text-red-400" disabled={saving}
+                      onClick={async () => {
+                        setSaving(true);
+                        const r = await fetch(`${base}/invitations/${i.id}/revoke`, { method: 'POST' });
+                        setSaving(false);
+                        if (!r.ok) { toast.error(getText('No se pudo retirar.', 'Could not withdraw.')); return; }
+                        setInvitations((prev) => prev.map((x) => (x.id === i.id ? { ...x, status: 'revoked' } : x)));
+                      }}>
+                      {getText('Retirar', 'Withdraw')}
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

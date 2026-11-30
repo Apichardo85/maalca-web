@@ -33,7 +33,9 @@ function LoginForm() {
   const handleGoogle = async () => {
     setGoogleLoading(true);
     setGoogleError(null);
-    const redirectTo = `${window.location.origin}/auth/callback`;
+    // El middleware manda aquí con ?redirect=<ruta>; se pasa al callback para volver a esa ruta al entrar.
+    const back = searchParams?.get("redirect");
+    const redirectTo = `${window.location.origin}/auth/callback${back && back.startsWith("/") && !back.startsWith("//") ? `?redirect=${encodeURIComponent(back)}` : ""}`;
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },

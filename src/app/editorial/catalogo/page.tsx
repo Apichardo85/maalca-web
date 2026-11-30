@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { CIRIWHISPERS_SLUG, useAuthorWorks } from "@/hooks/useAuthorWorks";
+import { editorialWorkHref, useEditorialCatalog } from "@/hooks/useEditorialCatalog";
 import { EDITORIAL_ASSISTED_PRICE_DISPLAY } from "@/config/editorial-pricing";
 import { useTranslation } from "@/hooks/useSimpleLanguage";
 
 export default function CatalogoPage() {
   const { t } = useTranslation();
-  const works = useAuthorWorks(CIRIWHISPERS_SLUG);
+  // Catálogo del sello elegido en /ops (Negocios → sello → "Usar en /editorial").
+  const { imprint, works } = useEditorialCatalog();
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -28,17 +29,17 @@ export default function CatalogoPage() {
             {works.map((book) => (
               <Link
                 key={book.id}
-                href={`/${CIRIWHISPERS_SLUG}/obras/${book.slug}`}
+                href={editorialWorkHref(book, imprint?.imprintSlug ?? "")}
                 className="group"
               >
                 <div className="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 hover:border-amber-300 dark:hover:border-amber-700 transition-all duration-300 hover:shadow-lg bg-white dark:bg-stone-900">
                   <div className="aspect-[2/3] overflow-hidden bg-stone-100 dark:bg-stone-800">
                     <img
-                      src={book.coverUrl || "/images/projects/ciriwhispers.png"}
+                      src={book.coverUrl || "/images/books/placeholder-cover.svg"}
                       alt={book.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/images/projects/ciriwhispers.png";
+                        (e.target as HTMLImageElement).src = "/images/books/placeholder-cover.svg";
                       }}
                     />
                   </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useTranslation } from "@/hooks/useSimpleLanguage";
 import { EDITORIAL_ASSISTED_PRICE_DISPLAY } from "@/config/editorial-pricing";
+import { useEditorialCatalog } from "@/hooks/useEditorialCatalog";
 
 const assistedBulletKeys = [
   'publica.assisted.b1',
@@ -21,6 +22,9 @@ const curatedBulletKeys = [
 
 export default function PublicaPage() {
   const { t } = useTranslation();
+  // Correo de manuscritos del sello de /editorial (su página de sello); sin sello configurado, el de MaalCa.
+  const { imprint } = useEditorialCatalog();
+  const mail = imprint?.submissionsEmail || "editorial@maalca.com";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -71,7 +75,7 @@ export default function PublicaPage() {
                 ))}
               </ul>
               <a
-                href="mailto:editorial@maalca.com?subject=Track Asistido — quiero publicar"
+                href={`mailto:${mail}?subject=Track Asistido — quiero publicar`}
                 className="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors"
               >
                 {t('publica.assisted.cta')}
@@ -103,7 +107,7 @@ export default function PublicaPage() {
                 ))}
               </ul>
               <a
-                href="mailto:editorial@maalca.com?subject=Track Curado — envío de manuscrito"
+                href={`mailto:${mail}?subject=Track Curado — envío de manuscrito`}
                 className="block w-full text-center border-2 border-stone-800 dark:border-stone-300 text-stone-800 dark:text-stone-300 hover:bg-stone-800 dark:hover:bg-stone-300 hover:text-white dark:hover:text-stone-900 font-semibold py-3 px-6 rounded-xl transition-colors"
               >
                 {t('publica.curated.cta')}
@@ -113,8 +117,8 @@ export default function PublicaPage() {
 
           <p className="text-center text-sm text-stone-400 dark:text-stone-600 mt-8">
             {t('publica.contact')}{' '}
-            <a href="mailto:editorial@maalca.com" className="text-amber-600 hover:underline">
-              editorial@maalca.com
+            <a href={`mailto:${mail}`} className="text-amber-600 hover:underline">
+              {mail}
             </a>
           </p>
         </div>

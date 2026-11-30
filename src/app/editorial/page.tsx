@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useSimpleLanguage";
-import { CIRIWHISPERS_SLUG, useAuthorWorks } from "@/hooks/useAuthorWorks";
+import { editorialWorkHref, useEditorialCatalog } from "@/hooks/useEditorialCatalog";
 import { EDITORIAL_ASSISTED_PRICE_DISPLAY } from "@/config/editorial-pricing";
 
 const assistedKeys = [
@@ -34,7 +34,8 @@ const humanKeys = [
 
 export default function EditorialPage() {
   const { t } = useTranslation();
-  const works = useAuthorWorks(CIRIWHISPERS_SLUG);
+  // Catálogo del sello elegido en /ops (Negocios → sello → "Usar en /editorial").
+  const { imprint, works } = useEditorialCatalog();
 
   return (
     <div>
@@ -125,7 +126,7 @@ export default function EditorialPage() {
                 ))}
               </ul>
               <a
-                href="mailto:editorial@maalca.com?subject=Track Curado — envío de manuscrito"
+                href={`mailto:${imprint?.submissionsEmail || "editorial@maalca.com"}?subject=Track Curado — envío de manuscrito`}
                 className="block text-center border-2 border-stone-800 dark:border-stone-300 text-stone-800 dark:text-stone-300 hover:bg-stone-800 dark:hover:bg-stone-300 hover:text-white dark:hover:text-stone-900 font-semibold py-3 px-6 rounded-xl transition-colors"
               >
                 {t('editorial.track.curated.cta')}
@@ -207,17 +208,17 @@ export default function EditorialPage() {
             {works.slice(0, 4).map((book) => (
               <Link
                 key={book.id}
-                href={`/${CIRIWHISPERS_SLUG}/obras/${book.slug}`}
+                href={editorialWorkHref(book, imprint?.imprintSlug ?? "")}
                 className="group"
               >
                 <div className="rounded-lg overflow-hidden border border-stone-200 dark:border-stone-700 hover:border-amber-300 dark:hover:border-amber-700 transition-all bg-stone-50 dark:bg-stone-800">
                   <div className="aspect-[2/3] overflow-hidden">
                     <img
-                      src={book.coverUrl || "/images/projects/ciriwhispers.png"}
+                      src={book.coverUrl || "/images/books/placeholder-cover.svg"}
                       alt={book.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/images/projects/ciriwhispers.png";
+                        (e.target as HTMLImageElement).src = "/images/books/placeholder-cover.svg";
                       }}
                     />
                   </div>

@@ -137,6 +137,32 @@ export async function sendEbookPurchaseEmail(p: {
   }
 }
 
+/** Invitación de un sello a publicar con él (maalca-api ImprintService → ReaderMailer.SendImprintInviteAsync). */
+export async function sendImprintInviteEmail(p: { url: string; email: string; name?: string | null; imprint: ReaderMailAuthor }): Promise<boolean> {
+  if (!resend) {
+    console.log('[reader-mail] Sin RESEND_API_KEY: no se manda la invitación del sello');
+    return false;
+  }
+  const color = accent(p.imprint.color);
+  const hello = p.name ? `Hola, ${esc(p.name)}:` : 'Hola:';
+  const text = `${esc(p.imprint.name)} te invita a publicar con su sello. En el enlace ves los términos (regalías, derechos y vigencia); para aceptarlos creas tu espacio de autor en MaalCa, o usas el que ya tienes.`
+    + `<br/><br/><span style="color:#6b7280">${esc(p.imprint.name)} invites you to publish with its imprint. The link shows the terms; to accept, create your author space on MaalCa or use the one you have.</span>`;
+  try {
+    await resend.emails.send({
+      from: from(p.imprint),
+      to: p.email,
+      ...(p.imprint.replyTo ? { replyTo: p.imprint.replyTo } : {}),
+      subject: `${p.imprint.name} te invita a publicar · Invitation to publish`,
+      html: layout(p.imprint, `<p style="margin:0 0 14px;">${hello}</p><p style="margin:0;">${text}</p>${button('Ver la invitación · View invitation', p.url, color)}`,
+        'Si no esperabas este correo, ignóralo: no pasa nada. · If you were not expecting this, ignore it.'),
+    });
+    return true;
+  } catch (err) {
+    console.error('[reader-mail] invitación del sello falló:', err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}
+
 export interface LetterRecipient {
   readerId: string;
   email: string;

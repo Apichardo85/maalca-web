@@ -52,12 +52,13 @@ const STEPS = ['name', 'type', 'color', 'logo', 'whatsapp'] as const;
 const inputClass =
   'mt-2 w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none';
 
-export function OnboardingForm() {
+export function OnboardingForm({ invite = null }: { invite?: string | null } = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
-  const [type, setType] = useState<typeof BUSINESS_TYPES[number]['value'] | ''>('');
+  // Con invitación de un sello el espacio es de autor: el tipo viene elegido.
+  const [type, setType] = useState<typeof BUSINESS_TYPES[number]['value'] | ''>(invite ? 'creator' : '');
   const [primaryColor, setPrimaryColor] = useState(PALETTE[0].hex);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
@@ -156,6 +157,11 @@ export function OnboardingForm() {
         }
 
         // Solo pantallas: el panel abre directo en Pantalla, que es lo único que vino a hacer.
+        // Invitación de un sello: de vuelta a la invitación para aceptarla con el espacio recién creado.
+        if (invite) {
+          router.push(`/editorial/invitacion/${encodeURIComponent(invite)}`);
+          return;
+        }
         router.push(screensOnly ? `/space/${data.slug}/board?new=1` : `/space/${data.slug}?new=1`);
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
