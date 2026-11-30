@@ -8,12 +8,15 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 //   /api/space/{slug}/imprint/works         → /api/affiliates/{id}/imprint/works        (lado del sello)
 //   /api/space/{slug}/imprint/contracts/**  → /api/affiliates/{id}/imprint-contracts/** (lado del autor)
 //   /api/space/{slug}/imprint/options       → /api/affiliates/{id}/imprint-options      (sellos para la ficha)
+//   /api/space/{slug}/imprint/profile       → /api/affiliates/{id}/literary-profile     (página de autor o sello)
+//   /api/space/{slug}/imprint/collections/** y /imprint/works/{id}/collection → /imprint/... (lado del sello)
 // El API decide quién puede qué; aquí solo se resuelve el negocio y se reenvía.
 function target(path: string[]): string {
   const [head, ...rest] = path;
   const tail = rest.length > 0 ? `/${rest.map(encodeURIComponent).join('/')}` : '';
   if (head === 'contracts') return `/imprint-contracts${tail}`;
   if (head === 'options') return '/imprint-options';
+  if (head === 'profile') return '/literary-profile';
   return `/imprint/${path.map(encodeURIComponent).join('/')}`;
 }
 
@@ -54,6 +57,11 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 }
 
 export async function PUT(req: NextRequest, { params }: Ctx) {
+  const { slug, path } = await params;
+  return forward(req, slug, path);
+}
+
+export async function DELETE(req: NextRequest, { params }: Ctx) {
   const { slug, path } = await params;
   return forward(req, slug, path);
 }

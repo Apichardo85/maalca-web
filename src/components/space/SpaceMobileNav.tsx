@@ -93,6 +93,10 @@ export function SpaceMobileNav({
     ...(businessType === 'publisher'
       ? [{ label: getText('Sello', 'Imprint'), icon: '📚', href: `/space/${slug}/imprint` }]
       : []),
+    // Página literaria (foto, texto, fragmento; en un sello, su texto y cómo publicar). Solo autores y sellos.
+    ...(businessType === 'creator' || businessType === 'publisher'
+      ? [{ label: businessType === 'publisher' ? getText('Página del sello', 'Imprint page') : getText('Página de autor', 'Author page'), icon: '🪶', href: `/space/${slug}/pagina` }]
+      : []),
     { label: getText('Pedidos', 'Orders'), icon: '🧾', href: `/space/${slug}/orders`, token: 'orders' },
     // Cocina/Fila/Facturas/Propuestas: ya no se filtran por businessType acá — ver el comentario
     // completo en SpaceSidebar.tsx. El gate real es activeModules.includes(token) más abajo.

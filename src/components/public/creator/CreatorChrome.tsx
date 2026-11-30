@@ -25,7 +25,7 @@ interface ChromeAuthor {
  * showLibrary: la portada lo apaga si no hay nada para leer (no hay sección #biblioteca a la que saltar).
  * showReaders: la portada lo apaga si el autor no tiene cartas ni membresía (en /lectores no habría nada que hacer).
  */
-export function CreatorNav({ author, lang, showLibrary = true, showReaders = true }: { author: ChromeAuthor; lang: 'es' | 'en'; showLibrary?: boolean; showReaders?: boolean }) {
+export function CreatorNav({ author, lang, showLibrary = true, showReaders = true, showAuthor = false }: { author: ChromeAuthor; lang: 'es' | 'en'; showLibrary?: boolean; showReaders?: boolean; showAuthor?: boolean }) {
   const t = (es: string, en: string) => (lang === 'es' ? es : en);
   return (
     <header style={{ borderBottom: `1px solid ${CW.line}` }}>
@@ -44,9 +44,12 @@ export function CreatorNav({ author, lang, showLibrary = true, showReaders = tru
           {author.name}
         </Link>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24, fontFamily: FONT.mono, fontSize: 15 }}>
-          <Link href={authorHref(author.slug, '#obras')} style={{ color: CW.textSoft, textDecoration: 'none' }}>{t('obras', 'works')}</Link>
           {showLibrary && (
-            <Link href={authorHref(author.slug, '#biblioteca')} style={{ color: CW.textSoft, textDecoration: 'none' }}>{t('biblioteca', 'library')}</Link>
+            <Link href={authorHref(author.slug, '#biblioteca')} style={{ color: CW.textSoft, textDecoration: 'none' }}>{t('leer', 'read')}</Link>
+          )}
+          <Link href={authorHref(author.slug, '#obras')} style={{ color: CW.textSoft, textDecoration: 'none' }}>{t('obras', 'works')}</Link>
+          {showAuthor && (
+            <Link href={authorHref(author.slug, '#autor')} style={{ color: CW.textSoft, textDecoration: 'none' }}>{t('el autor', 'the author')}</Link>
           )}
           {showReaders && (
             <Link href={authorHref(author.slug, '/lectores')} style={{ color: CW.textSoft, textDecoration: 'none' }}>{t('lectores', 'readers')}</Link>
@@ -61,7 +64,14 @@ export function CreatorNav({ author, lang, showLibrary = true, showReaders = tru
   );
 }
 
-export function CreatorFooter({ author, lang }: { author: ChromeAuthor; lang: 'es' | 'en' }) {
+/** El sello con el que publica el autor (contrato activo): "publicado por" en el pie, con su logo. */
+export interface ChromeImprint {
+  name: string;
+  slug?: string | null;
+  logoUrl?: string | null;
+}
+
+export function CreatorFooter({ author, lang, imprint }: { author: ChromeAuthor; lang: 'es' | 'en'; imprint?: ChromeImprint | null }) {
   const social = resolveSocialLinks(author);
   const year = new Date().getFullYear();
   return (
@@ -96,8 +106,26 @@ export function CreatorFooter({ author, lang }: { author: ChromeAuthor; lang: 'e
             })}
           </div>
         )}
+        {imprint && (
+          <ImprintCredit imprint={imprint} lang={lang} />
+        )}
         <span>© {year} {author.name}{lang === 'es' ? '. Todos los derechos reservados.' : '. All rights reserved.'}</span>
       </div>
     </footer>
   );
+}
+
+function ImprintCredit({ imprint, lang }: { imprint: ChromeImprint; lang: 'es' | 'en' }) {
+  const inner = (
+    <>
+      <span>{lang === 'es' ? 'publicado por' : 'published by'}</span>
+      {imprint.logoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imprint.logoUrl} alt="" width={26} height={26} style={{ width: 26, height: 26, objectFit: 'contain', filter: 'invert(1) brightness(.92)' }} />
+      )}
+      <span style={{ fontFamily: FONT.display, fontSize: 17, color: CW.text }}>{imprint.name}</span>
+    </>
+  );
+  const style = { display: 'flex', alignItems: 'center', gap: 10, color: CW.textSoft, textDecoration: 'none' } as const;
+  return imprint.slug ? <Link href={authorHref(imprint.slug)} style={style}>{inner}</Link> : <span style={style}>{inner}</span>;
 }

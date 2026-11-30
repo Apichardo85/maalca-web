@@ -41,6 +41,12 @@ export interface PublicWorkSummary {
   /** Autor de la obra (nombre impreso y su página). En el catálogo de un sello, cada obra se lee donde su autor. */
   authorName?: string | null;
   authorSlug?: string | null;
+  /** Colección del sello (llave). La página del sello la agrupa con `getLiterary`. */
+  collectionId?: string | null;
+  /** Anunciada en borrador ("próximamente"): sin capítulos ni enlace de lectura. */
+  upcoming?: boolean;
+  /** Idiomas en que se puede leer: "es" + traducciones publicadas. */
+  languages?: ReadingLang[] | null;
 }
 
 export interface PublicWorkChapterRef {
@@ -136,6 +142,74 @@ export interface Work {
   imprintName?: string | null;
   /** Nombre del autor como sale en el libro (vacío = el nombre del espacio). */
   byline?: string | null;
+  /** Colección del sello (la asigna el sello). */
+  collectionId?: string | null;
+  /** En borrador: anunciarla como "próximamente" (título y portada, sin texto). */
+  announce?: boolean;
+}
+
+// ── Página literaria (autor y sello; ver LiteraryService en maalca-api) ─────────────────────────
+
+/** Lo que el dueño edita en el panel. Los campos de sello solo se guardan si el espacio es un sello. */
+export interface LiteraryProfile {
+  photoUrl?: string | null;
+  bio?: string | null;
+  bioEn?: string | null;
+  fragmentText?: string | null;
+  fragmentTextEn?: string | null;
+  fragmentWorkId?: string | null;
+  manifesto?: string | null;
+  manifestoEn?: string | null;
+  submissionsText?: string | null;
+  submissionsTextEn?: string | null;
+  submissionsEmail?: string | null;
+}
+
+export interface ImprintCollection {
+  id: string;
+  name: string;
+  nameEn?: string | null;
+  slug: string;
+  genre?: string | null;
+  genreEn?: string | null;
+  description?: string | null;
+  descriptionEn?: string | null;
+  /** #RRGGBB: lomo y tarjeta. */
+  color: string;
+  sortOrder: number;
+  workCount: number;
+}
+
+export interface PublicLiteraryLink {
+  name: string;
+  slug?: string | null;
+  logoUrl?: string | null;
+  photoUrl?: string | null;
+  workCount: number;
+}
+
+export interface PublicLiterary {
+  kind: 'author' | 'imprint';
+  photoUrl?: string | null;
+  bio?: string | null;
+  bioEn?: string | null;
+  fragment?: { text?: string | null; textEn?: string | null; workTitle?: string | null; workTitleEn?: string | null; workSlug?: string | null } | null;
+  manifesto?: string | null;
+  manifestoEn?: string | null;
+  submissionsText?: string | null;
+  submissionsTextEn?: string | null;
+  submissionsEmail?: string | null;
+  collections: ImprintCollection[];
+  /** En un sello: sus autores (contrato activo, espacio publicado). */
+  authors: PublicLiteraryLink[];
+  /** En un autor: los sellos con los que publica. */
+  imprints: PublicLiteraryLink[];
+}
+
+/** Texto en el idioma pedido, con el español de respaldo. */
+export function pick(lang: Lang, es?: string | null, en?: string | null): string | null {
+  const v = lang === 'en' && en?.trim() ? en : es;
+  return v?.trim() ? v : null;
 }
 
 // ── Sello editorial (ver ImprintService en maalca-api) ──────────────────────────────────────────
@@ -214,6 +288,8 @@ export interface ImprintWork {
   wordCount: number;
   translations: string[];
   updatedAt?: string | null;
+  collectionId?: string | null;
+  announce?: boolean;
 }
 
 // ── Exportar (EPUB) ─────────────────────────────────────────────────────────────
@@ -450,6 +526,10 @@ export function getPublicChapter(slug: string, workSlug: string, number: number,
     `affiliate:${slug}`,
     readerToken,
   );
+}
+
+export function getLiterary(slug: string) {
+  return getJson<PublicLiterary>(`/api/public/affiliates/${encodeURIComponent(slug)}/literary`, `affiliate:${slug}`);
 }
 
 export function getReaderClub(slug: string) {

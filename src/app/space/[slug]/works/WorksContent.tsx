@@ -65,7 +65,7 @@ const emptyWork = {
   year: '', isbn: '', imprint: '', imprintId: '', byline: '', contentNotice: '',
   buyLinks: [] as WorkBuyLink[],
   readingAccess: 'sample' as ReadingAccess, freeFrom: '', freeUntil: '',
-  featured: false, sortOrder: '0',
+  featured: false, sortOrder: '0', announce: false,
 };
 type WorkForm = typeof emptyWork;
 
@@ -78,7 +78,7 @@ function toForm(w: Work): WorkForm {
     imprintId: w.imprintId ?? '', byline: w.byline ?? '', contentNotice: w.contentNotice ?? '',
     buyLinks: w.buyLinks ?? [],
     readingAccess: w.readingAccess, freeFrom: isoToLocalInput(w.freeFrom), freeUntil: isoToLocalInput(w.freeUntil),
-    featured: w.featured, sortOrder: String(w.sortOrder ?? 0),
+    featured: w.featured, sortOrder: String(w.sortOrder ?? 0), announce: w.announce ?? false,
   };
 }
 
@@ -108,6 +108,7 @@ function toPayload(f: WorkForm, expectedRevision: number | null) {
     freeFrom: localInputToIso(f.freeFrom),
     freeUntil: localInputToIso(f.freeUntil),
     featured: f.featured,
+    announce: f.announce,
     sortOrder: Number(f.sortOrder) || 0,
     expectedRevision,
   };
@@ -380,6 +381,18 @@ export function WorksContent({ slug, initialWorks }: Props) {
               <option value="draft">{getText('Borrador (no se ve en tu página)', 'Draft (hidden from your page)')}</option>
               <option value="published">{getText('Publicada', 'Published')}</option>
             </select>
+            {form.status === 'draft' && (
+              // Próximamente: título, portada y sinopsis en el estante y en el sello; nunca el texto.
+              <label className="mt-2 flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={form.announce} onChange={(e) => set('announce', e.target.checked)} />
+                <span>
+                  {getText('Anunciarla como "próximamente"', 'Announce it as "coming soon"')}
+                  <span className="block text-xs text-gray-500 dark:text-neutral-400">
+                    {getText('Sale en tu estante y en el sello con título y portada, sin abrir el texto.', 'Shows on your shelf and the imprint with title and cover, without opening the text.')}
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
         </div>
 

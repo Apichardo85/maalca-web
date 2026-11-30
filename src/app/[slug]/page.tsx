@@ -10,7 +10,7 @@ import { stripRichTextToPlain } from '@/lib/sanitize-html';
 import { RestaurantJsonLd } from '@/components/seo/JsonLd';
 import { alignCatalogToTemplates, normalizeBaseLanguage } from '@/lib/catalog-language';
 import { tidyItemNames } from '@/lib/display-name';
-import { getPublicWorks, getReaderClub } from '@/lib/creator';
+import { getLiterary, getPublicWorks, getReaderClub } from '@/lib/creator';
 
 interface PublicActivity {
   id: string;
@@ -266,9 +266,10 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
   // Creator (autor): obras desde su propia tabla (Works). [] = sin obras o falló; la página no se cae.
   // Publisher (sello): la misma plantilla; el API le devuelve su catálogo (sus obras + las de sus autores).
   const isCreator = ['creator', 'publisher'].includes(affiliate.businessType.toLowerCase());
-  const [works, readerClub] = isCreator
-    ? await Promise.all([getPublicWorks(slug).then((w) => w ?? []), getReaderClub(slug)])
-    : [null, null];
+  // literary: foto, texto y fragmento del autor; en un sello, manifiesto, colecciones y autores.
+  const [works, readerClub, literary] = isCreator
+    ? await Promise.all([getPublicWorks(slug).then((w) => w ?? []), getReaderClub(slug), getLiterary(slug)])
+    : [null, null, null];
 
   const donationsSummary = affiliate.businessType.toLowerCase() === 'community'
     ? await getDonationsSummary(slug)
@@ -345,6 +346,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           dealer,
           works,
           readerClub,
+          literary,
           spanishFlag: affiliate.spanishFlag ?? null,
           ordersEnabled: affiliate.ordersEnabled !== false,
           store_layout: affiliate.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',

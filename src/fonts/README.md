@@ -15,5 +15,8 @@ Se sirven con `next/font/local` para que el build no dependa de Google Fonts.
 | bodoni-moda-latin-wght-normal.woff2 / -italic | Bodoni Moda (variable) | 400–900 |
 | source-serif-4-latin-wght-normal.woff2 / -italic | Source Serif 4 (variable, 5.3.1) | 200–900 |
 | courier-prime-latin-400-normal.woff2 | Courier Prime | 400 |
+| libre-caslon-display-latin-400-normal.woff2 | Libre Caslon Display | 400 |
+| libre-caslon-text-latin-400-normal.woff2 / -italic | Libre Caslon Text | 400 |
 
 Bodoni Moda, Source Serif 4 y Courier Prime: plantilla de autor (Creator, dirección "La careta").
+Libre Caslon Display y Text (5.3.0) + Inter: plantilla del sello editorial (Publisher, Duende Ediciones).

@@ -95,6 +95,10 @@ export function SpaceSidebar({
     ...(businessType === 'publisher'
       ? [{ label: getText('Sello', 'Imprint'), icon: '📚', href: `/space/${slug}/imprint` }]
       : []),
+    // Página literaria (foto, texto, fragmento; en un sello, su texto y cómo publicar). Solo autores y sellos.
+    ...(businessType === 'creator' || businessType === 'publisher'
+      ? [{ label: businessType === 'publisher' ? getText('Página del sello', 'Imprint page') : getText('Página de autor', 'Author page'), icon: '🪶', href: `/space/${slug}/pagina` }]
+      : []),
     // Calculadora de impacto (insumos -> recetas -> combos -> servir) — solo Community, ver
     // CommunityService.cs / ImpactContent.tsx. Sin token: no hay modulo activable/desactivable
     // para esto todavia, es parte fija del businessType Community.

@@ -6,7 +6,7 @@ import type { PlanCapabilities } from '@/lib/capabilities';
 import type { RetailAttributes } from '@/lib/commerce';
 import type { PublicCanal } from '@/lib/public-contact';
 import type { MealPeriod, WeekDay, MenuItemFlags } from '@/lib/types';
-import type { PublicReaderClub, PublicWorkSummary } from '@/lib/creator';
+import type { PublicLiterary, PublicReaderClub, PublicWorkSummary } from '@/lib/creator';
 
 export type BusinessType = 'restaurant' | 'barber' | 'service' | 'retail' | 'community' | 'dealer' | 'creator' | 'publisher';
 
@@ -218,6 +218,9 @@ export interface PublicTemplateProps {
     works?: PublicWorkSummary[] | null;
     /** Solo Creator -- club de lectores (cartas y membresía). null = sin datos: la plantilla no muestra el bloque. */
     readerClub?: PublicReaderClub | null;
+    /** Creator y Publisher -- página literaria (foto, texto, fragmento; en un sello, manifiesto, colecciones
+     *  y autores). null = sin datos: la plantilla omite esas secciones. */
+    literary?: PublicLiterary | null;
     programs?: Array<{
       id: string;
       title: string;
@@ -288,8 +291,9 @@ export const TEMPLATES: Record<BusinessType, ComponentType<PublicTemplateProps>>
   community: dynamic(() => import('@/components/public/templates/Community').then((m) => m.CommunityTemplate)),
   dealer: dynamic(() => import('@/components/public/templates/Dealer').then((m) => m.DealerTemplate)),
   creator: dynamic(() => import('@/components/public/templates/Creator').then((m) => m.CreatorTemplate)),
-  // Sello editorial: la plantilla de autor con el catálogo de sus autores (cada obra enlaza a la página de su autor).
-  publisher: dynamic(() => import('@/components/public/templates/Creator').then((m) => m.CreatorTemplate)),
+  // Sello editorial: su propia plantilla (Caslon, colecciones, catálogo de sus autores; cada obra se lee en la
+  // página de su autor).
+  publisher: dynamic(() => import('@/components/public/templates/Imprint').then((m) => m.ImprintTemplate)),
 };
 
 export const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {

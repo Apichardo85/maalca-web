@@ -12,9 +12,10 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { ExportPanel } from '../works/ExportPanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
+import { CollectionsPanel } from './CollectionsPanel';
 import {
   IMPRINT_RIGHTS, IMPRINT_STATUS_LABELS, WORK_KIND_LABELS, workCover,
-  type ImprintContract, type ImprintContractTerms, type ImprintRight, type ImprintWork,
+  type ImprintCollection, type ImprintContract, type ImprintContractTerms, type ImprintRight, type ImprintWork,
 } from '@/lib/creator';
 
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
@@ -91,11 +92,17 @@ export function ImprintContent({ slug }: { slug: string }) {
   const [saving, setSaving] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState<string | null>(null);
   const [openWork, setOpenWork] = useState<string | null>(null);
+  const [collections, setCollections] = useState<ImprintCollection[]>([]);
 
   async function load() {
-    const [a, w] = await Promise.all([api<ImprintContract[]>(`${base}/authors`), api<ImprintWork[]>(`${base}/works`)]);
+    const [a, w, c] = await Promise.all([
+      api<ImprintContract[]>(`${base}/authors`),
+      api<ImprintWork[]>(`${base}/works`),
+      api<ImprintCollection[]>(`${base}/collections`),
+    ]);
     if (a.ok && Array.isArray(a.data)) setContracts(a.data);
     if (w.ok && Array.isArray(w.data)) setWorks(w.data);
+    if (c.ok && Array.isArray(c.data)) setCollections(c.data);
     if (!a.ok) toast.error(a.error ?? getText('No pudimos cargar los autores.', "We couldn't load the authors."));
     setLoaded(true);
   }
@@ -151,6 +158,27 @@ export function ImprintContent({ slug }: { slug: string }) {
       `Contrato terminado. ${worksUnlinked} obra(s) dejaron de salir con el sello.`,
       `Contract ended. ${worksUnlinked} work(s) no longer carry the imprint.`,
     ));
+  }
+
+  // Pone la obra en una colección (o la saca). Se guarda al momento; si falla, vuelve a como estaba.
+  async function setWorkCollection(w: ImprintWork, collectionId: string | null) {
+    const before = w.collectionId ?? null;
+    setWorks((prev) => prev.map((x) => (x.id === w.id ? { ...x, collectionId } : x)));
+    const res = await fetch(`${base}/works/${w.id}/collection`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collectionId }),
+    });
+    if (!res.ok && res.status !== 204) {
+      const data = await res.json().catch(() => null);
+      setWorks((prev) => prev.map((x) => (x.id === w.id ? { ...x, collectionId: before } : x)));
+      toast.error(data?.error?.message ?? getText('No se pudo cambiar la colección.', 'Could not change the collection.'));
+      return;
+    }
+    setCollections((prev) => prev.map((c) => ({
+      ...c,
+      workCount: c.workCount + (c.id === collectionId ? 1 : 0) - (c.id === before ? 1 : 0),
+    })));
   }
 
   const toggleRight = (r: ImprintRight) =>
@@ -316,6 +344,16 @@ export function ImprintContent({ slug }: { slug: string }) {
         </ul>
       </section>
 
+      {/* ── Colecciones ─────────────────────────────────────────── */}
+      <CollectionsPanel
+        slug={slug}
+        getText={getText}
+        collections={collections}
+        onChange={setCollections}
+        toastError={toast.error}
+        toastSuccess={toast.success}
+      />
+
       {/* ── Obras del sello ─────────────────────────────────────── */}
       <section>
         <h2 className="mb-1 text-lg font-bold">{getText('Obras del sello', 'Imprint works')}</h2>
@@ -356,6 +394,9 @@ export function ImprintContent({ slug }: { slug: string }) {
                         <span className={`rounded-full px-2 py-0.5 text-xs ${w.status === 'published' ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' : 'bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
                           {w.status === 'published' ? getText('Publicada', 'Published') : getText('Borrador', 'Draft')}
                         </span>
+                        {w.announce && w.status !== 'published' && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{getText('Próximamente', 'Coming soon')}</span>
+                        )}
                         {w.translations.map((l) => (
                           <span key={l} className="rounded-full bg-blue-100 px-2 py-0.5 text-xs uppercase text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">{l}</span>
                         ))}
@@ -369,6 +410,20 @@ export function ImprintContent({ slug }: { slug: string }) {
                     </div>
                     <span aria-hidden className="text-gray-400">{openWork === w.id ? '▾' : '▸'}</span>
                   </button>
+                  {collections.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <label htmlFor={`col-${w.id}`} className="text-gray-500 dark:text-neutral-400">{getText('Colección', 'Collection')}</label>
+                      <select
+                        id={`col-${w.id}`}
+                        className="rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
+                        value={w.collectionId ?? ''}
+                        onChange={(e) => void setWorkCollection(w, e.target.value || null)}
+                      >
+                        <option value="">{getText('Ninguna', 'None')}</option>
+                        {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                    </div>
+                  )}
                   {openWork === w.id && w.chapterCount > 0 && (
                     <ExportPanel base={`/api/space/${slug}/works`} workId={w.id} getText={getText} />
                   )}
