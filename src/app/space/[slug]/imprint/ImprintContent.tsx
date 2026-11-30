@@ -11,6 +11,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { ExportPanel } from '../works/ExportPanel';
+import { DirectSalePanel } from '../works/DirectSalePanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
 import { CollectionsPanel } from './CollectionsPanel';
 import {
@@ -425,7 +426,10 @@ export function ImprintContent({ slug }: { slug: string }) {
                     </div>
                   )}
                   {openWork === w.id && w.chapterCount > 0 && (
-                    <ExportPanel base={`/api/space/${slug}/works`} workId={w.id} getText={getText} />
+                    <div className="space-y-3">
+                      <ExportPanel base={`/api/space/${slug}/works`} workId={w.id} getText={getText} />
+                      <DirectSalePanel base={`/api/space/${slug}/works`} slug={slug} workId={w.id} getText={getText} />
+                    </div>
                   )}
                 </li>
               );

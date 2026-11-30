@@ -98,6 +98,45 @@ export async function sendReaderAccessEmail(p: {
   }
 }
 
+/** Enlace de descarga de un libro comprado directo (maalca-api WorkSalesService → ReaderMailer.SendEbookPurchaseAsync). */
+export async function sendEbookPurchaseEmail(p: {
+  url: string;
+  email: string;
+  name?: string | null;
+  language: 'es' | 'en';
+  title: string;
+  byline: string;
+  author: ReaderMailAuthor;
+}): Promise<boolean> {
+  if (!resend) {
+    console.log('[reader-mail] Sin RESEND_API_KEY: no se manda la compra');
+    return false;
+  }
+  const es = p.language !== 'en';
+  const color = accent(p.author.color);
+  const hello = p.name ? (es ? `Hola, ${esc(p.name)}:` : `Hi ${esc(p.name)},`) : es ? 'Hola:' : 'Hi,';
+  const subject = es ? `Tu libro: ${p.title}` : `Your book: ${p.title}`;
+  const text = es
+    ? `Gracias por comprar <em>${esc(p.title)}</em>, de ${esc(p.byline)}. Con este enlace descargas el EPUB cuando quieras: sirve para Kindle, Apple Books, Kobo o cualquier lector. Tu ejemplar lleva tu nombre en los créditos.`
+    : `Thank you for buying <em>${esc(p.title)}</em> by ${esc(p.byline)}. Use this link to download the EPUB anytime: it works with Kindle, Apple Books, Kobo or any reader. Your copy carries your name on the copyright page.`;
+  const footer = es
+    ? 'Guarda este correo: el enlace es tuyo y tiene un tope de descargas. Es para uso personal.'
+    : 'Keep this email: the link is yours and has a download limit. For personal use.';
+  try {
+    await resend.emails.send({
+      from: from(p.author),
+      to: p.email,
+      ...(p.author.replyTo ? { replyTo: p.author.replyTo } : {}),
+      subject,
+      html: layout(p.author, `<p style="margin:0 0 14px;">${hello}</p><p style="margin:0;">${text}</p>${button(es ? 'Descargar' : 'Download', p.url, color)}`, footer),
+    });
+    return true;
+  } catch (err) {
+    console.error('[reader-mail] compra falló:', err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}
+
 export interface LetterRecipient {
   readerId: string;
   email: string;

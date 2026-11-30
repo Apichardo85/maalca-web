@@ -28,7 +28,7 @@ function errorMessage(data: Record<string, unknown> | null, lang: Lang): string 
   return t(lang, 'No se pudo. Intenta de nuevo en un momento.', 'That did not work. Try again in a moment.');
 }
 
-const visuallyHidden: CSSProperties = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' };
+export const visuallyHidden: CSSProperties = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' };
 
 interface FormTone {
   /** "paper" para secciones claras, "night" para secciones oscuras. */
@@ -36,7 +36,7 @@ interface FormTone {
   accent: string;
 }
 
-function inputStyle(tone: 'paper' | 'night'): CSSProperties {
+export function inputStyle(tone: 'paper' | 'night'): CSSProperties {
   return {
     flex: '1 1 260px',
     maxWidth: 380,
@@ -49,7 +49,7 @@ function inputStyle(tone: 'paper' | 'night'): CSSProperties {
   };
 }
 
-function buttonStyle(accent: string): CSSProperties {
+export function buttonStyle(accent: string): CSSProperties {
   return { background: accent, color: '#FFFFFF', font: `17px ${FONT.body}`, border: 0, padding: '14px 26px', borderRadius: 2, cursor: 'pointer' };
 }
 

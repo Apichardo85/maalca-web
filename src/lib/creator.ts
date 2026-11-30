@@ -75,6 +75,69 @@ export interface PublicWork {
   /** Idiomas en que se puede leer la obra ("es" + los que tienen capítulos traducidos y publicados). */
   languages?: ReadingLang[];
   translationCredit?: string | null;
+  /** Venta directa del EPUB (null = no se vende aquí). */
+  ebookSale?: { priceUsd: number; currency: string } | null;
+}
+
+/** Una compra directa vista por el comprador (página /{autor}/obras/{obra}/compra). */
+export interface WorkPurchaseAccess {
+  status: 'pending' | 'paid' | 'refunded';
+  downloadToken: string | null;
+  workTitle: string;
+  authorName: string;
+  authorSlug: string;
+  workSlug: string;
+  coverUrl: string | null;
+  buyerName: string | null;
+  languages: ReadingLang[];
+  downloadsLeft: number;
+}
+
+/** Ajustes de venta directa de una obra en el panel (autor o sello). */
+export interface WorkDirectSale {
+  workId: string;
+  canSell: boolean;
+  sellerName: string;
+  chargesEnabled: boolean;
+  ebookPriceUsd: number | null;
+  ready: boolean;
+  issues: string[];
+  languages: ReadingLang[];
+  paidCount: number;
+  paidTotal: number;
+}
+
+export interface WorkPurchaseRow {
+  id: string;
+  workId: string;
+  workTitle: string;
+  status: 'pending' | 'paid' | 'refunded';
+  amount: number;
+  currency: string;
+  buyerName: string | null;
+  buyerEmail: string;
+  language: string;
+  createdAt: string;
+  paidAt: string | null;
+  downloadCount: number;
+  lastDownloadAt: string | null;
+}
+
+/** La compra por el regreso de Stripe (?session_id) o por el enlace del correo (?t). Sin caché: es personal. */
+export async function getWorkPurchase(by: { sessionId?: string | null; token?: string | null }): Promise<WorkPurchaseAccess | null> {
+  const path = by.token
+    ? `/api/public/ebook-purchases/${encodeURIComponent(by.token)}`
+    : by.sessionId
+      ? `/api/public/ebook-purchases/session/${encodeURIComponent(by.sessionId)}`
+      : null;
+  if (!path) return null;
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    return (await res.json()) as WorkPurchaseAccess;
+  } catch {
+    return null;
+  }
 }
 
 export interface PublicWorkChapter {
@@ -397,7 +460,7 @@ export interface WorkChapter {
 
 // ── Etiquetas ───────────────────────────────────────────────────────────────────
 
-type Lang = 'es' | 'en';
+export type Lang = 'es' | 'en';
 
 export const WORK_KIND_LABELS: Record<WorkKind, { es: string; en: string }> = {
   novel: { es: 'novela', en: 'novel' },

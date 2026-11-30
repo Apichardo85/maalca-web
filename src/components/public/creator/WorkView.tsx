@@ -8,6 +8,7 @@ import { formatMoney, kindLabel, langQuery, workCover, readableLabel, readingMin
 import { CreatorRoot, CW, FONT, creatorAccent, monoNote } from './theme';
 import { CreatorFooter, CreatorNav, authorHref } from './CreatorChrome';
 import { MembershipButton, SubscribeForm } from './ReaderForms';
+import { BuyEbook } from './BuyEbook';
 
 export function WorkView({ author, data, club, signedIn }: { author: CreatorAuthor; data: PublicWork; club: PublicReaderClub | null; signedIn: boolean }) {
   const { language } = useSimpleLanguage();
@@ -64,6 +65,9 @@ export function WorkView({ author, data, club, signedIn }: { author: CreatorAuth
                 <Link href={`${workPath}/${firstReadable.number}${q}`} className="cw-btn" style={startAt ? { border: `1px solid ${CW.ink}`, color: CW.ink } : { background: accent, color: '#FFFFFF' }}>
                   {startAt ? t('Desde el principio', 'From the beginning') : t('Empezar a leer', 'Start reading')}
                 </Link>
+              )}
+              {data.ebookSale && (
+                <BuyEbook slug={author.slug} workSlug={work.slug} price={data.ebookSale.priceUsd} currency={data.ebookSale.currency} lang={lang} accent={accent} />
               )}
               {work.buyLinks.map((l) => (
                 <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="cw-btn" style={{ border: `1px solid ${CW.ink}`, color: CW.ink }}>

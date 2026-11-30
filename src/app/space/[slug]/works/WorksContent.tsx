@@ -14,6 +14,7 @@ import { sanitizeLiteraryHtml } from '@/lib/sanitize-html';
 import { ManuscriptImport, type ImportedChapter } from './ManuscriptImport';
 import { TranslationPanel } from './TranslationPanel';
 import { ExportPanel } from './ExportPanel';
+import { DirectSalePanel } from './DirectSalePanel';
 import { ImprintContractsCard } from './ImprintContractsCard';
 import {
   READING_ACCESS_LABELS, WORK_KIND_LABELS, readingMinutes,
@@ -611,6 +612,19 @@ export function WorksContent({ slug, initialWorks }: Props) {
         <div className="mt-6">
           <ExportPanel
             base={base}
+            workId={editing.id}
+            getText={getText}
+            refreshKey={`${revision ?? 0}|${chapters.map((c) => `${c.id}:${c.wordCount}`).join(',')}`}
+          />
+        </div>
+      )}
+
+      {/* Venta directa del EPUB: el precio lo pone quien vende (el sello si sale con sello). */}
+      {editing.id && chapters.length > 0 && (
+        <div className="mt-6">
+          <DirectSalePanel
+            base={base}
+            slug={slug}
             workId={editing.id}
             getText={getText}
             refreshKey={`${revision ?? 0}|${chapters.map((c) => `${c.id}:${c.wordCount}`).join(',')}`}
