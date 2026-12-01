@@ -626,6 +626,20 @@ export function WorksContent({ slug, initialWorks }: Props) {
         </div>
       )}
 
+      {/* Interior del libro impreso (PDF para KDP Print / IngramSpark / Lulu): se arma en otra pestaña. */}
+      {editing.id && chapters.length > 0 && (
+        <div className="mt-6 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4">
+          <h2 className="text-base font-bold">{getText('Edición impresa (PDF)', 'Print edition (PDF)')}</h2>
+          <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+            {getText('El interior de la tapa blanda, al tamaño del libro, con márgenes del lomo, encabezados y números de página. Se guarda como PDF desde Chrome y se sube a KDP Print, IngramSpark o Lulu.',
+              'The paperback interior at trim size, with gutter margins, running heads and page numbers. Save it as PDF from Chrome and upload it to KDP Print, IngramSpark or Lulu.')}
+          </p>
+          <a href={`/imprimir/${slug}/${editing.id}`} target="_blank" rel="noopener" className="mt-3 inline-block rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-neutral-200 hover:border-gray-400">
+            {getText('Armar edición impresa', 'Build print edition')}
+          </a>
+        </div>
+      )}
+
       {/* Venta directa del EPUB: el precio lo pone quien vende (el sello si sale con sello). */}
       {editing.id && chapters.length > 0 && (
         <div className="mt-6">

@@ -17,6 +17,7 @@ Se sirven con `next/font/local` para que el build no dependa de Google Fonts.
 | courier-prime-latin-400-normal.woff2 | Courier Prime | 400 |
 | libre-caslon-display-latin-400-normal.woff2 | Libre Caslon Display | 400 |
 | libre-caslon-text-latin-400-normal.woff2 / -italic | Libre Caslon Text | 400 |
+| eb-garamond-latin-400-normal / -400-italic / -500-normal .woff2 | EB Garamond (estática, @fontsource 5.3.0) — interior del libro impreso. Estática a propósito: Chrome incrusta las variables como Type 3, que IngramSpark rechaza | 400, 500 |
 
 Bodoni Moda, Source Serif 4 y Courier Prime: plantilla de autor (Creator, dirección "La careta").
 Libre Caslon Display y Text (5.3.0) + Inter: plantilla del sello editorial (Publisher, Duende Ediciones).
