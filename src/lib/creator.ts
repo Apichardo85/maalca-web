@@ -185,6 +185,8 @@ export interface Work {
   coverUrlEn?: string | null;
   year?: number | null;
   isbn?: string | null;
+  /** ISBN de la edición impresa (isbn es el del ebook). */
+  printIsbn?: string | null;
   imprint?: string | null;
   contentNotice?: string | null;
   buyLinks: WorkBuyLink[];
@@ -293,6 +295,97 @@ export const IMPRINT_STATUS_LABELS: Record<ImprintContractStatus, { es: string; 
   declined: { es: 'Rechazado', en: 'Declined' },
   ended: { es: 'Terminado', en: 'Ended' },
 };
+
+// ── Ventas por canal y regalías del sello ─────────────────────────────────────
+export type SaleChannel = 'direct' | 'kdp' | 'ingram' | 'lulu' | 'local' | 'other';
+export type SaleFormat = 'ebook' | 'print' | 'audio';
+
+export const SALE_CHANNELS: { value: SaleChannel; es: string; en: string }[] = [
+  { value: 'direct', es: 'Venta directa (MaalCa)', en: 'Direct (MaalCa)' },
+  { value: 'kdp', es: 'Amazon KDP', en: 'Amazon KDP' },
+  { value: 'ingram', es: 'IngramSpark', en: 'IngramSpark' },
+  { value: 'lulu', es: 'Lulu', en: 'Lulu' },
+  { value: 'local', es: 'Venta en mano', en: 'In person' },
+  { value: 'other', es: 'Otro', en: 'Other' },
+];
+
+export const SALE_FORMATS: { value: SaleFormat; es: string; en: string }[] = [
+  { value: 'ebook', es: 'Ebook', en: 'Ebook' },
+  { value: 'print', es: 'Impreso', en: 'Print' },
+  { value: 'audio', es: 'Audio', en: 'Audio' },
+];
+
+export interface WorkSaleRow {
+  id: string;
+  workId: string;
+  workTitle: string;
+  authorAffiliateId: string;
+  authorName: string;
+  channel: SaleChannel;
+  format: SaleFormat;
+  period: string;
+  quantity: number;
+  grossAmount: number | null;
+  netAmount: number;
+  currency: string;
+  source: 'direct' | 'manual' | 'import';
+  note: string | null;
+}
+
+export interface RoyaltyLine {
+  workId: string;
+  workTitle: string;
+  channel: SaleChannel;
+  format: SaleFormat;
+  quantity: number;
+  netAmount: number;
+  ratePercent: number;
+  royalty: number;
+}
+
+export interface RoyaltyPayment {
+  id: string;
+  authorAffiliateId: string;
+  amount: number;
+  currency: string;
+  paidAt: string;
+  method: string | null;
+  reference: string | null;
+  note: string | null;
+}
+
+export interface RoyaltyStatement {
+  imprintId: string;
+  imprintName: string;
+  authorAffiliateId: string;
+  authorName: string;
+  currency: string;
+  rateEbookPercent: number;
+  ratePrintPercent: number;
+  hasContract: boolean;
+  lines: RoyaltyLine[];
+  accrued: number;
+  paid: number;
+  balance: number;
+  payments: RoyaltyPayment[];
+}
+
+export interface RoyaltyWorkOption {
+  workId: string;
+  title: string;
+  authorAffiliateId: string;
+  authorName: string;
+  isbn: string | null;
+  printIsbn: string | null;
+}
+
+export function formatAmount(n: number, currency: string, lang: 'es' | 'en'): string {
+  try {
+    return new Intl.NumberFormat(lang === 'es' ? 'es-DO' : 'en-US', { style: 'currency', currency }).format(n);
+  } catch {
+    return `${n.toFixed(2)} ${currency}`;
+  }
+}
 
 /** Invitación por correo del sello (autor sin espacio todavía). */
 export interface ImprintInvitation {

@@ -16,6 +16,7 @@ import { TranslationPanel } from './TranslationPanel';
 import { ExportPanel } from './ExportPanel';
 import { DirectSalePanel } from './DirectSalePanel';
 import { ImprintContractsCard } from './ImprintContractsCard';
+import { AuthorRoyalties } from './AuthorRoyalties';
 import {
   READING_ACCESS_LABELS, WORK_KIND_LABELS, readingMinutes,
   type ImprintOption, type ReadingAccess, type Work, type WorkBuyLink, type WorkChapter, type WorkChapterRef, type WorkDetail, type WorkKind,
@@ -63,7 +64,7 @@ const emptyWork = {
   title: '', titleEn: '', subtitle: '', slug: '',
   kind: 'novel' as WorkKind, status: 'draft' as Work['status'],
   synopsis: '', synopsisEn: '', coverUrl: '', coverUrlEn: '',
-  year: '', isbn: '', imprint: '', imprintId: '', byline: '', contentNotice: '',
+  year: '', isbn: '', printIsbn: '', imprint: '', imprintId: '', byline: '', contentNotice: '',
   buyLinks: [] as WorkBuyLink[],
   readingAccess: 'sample' as ReadingAccess, freeFrom: '', freeUntil: '',
   featured: false, sortOrder: '0', announce: false,
@@ -75,7 +76,7 @@ function toForm(w: Work): WorkForm {
     title: w.title, titleEn: w.titleEn ?? '', subtitle: w.subtitle ?? '', slug: w.slug,
     kind: w.kind, status: w.status,
     synopsis: w.synopsis ?? '', synopsisEn: w.synopsisEn ?? '', coverUrl: w.coverUrl ?? '', coverUrlEn: w.coverUrlEn ?? '',
-    year: w.year != null ? String(w.year) : '', isbn: w.isbn ?? '', imprint: w.imprint ?? '',
+    year: w.year != null ? String(w.year) : '', isbn: w.isbn ?? '', printIsbn: w.printIsbn ?? '', imprint: w.imprint ?? '',
     imprintId: w.imprintId ?? '', byline: w.byline ?? '', contentNotice: w.contentNotice ?? '',
     buyLinks: w.buyLinks ?? [],
     readingAccess: w.readingAccess, freeFrom: isoToLocalInput(w.freeFrom), freeUntil: isoToLocalInput(w.freeUntil),
@@ -99,6 +100,7 @@ function toPayload(f: WorkForm, expectedRevision: number | null) {
     coverUrlEn: f.coverUrlEn.trim() || null,
     year: f.year.trim() ? Number(f.year) : null,
     isbn: f.isbn.trim() || null,
+    printIsbn: f.printIsbn.trim() || null,
     // Con sello de MaalCa (por llave) el texto libre no hace falta: el nombre sale del sello.
     imprintId: f.imprintId || null,
     imprint: f.imprintId ? null : f.imprint.trim() || null,
@@ -277,6 +279,7 @@ export function WorksContent({ slug, initialWorks }: Props) {
         </div>
 
         <ImprintContractsCard slug={slug} getText={getText} onChange={loadImprintOptions} />
+        <AuthorRoyalties slug={slug} getText={getText} lang={lang} />
 
         {sorted.length === 0 ? (
           <div className={`${cardClass} text-center text-sm text-gray-500 dark:text-neutral-400`}>
@@ -470,8 +473,12 @@ export function WorksContent({ slug, initialWorks }: Props) {
             )}
           </div>
           <div>
-            <label className={labelClass}>ISBN</label>
+            <label className={labelClass}>{getText('ISBN (ebook)', 'ISBN (ebook)')}</label>
             <input className={inputClass} value={form.isbn} onChange={(e) => set('isbn', e.target.value)} />
+          </div>
+          <div>
+            <label className={labelClass}>{getText('ISBN (impreso)', 'ISBN (print)')}</label>
+            <input className={inputClass} value={form.printIsbn} onChange={(e) => set('printIsbn', e.target.value)} placeholder={getText('Cada formato lleva el suyo', 'Each format has its own')} />
           </div>
         </div>
 

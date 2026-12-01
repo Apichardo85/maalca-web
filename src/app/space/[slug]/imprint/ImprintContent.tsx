@@ -14,6 +14,7 @@ import { ExportPanel } from '../works/ExportPanel';
 import { DirectSalePanel } from '../works/DirectSalePanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
 import { CollectionsPanel } from './CollectionsPanel';
+import { RoyaltiesPanel } from './RoyaltiesPanel';
 import {
   type ImprintInvitation,
   IMPRINT_RIGHTS, IMPRINT_STATUS_LABELS, WORK_KIND_LABELS, workCover,
@@ -533,6 +534,9 @@ export function ImprintContent({ slug }: { slug: string }) {
           </ul>
         )}
       </section>
+
+      {/* ── Ventas por canal y regalías ─────────────────────────── */}
+      <RoyaltiesPanel base={base} getText={getText} lang={language === 'es' ? 'es' : 'en'} />
     </div>
   );
 }

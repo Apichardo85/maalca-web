@@ -10,6 +10,7 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 //   /api/space/{slug}/imprint/options       → /api/affiliates/{id}/imprint-options      (sellos para la ficha)
 //   /api/space/{slug}/imprint/profile       → /api/affiliates/{id}/literary-profile     (página de autor o sello)
 //   /api/space/{slug}/imprint/collections/** y /imprint/works/{id}/collection → /imprint/... (lado del sello)
+//   /api/space/{slug}/imprint/invitations/** y /imprint/royalties/**              → /imprint/... (lado del sello)
 // El API decide quién puede qué; aquí solo se resuelve el negocio y se reenvía.
 function target(path: string[]): string {
   const [head, ...rest] = path;
@@ -29,7 +30,8 @@ async function forward(req: NextRequest, slug: string, path: string[] | undefine
   if (!affiliate) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
   const hasBody = req.method !== 'GET' && req.method !== 'DELETE';
-  const apiRes = await fetch(`${API}/api/affiliates/${affiliate.id}${target(path)}`, {
+  // La query (?from=&to= de regalías) pasa tal cual.
+  const apiRes = await fetch(`${API}/api/affiliates/${affiliate.id}${target(path)}${req.nextUrl.search}`, {
     method: req.method,
     headers: {
       'Content-Type': 'application/json',
