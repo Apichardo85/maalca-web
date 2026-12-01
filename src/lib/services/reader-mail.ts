@@ -137,6 +137,51 @@ export async function sendEbookPurchaseEmail(p: {
   }
 }
 
+/** Pedido impreso (Lulu imprime y envía): "received" al pagarse, "shipped" con el rastreo. */
+export async function sendPrintOrderEmail(p: {
+  url: string;
+  email: string;
+  name?: string | null;
+  language: 'es' | 'en';
+  title: string;
+  stage: 'received' | 'shipped';
+  trackingUrl?: string | null;
+  author: ReaderMailAuthor;
+}): Promise<boolean> {
+  if (!resend) {
+    console.log('[reader-mail] Sin RESEND_API_KEY: no se manda el pedido impreso');
+    return false;
+  }
+  const es = p.language !== 'en';
+  const color = accent(p.author.color);
+  const hello = p.name ? (es ? `Hola, ${esc(p.name)}:` : `Hi ${esc(p.name)},`) : es ? 'Hola:' : 'Hi,';
+  const shipped = p.stage === 'shipped';
+  const subject = shipped
+    ? (es ? `Tu libro va en camino: ${p.title}` : `Your book is on its way: ${p.title}`)
+    : (es ? `Recibimos tu pedido: ${p.title}` : `We got your order: ${p.title}`);
+  const text = shipped
+    ? (es ? `<em>${esc(p.title)}</em> ya salió de la imprenta y va en camino.` : `<em>${esc(p.title)}</em> has left the printer and is on its way.`)
+    : (es ? `Gracias por tu pedido de <em>${esc(p.title)}</em>. Se imprime bajo demanda y sale en unos días; te avisamos cuando vaya en camino.`
+      : `Thank you for ordering <em>${esc(p.title)}</em>. It is printed on demand and ships in a few days; we will let you know when it is on its way.`);
+  const cta = shipped && p.trackingUrl
+    ? button(es ? 'Rastrear el envío' : 'Track shipment', p.trackingUrl, color)
+    : button(es ? 'Ver mi pedido' : 'View my order', p.url, color);
+  try {
+    await resend.emails.send({
+      from: from(p.author),
+      to: p.email,
+      ...(p.author.replyTo ? { replyTo: p.author.replyTo } : {}),
+      subject,
+      html: layout(p.author, `<p style="margin:0 0 14px;">${hello}</p><p style="margin:0;">${text}</p>${cta}`,
+        es ? 'Si tienes una pregunta sobre el pedido, responde a este correo.' : 'If you have a question about the order, reply to this email.'),
+    });
+    return true;
+  } catch (err) {
+    console.error('[reader-mail] pedido impreso falló:', err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}
+
 /** Invitación de un sello a publicar con él (maalca-api ImprintService → ReaderMailer.SendImprintInviteAsync). */
 export async function sendImprintInviteEmail(p: { url: string; email: string; name?: string | null; imprint: ReaderMailAuthor }): Promise<boolean> {
   if (!resend) {

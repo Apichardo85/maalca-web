@@ -55,3 +55,44 @@ export function EditorialImprintControl({ affiliateId }: { affiliateId: string }
     </>
   );
 }
+
+// Conexión de MaalCa con Lulu (imprime y envía la venta impresa directa). Muestra si está configurada, si es
+// sandbox y si el aviso de cambios de estado está registrado; "Registrar aviso" lo crea en Lulu.
+export function LuluControl() {
+  const [st, setSt] = useState<{ configured: boolean; sandbox: boolean; webhooks: { id: string; url: string; active: boolean }[]; error: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/ops/lulu', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setSt).catch(() => {});
+  }, []);
+
+  async function register() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await fetch('/api/ops/lulu', { method: 'POST' });
+      const d = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(d?.error?.message ?? 'No se pudo.');
+      setSt(d);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'No se pudo.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!st) return null;
+  const hook = st.webhooks.some((w) => w.active && w.url.includes('/api/webhooks/lulu'));
+  return (
+    <span className="flex items-center gap-2 text-xs text-gray-500 dark:text-neutral-400" title="Lulu imprime y envía la venta impresa directa.">
+      Lulu: {st.configured ? (st.sandbox ? 'prueba' : 'real') : 'sin configurar'}
+      {st.configured && (hook ? ' · avisos ✓' : (
+        <button type="button" onClick={register} disabled={busy} className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 hover:border-gray-400 disabled:opacity-50">
+          Registrar avisos
+        </button>
+      ))}
+      {(st.error || err) && <span className="text-red-500">{err ?? st.error}</span>}
+    </span>
+  );
+}

@@ -52,6 +52,32 @@ export function PurchaseView({ author, purchase }: { author: CreatorAuthor; purc
               </p>
             )}
 
+            {purchase.status === 'paid' && purchase.format === 'print' && (
+              <>
+                <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: CW.paperText }}>
+                  {purchase.buyerName ? t(`Gracias, ${purchase.buyerName}. `, `Thank you, ${purchase.buyerName}. `) : t('Gracias. ', 'Thank you. ')}
+                  {purchase.luluStatus === 'SHIPPED'
+                    ? t('Tu libro ya va en camino.', 'Your book is on its way.')
+                    : purchase.luluStatus === 'IN_PRODUCTION'
+                      ? t('Tu libro se está imprimiendo.', 'Your book is being printed.')
+                      : purchase.luluStatus === 'CANCELED' || purchase.luluStatus === 'REJECTED'
+                        ? t('Hubo un problema con la impresión; quien te lo vendió te va a escribir.', 'There was a problem with printing; the seller will contact you.')
+                        : t('Recibimos tu pedido. Se imprime bajo demanda y sale en unos días.', 'We got your order. It is printed on demand and ships in a few days.')}
+                </p>
+                <span style={{ fontFamily: FONT.mono, fontSize: 13, color: CW.paperFaint }}>
+                  {t('Impreso', 'Paperback')} ×{purchase.quantity ?? 1}{purchase.shipCity ? ` → ${purchase.shipCity}${purchase.shipCountry ? `, ${purchase.shipCountry}` : ''}` : ''}
+                </span>
+                {purchase.trackingUrl && (
+                  <a href={purchase.trackingUrl} target="_blank" rel="noopener" className="cw-btn" style={{ background: accent, color: '#FFFFFF', alignSelf: 'flex-start' }}>
+                    {t('Rastrear el envío', 'Track shipment')}{purchase.carrier ? ` · ${purchase.carrier}` : ''}
+                  </a>
+                )}
+                <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: CW.paperFaint }}>
+                  {t('Te mandamos el rastreo por correo cuando salga.', 'We will email you the tracking when it ships.')}
+                </p>
+              </>
+            )}
+
             {purchase.status === 'paid' && purchase.downloadToken && (
               <>
                 <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, color: CW.paperText }}>

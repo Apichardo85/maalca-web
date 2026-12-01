@@ -77,6 +77,54 @@ export interface PublicWork {
   translationCredit?: string | null;
   /** Venta directa del EPUB (null = no se vende aquí). */
   ebookSale?: { priceUsd: number; currency: string } | null;
+  /** Venta impresa directa: Lulu imprime y envía (null = no se vende aquí). */
+  printSale?: { priceUsd: number; currency: string } | null;
+}
+
+/** Edición impresa de una obra (panel de quien vende). */
+export interface PrintEdition {
+  workId: string;
+  canSell: boolean;
+  sellerName: string;
+  chargesEnabled: boolean;
+  luluConfigured: boolean;
+  luluSandbox: boolean;
+  trim: string;
+  paper: 'white' | 'cream';
+  finish: 'matte' | 'gloss';
+  podPackageId: string;
+  pageCount: number | null;
+  priceUsd: number | null;
+  enabled: boolean;
+  interiorUploaded: boolean;
+  coverUploaded: boolean;
+  interiorStatus: string | null;
+  coverStatus: string | null;
+  errors: string[];
+  ready: boolean;
+  unitCostUsd: number | null;
+  coverWidthIn: number | null;
+  coverHeightIn: number | null;
+}
+
+export interface PrintQuoteOption {
+  level: string;
+  booksUsd: number;
+  shippingUsd: number;
+  totalUsd: number;
+  minDeliveryDate: string | null;
+  maxDeliveryDate: string | null;
+}
+
+export interface ShippingAddress {
+  name: string;
+  street1: string;
+  street2?: string;
+  city: string;
+  state?: string;
+  postcode: string;
+  country: string;
+  phone: string;
 }
 
 /** Una compra directa vista por el comprador (página /{autor}/obras/{obra}/compra). */
@@ -91,6 +139,13 @@ export interface WorkPurchaseAccess {
   buyerName: string | null;
   languages: ReadingLang[];
   downloadsLeft: number;
+  format?: 'ebook' | 'print';
+  quantity?: number;
+  shipCity?: string | null;
+  shipCountry?: string | null;
+  luluStatus?: string | null;
+  trackingUrl?: string | null;
+  carrier?: string | null;
 }
 
 /** Ajustes de venta directa de una obra en el panel (autor o sello). */
@@ -121,6 +176,13 @@ export interface WorkPurchaseRow {
   paidAt: string | null;
   downloadCount: number;
   lastDownloadAt: string | null;
+  format?: 'ebook' | 'print';
+  quantity?: number;
+  shipCity?: string | null;
+  shipCountry?: string | null;
+  luluStatus?: string | null;
+  trackingUrl?: string | null;
+  fulfillmentError?: string | null;
 }
 
 /** La compra por el regreso de Stripe (?session_id) o por el enlace del correo (?t). Sin caché: es personal. */

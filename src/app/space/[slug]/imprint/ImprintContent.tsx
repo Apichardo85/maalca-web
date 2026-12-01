@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { ExportPanel } from '../works/ExportPanel';
 import { DirectSalePanel } from '../works/DirectSalePanel';
+import { PrintSalePanel } from '../works/PrintSalePanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
 import { CollectionsPanel } from './CollectionsPanel';
 import { RoyaltiesPanel } from './RoyaltiesPanel';
@@ -526,6 +527,7 @@ export function ImprintContent({ slug }: { slug: string }) {
                     <div className="space-y-3">
                       <ExportPanel base={`/api/space/${slug}/works`} workId={w.id} getText={getText} />
                       <DirectSalePanel base={`/api/space/${slug}/works`} slug={slug} workId={w.id} getText={getText} />
+                      <PrintSalePanel base={`/api/space/${slug}/works`} slug={slug} workId={w.id} getText={getText} />
                     </div>
                   )}
                 </li>

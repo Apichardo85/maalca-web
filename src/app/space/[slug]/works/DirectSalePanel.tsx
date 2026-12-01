@@ -85,6 +85,23 @@ export function DirectSalePanel({ base, slug, workId, getText, refreshKey }: Pro
     }
   }
 
+  async function fulfill(id: string) {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`${base}/purchases/${id}/fulfill`, { method: 'POST' });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error?.message ?? `HTTP ${res.status}`);
+      setNotice(getText('Enviado a Lulu.', 'Sent to Lulu.'));
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : getText('No se pudo.', 'Could not.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!sale) return null;
   const selling = sale.ebookPriceUsd != null;
   const money = (n: number) => new Intl.NumberFormat(getText('es-DO', 'en-US'), { style: 'currency', currency: 'USD' }).format(n);
@@ -165,9 +182,24 @@ export function DirectSalePanel({ base, slug, workId, getText, refreshKey }: Pro
                 <span className="text-xs text-gray-500 dark:text-neutral-400">
                   {statusLabel(p.status)} · {date(p.paidAt ?? p.createdAt)} · {p.downloadCount} {getText('descargas', 'downloads')}
                 </span>
-                {p.status === 'paid' && sale.canSell && (
+                {p.format === 'print' && (
+                  <span className="text-xs text-gray-500 dark:text-neutral-400">
+                    {getText('Impreso', 'Print')} ×{p.quantity ?? 1} → {[p.shipCity, p.shipCountry].filter(Boolean).join(', ')}
+                    {p.luluStatus ? ` · Lulu: ${p.luluStatus}` : ''}
+                    {p.trackingUrl && <> · <a className="text-brand-primary hover:underline" href={p.trackingUrl} target="_blank" rel="noopener">{getText('rastreo', 'tracking')}</a></>}
+                  </span>
+                )}
+                {p.format === 'print' && p.fulfillmentError && (
+                  <span className="basis-full text-xs text-red-600 dark:text-red-400">{p.fulfillmentError}</span>
+                )}
+                {p.status === 'paid' && sale.canSell && p.format !== 'print' && (
                   <button type="button" disabled={busy} onClick={() => void resend(p.id)} className="ml-auto text-xs font-medium text-brand-primary hover:underline disabled:opacity-50">
                     {getText('Reenviar enlace', 'Resend link')}
+                  </button>
+                )}
+                {p.status === 'paid' && sale.canSell && p.format === 'print' && p.fulfillmentError && !p.luluStatus && (
+                  <button type="button" disabled={busy} onClick={() => void fulfill(p.id)} className="ml-auto text-xs font-medium text-brand-primary hover:underline disabled:opacity-50">
+                    {getText('Mandar a imprimir otra vez', 'Send to print again')}
                   </button>
                 )}
               </li>

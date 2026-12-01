@@ -9,6 +9,7 @@ import { CreatorRoot, CW, FONT, creatorAccent, monoNote } from './theme';
 import { CreatorFooter, CreatorNav, authorHref } from './CreatorChrome';
 import { MembershipButton, SubscribeForm } from './ReaderForms';
 import { BuyEbook } from './BuyEbook';
+import { BuyPrint } from './BuyPrint';
 
 export function WorkView({ author, data, club, signedIn }: { author: CreatorAuthor; data: PublicWork; club: PublicReaderClub | null; signedIn: boolean }) {
   const { language } = useSimpleLanguage();
@@ -68,6 +69,9 @@ export function WorkView({ author, data, club, signedIn }: { author: CreatorAuth
               )}
               {data.ebookSale && (
                 <BuyEbook slug={author.slug} workSlug={work.slug} price={data.ebookSale.priceUsd} currency={data.ebookSale.currency} lang={lang} accent={accent} />
+              )}
+              {data.printSale && (
+                <BuyPrint slug={author.slug} workSlug={work.slug} price={data.printSale.priceUsd} currency={data.printSale.currency} lang={lang} accent={accent} />
               )}
               {work.buyLinks.map((l) => (
                 <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="cw-btn" style={{ border: `1px solid ${CW.ink}`, color: CW.ink }}>

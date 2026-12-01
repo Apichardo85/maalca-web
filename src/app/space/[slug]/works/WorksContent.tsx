@@ -15,6 +15,7 @@ import { ManuscriptImport, type ImportedChapter } from './ManuscriptImport';
 import { TranslationPanel } from './TranslationPanel';
 import { ExportPanel } from './ExportPanel';
 import { DirectSalePanel } from './DirectSalePanel';
+import { PrintSalePanel } from './PrintSalePanel';
 import { ImprintContractsCard } from './ImprintContractsCard';
 import { AuthorRoyalties } from './AuthorRoyalties';
 import {
@@ -650,6 +651,9 @@ export function WorksContent({ slug, initialWorks }: Props) {
             getText={getText}
             refreshKey={`${revision ?? 0}|${chapters.map((c) => `${c.id}:${c.wordCount}`).join(',')}`}
           />
+          <div className="mt-6">
+            <PrintSalePanel base={base} slug={slug} workId={editing.id} getText={getText} />
+          </div>
         </div>
       )}
     </div>
