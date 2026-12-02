@@ -347,7 +347,9 @@ export default function ServiciosPage() {
     fetch(`${API_BASE}/api/public/platform-addons`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data: PublicAddOn[] | null) => {
-        if (!cancelled && Array.isArray(data) && data.length > 0) setAddOns(data.map(fromApi));
+        // Los paquetes de la editorial (claves "editorial-…") salen en /editorial/publica, no aquí.
+        const saas = Array.isArray(data) ? data.filter((a) => !a.key.startsWith("editorial-")) : [];
+        if (!cancelled && saas.length > 0) setAddOns(saas.map(fromApi));
       })
       .catch(() => {
         /* sin API: se queda el respaldo */

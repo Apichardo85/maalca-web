@@ -81,6 +81,36 @@ export interface PublicWork {
   printSale?: { priceUsd: number; currency: string } | null;
 }
 
+/** Metadatos de tienda de una obra (KDP, IngramSpark, Lulu, Draft2Digital). */
+export interface WorkMetadata {
+  workId: string;
+  title: string;
+  subtitle: string | null;
+  byline: string;
+  imprint: string | null;
+  isbn: string | null;
+  printIsbn: string | null;
+  language: 'es' | 'en';
+  keywords: string[];
+  bisacCodes: string[];
+  storeDescription: string | null;
+  storeDescriptionEn: string | null;
+  authorBio: string | null;
+  ebookPriceUsd: number | null;
+  printPriceUsd: number | null;
+  aiAvailable: boolean;
+  bisacOptions: { code: string; es: string; en: string }[];
+}
+
+export interface WorkMetadataSuggestion {
+  keywords: string[];
+  bisacCodes: string[];
+  storeDescription: string | null;
+  storeDescriptionEn: string | null;
+  authorBio: string | null;
+  costUsd: number;
+}
+
 /** Edición impresa de una obra (panel de quien vende). */
 export interface PrintEdition {
   workId: string;

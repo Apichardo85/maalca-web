@@ -16,6 +16,7 @@ import { TranslationPanel } from './TranslationPanel';
 import { ExportPanel } from './ExportPanel';
 import { DirectSalePanel } from './DirectSalePanel';
 import { PrintSalePanel } from './PrintSalePanel';
+import { MetadataPanel } from './MetadataPanel';
 import { ImprintContractsCard } from './ImprintContractsCard';
 import { AuthorRoyalties } from './AuthorRoyalties';
 import {
@@ -624,6 +625,13 @@ export function WorksContent({ slug, initialWorks }: Props) {
             getText={getText}
             refreshKey={`${revision ?? 0}|${chapters.map((c) => `${c.id}:${c.wordCount}`).join(',')}`}
           />
+        </div>
+      )}
+
+      {/* Metadatos de tienda (palabras clave, BISAC, descripción, biografía) + hoja para KDP / IngramSpark. */}
+      {editing.id && (
+        <div className="mt-6">
+          <MetadataPanel base={base} workId={editing.id} getText={getText} lang={lang} />
         </div>
       )}
 

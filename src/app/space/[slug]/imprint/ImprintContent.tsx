@@ -13,6 +13,7 @@ import { Toast } from '@/components/ui/Toast';
 import { ExportPanel } from '../works/ExportPanel';
 import { DirectSalePanel } from '../works/DirectSalePanel';
 import { PrintSalePanel } from '../works/PrintSalePanel';
+import { MetadataPanel } from '../works/MetadataPanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
 import { CollectionsPanel } from './CollectionsPanel';
 import { RoyaltiesPanel } from './RoyaltiesPanel';
@@ -528,6 +529,7 @@ export function ImprintContent({ slug }: { slug: string }) {
                       <ExportPanel base={`/api/space/${slug}/works`} workId={w.id} getText={getText} />
                       <DirectSalePanel base={`/api/space/${slug}/works`} slug={slug} workId={w.id} getText={getText} />
                       <PrintSalePanel base={`/api/space/${slug}/works`} slug={slug} workId={w.id} getText={getText} />
+                      <MetadataPanel base={`/api/space/${slug}/works`} workId={w.id} getText={getText} lang={language === 'es' ? 'es' : 'en'} />
                     </div>
                   )}
                 </li>
