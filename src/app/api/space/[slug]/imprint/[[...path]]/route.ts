@@ -11,6 +11,8 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 //   /api/space/{slug}/imprint/profile       → /api/affiliates/{id}/literary-profile     (página de autor o sello)
 //   /api/space/{slug}/imprint/collections/** y /imprint/works/{id}/collection → /imprint/... (lado del sello)
 //   /api/space/{slug}/imprint/invitations/** y /imprint/royalties/**              → /imprint/... (lado del sello)
+//   /api/space/{slug}/imprint/contract-template y /imprint/authors/{id}/document  → /imprint/... (contrato, sello)
+//   /api/space/{slug}/imprint/contracts/{id}/document y .../sign                  → /imprint-contracts/... (autor)
 // El API decide quién puede qué; aquí solo se resuelve el negocio y se reenvía.
 function target(path: string[]): string {
   const [head, ...rest] = path;
@@ -37,6 +39,9 @@ async function forward(req: NextRequest, slug: string, path: string[] | undefine
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
       'X-Affiliate-Id': affiliate.id,
+      // Para la firma del contrato de edición: IP y navegador de quien firma (no los de este servidor).
+      'X-Forwarded-For': req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? '',
+      'X-Client-User-Agent': req.headers.get('user-agent') ?? '',
     },
     body: hasBody ? await req.text() : undefined,
     cache: 'no-store',

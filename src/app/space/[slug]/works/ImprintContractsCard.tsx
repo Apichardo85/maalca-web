@@ -1,9 +1,11 @@
 'use client';
 
 // src/app/space/[slug]/works/ImprintContractsCard.tsx
-// Lado del autor del sello editorial: invitaciones de sellos (aceptar / rechazar) y contratos activos.
+// Lado del autor del sello editorial: invitaciones de sellos (leer y firmar el contrato / rechazar) y contratos
+// activos (ver la copia firmada).
 // Con un contrato activo, el sello aparece para elegirlo en la ficha de cada obra. Ver ImprintService en el API.
 import { useEffect, useState } from 'react';
+import { ImprintAgreementModal } from './ImprintAgreementModal';
 import { IMPRINT_RIGHTS, IMPRINT_STATUS_LABELS, type ImprintContract } from '@/lib/creator';
 
 interface Props {
@@ -22,6 +24,8 @@ export function rightsLabel(rights: string[], getText: (es: string, en: string) 
 }
 
 export function ImprintContractsCard({ slug, getText, onChange }: Props) {
+  const [reading, setReading] = useState<string | null>(null);
+  const lang: 'es' | 'en' = getText('es', 'en') === 'es' ? 'es' : 'en';
   const [contracts, setContracts] = useState<ImprintContract[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,10 +79,15 @@ export function ImprintContractsCard({ slug, getText, onChange }: Props) {
             </p>
             {c.notes && <p className="mt-1 whitespace-pre-line text-gray-500 dark:text-neutral-400">{c.notes}</p>}
           </div>
+          {c.status === 'active' && (
+            <button type="button" className={secondaryBtn} onClick={() => setReading(c.id)}>
+              {c.signedAt ? getText('Ver contrato firmado', 'View signed agreement') : getText('Ver contrato', 'View agreement')}
+            </button>
+          )}
           {c.status === 'invited' && (
             <div className="flex flex-none gap-2">
-              <button type="button" className={primaryBtn} disabled={busy === c.id} onClick={() => respond(c, true)}>
-                {getText('Aceptar', 'Accept')}
+              <button type="button" className={primaryBtn} disabled={busy === c.id} onClick={() => setReading(c.id)}>
+                {getText('Leer y firmar', 'Read and sign')}
               </button>
               <button type="button" className={secondaryBtn} disabled={busy === c.id} onClick={() => respond(c, false)}>
                 {getText('Rechazar', 'Decline')}
@@ -88,6 +97,11 @@ export function ImprintContractsCard({ slug, getText, onChange }: Props) {
         </div>
       ))}
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {reading && (
+        <ImprintAgreementModal slug={slug} contractId={reading} side="author" getText={getText} lang={lang}
+          onClose={() => setReading(null)}
+          onSigned={() => { void load(); onChange?.(); }} />
+      )}
     </section>
   );
 }

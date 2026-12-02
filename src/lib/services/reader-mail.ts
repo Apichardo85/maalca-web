@@ -208,6 +208,31 @@ export async function sendImprintInviteEmail(p: { url: string; email: string; na
   }
 }
 
+/** Enlace de revisión de traducción para la revisora (no tiene cuenta de MaalCa). Bilingüe en el mismo correo. */
+export async function sendTranslationReviewEmail(p: { url: string; email: string; name: string; workTitle: string; author: ReaderMailAuthor }): Promise<boolean> {
+  if (!resend) {
+    console.log('[reader-mail] Sin RESEND_API_KEY: no se manda el enlace de revisión');
+    return false;
+  }
+  const color = accent(p.author.color);
+  const text = `${esc(p.author.name)} te pide revisar la traducción al inglés de <i>${esc(p.workTitle)}</i>. En el enlace ves cada capítulo junto al original: corriges lo que haga falta y lo validas. No necesitas cuenta; guarda este correo para volver.`
+    + `<br/><br/><span style="color:#6b7280">${esc(p.author.name)} asks you to review the English translation of <i>${esc(p.workTitle)}</i>. The link shows each chapter next to the original: fix what is needed and validate it. No account needed; keep this email to come back.</span>`;
+  try {
+    await resend.emails.send({
+      from: from(p.author),
+      to: p.email,
+      ...(p.author.replyTo ? { replyTo: p.author.replyTo } : {}),
+      subject: `Revisión de traducción · Translation review — ${p.workTitle}`,
+      html: layout(p.author, `<p style="margin:0 0 14px;">Hola, ${esc(p.name)}:</p><p style="margin:0;">${text}</p>${button('Abrir la revisión · Open the review', p.url, color)}`,
+        'Este enlace es personal: no lo compartas. · This link is personal: do not share it.'),
+    });
+    return true;
+  } catch (err) {
+    console.error('[reader-mail] enlace de revisión falló:', err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}
+
 export interface LetterRecipient {
   readerId: string;
   email: string;

@@ -16,6 +16,8 @@ import { PrintSalePanel } from '../works/PrintSalePanel';
 import { MetadataPanel } from '../works/MetadataPanel';
 import { rightsLabel } from '../works/ImprintContractsCard';
 import { CollectionsPanel } from './CollectionsPanel';
+import { ContractTemplatePanel } from './ContractTemplatePanel';
+import { ImprintAgreementModal } from '../works/ImprintAgreementModal';
 import { RoyaltiesPanel } from './RoyaltiesPanel';
 import {
   type ImprintInvitation,
@@ -101,6 +103,7 @@ export function ImprintContent({ slug }: { slug: string }) {
   const [terms, setTerms] = useState<TermsForm>(emptyTerms);
   const [saving, setSaving] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState<string | null>(null);
+  const [agreement, setAgreement] = useState<string | null>(null);
   const [openWork, setOpenWork] = useState<string | null>(null);
   const [collections, setCollections] = useState<ImprintCollection[]>([]);
 
@@ -401,6 +404,11 @@ export function ImprintContent({ slug }: { slug: string }) {
                   {statusPill(c.status)}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {c.status !== 'declined' && (
+                    <button type="button" className={secondaryBtn} onClick={() => setAgreement(c.id)}>
+                      {getText('Contrato', 'Agreement')}
+                    </button>
+                  )}
                   {(c.status === 'invited' || c.status === 'declined') && (
                     <button type="button" className={secondaryBtn} onClick={() => startEditTerms(c)}>
                       {c.status === 'declined' ? getText('Invitar de nuevo', 'Invite again') : getText('Editar términos', 'Edit terms')}
@@ -423,6 +431,15 @@ export function ImprintContent({ slug }: { slug: string }) {
                 {' · '}{getText('desde', 'from')} {formatDate(c.startsOn, lang)}{c.endsOn ? ` ${getText('hasta', 'until')} ${formatDate(c.endsOn, lang)}` : ''}
                 {c.status === 'active' && ` · ${c.workCount} ${getText('obra(s) con el sello', 'work(s) with the imprint')}`}
               </p>
+              <p className={`text-xs ${c.signedAt ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-500 dark:text-neutral-400'}`}>
+                {c.signedAt
+                  ? `✓ ${getText('Contrato firmado el', 'Agreement signed on')} ${formatDate(c.signedAt, lang)}`
+                  : c.status === 'invited'
+                    ? getText('Esperando la firma del autor.', 'Waiting for the author\'s signature.')
+                    : c.status === 'active'
+                      ? getText('Activo sin contrato firmado (aceptado antes de la firma en línea). Para firmarlo: Terminar e invitar de nuevo.', 'Active without a signed agreement (accepted before online signing). To sign it: End and invite again.')
+                      : ''}
+              </p>
               {confirmEnd === c.id && (
                 <div role="alert" className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>
@@ -443,6 +460,13 @@ export function ImprintContent({ slug }: { slug: string }) {
           ))}
         </ul>
       </section>
+
+      {agreement && (
+        <ImprintAgreementModal slug={slug} contractId={agreement} side="imprint" getText={getText} lang={lang} onClose={() => setAgreement(null)} />
+      )}
+
+      {/* ── Contrato de edición (plantilla) ─────────────────────── */}
+      <ContractTemplatePanel slug={slug} getText={getText} lang={lang} toastError={toast.error} toastSuccess={toast.success} />
 
       {/* ── Colecciones ─────────────────────────────────────────── */}
       <CollectionsPanel

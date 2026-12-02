@@ -534,6 +534,73 @@ export interface ImprintContract {
   endedAt?: string | null;
   /** Obras del autor que salen con este sello. */
   workCount: number;
+  /** Última firma del contrato de edición. null = sin firmar. */
+  signedAt?: string | null;
+}
+
+/** Firma del contrato de edición: copia exacta de lo que el autor firmó. */
+export interface ImprintContractSignature {
+  id: string;
+  language: 'es' | 'en';
+  title: string;
+  body: string;
+  documentHash: string;
+  signedByName: string;
+  signedByEmail: string | null;
+  imprintSignerName: string | null;
+  ip: string | null;
+  signedAt: string;
+}
+
+/** Contrato de edición listo para leer (o la copia firmada, si está vigente). */
+export interface ImprintContractDocument {
+  contractId: string;
+  status: ImprintContractStatus;
+  language: 'es' | 'en';
+  title: string;
+  body: string;
+  documentHash: string;
+  imprintName: string;
+  imprintLogoUrl: string | null;
+  authorName: string;
+  imprintSignerName: string | null;
+  signature: ImprintContractSignature | null;
+  history: ImprintContractSignature[];
+}
+
+export interface ImprintContractTemplate {
+  title: string;
+  body: string;
+  titleEn: string;
+  bodyEn: string;
+  signerName: string | null;
+  isCustom: boolean;
+  tags: { key: string; labelEs: string; labelEn: string }[];
+}
+
+/** Revisora humana de una traducción (entra con enlace firmado, sin cuenta). */
+export interface TranslationReviewer {
+  id: string;
+  name: string;
+  email: string;
+  status: 'active' | 'revoked';
+  quotedWords: number;
+  pricePer1000Usd: number | null;
+  quoteUsd: number | null;
+  createdAt: string;
+  lastSentAt: string | null;
+  lastSeenAt: string | null;
+  validatedChapters: number;
+  url: string;
+}
+
+export interface TranslationReviewPanel {
+  language: string;
+  sourceWords: number;
+  chapters: number;
+  pricePer1000Usd: number | null;
+  quoteUsd: number | null;
+  reviewers: TranslationReviewer[];
 }
 
 export interface ImprintContractTerms {
@@ -622,6 +689,8 @@ export interface WorkChapterTranslationRef {
   error?: string | null;
   costUsd: number;
   updatedAt?: string | null;
+  /** Validado por la revisora humana. */
+  validated?: boolean;
 }
 
 export interface WorkTranslationOverview {
@@ -651,6 +720,7 @@ export interface WorkChapterTranslationDetail {
   generatedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
+  validatedAt?: string | null;
 }
 
 export interface WorkChapterRef {

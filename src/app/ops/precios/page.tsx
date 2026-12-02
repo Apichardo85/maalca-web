@@ -8,7 +8,7 @@ import PricingFormula from './PricingFormula';
 // cambio aquí llega a la página pública en máx. ~10 min (cache del API + revalidación de la web),
 // sin desplegar. Solo Owner edita; Support solo mira.
 
-type Unit = 'OneTime' | 'Monthly' | 'PerLocationMonthly' | 'Block5h';
+type Unit = 'OneTime' | 'Monthly' | 'PerLocationMonthly' | 'Block5h' | 'Per1000Words';
 
 interface AddOn {
   id: string;
@@ -35,6 +35,7 @@ const UNIT_LABEL: Record<Unit, string> = {
   Monthly: 'Por mes',
   PerLocationMonthly: 'Por local, por mes',
   Block5h: 'Bloque de 5 h',
+  Per1000Words: 'Por 1,000 palabras',
 };
 
 const EMPTY: Draft = {

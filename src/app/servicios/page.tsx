@@ -130,7 +130,7 @@ interface PublicAddOn {
   name: { es: string; en: string };
   desc: { es: string; en: string };
   price: number;
-  unit: "OneTime" | "Monthly" | "PerLocationMonthly" | "Block5h";
+  unit: "OneTime" | "Monthly" | "PerLocationMonthly" | "Block5h" | "Per1000Words";
   volumePrice: number | null;
   volumeFromQty: number | null;
 }
@@ -140,6 +140,7 @@ const UNIT_TEXT: Record<PublicAddOn["unit"], { es: string; en: string }> = {
   Monthly: { es: "/mes", en: "/mo" },
   PerLocationMonthly: { es: "/local/mes", en: "/location/mo" },
   Block5h: { es: "/ 5h", en: "/ 5h" },
+  Per1000Words: { es: "/ 1,000 palabras", en: "/ 1,000 words" },
 };
 
 function ordinalEn(n: number): string {

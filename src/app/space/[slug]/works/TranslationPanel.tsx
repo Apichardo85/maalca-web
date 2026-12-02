@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { sanitizeLiteraryHtml } from '@/lib/sanitize-html';
+import { TranslationReviewersPanel } from './TranslationReviewersPanel';
 import type {
   TranslationStatus,
   WorkChapterTranslationDetail,
@@ -202,6 +203,11 @@ export function TranslationPanel({
               {getText('Publicar este capítulo', 'Publish this chapter')}
             </button>
           )}
+          {open.validatedAt && (
+            <span className="text-xs text-emerald-700 dark:text-emerald-400">
+              ✓ {getText('Validado por la revisora', 'Validated by the reviewer')} {new Date(open.validatedAt).toLocaleDateString()}
+            </span>
+          )}
           {open.modelId && (
             <span className="text-xs text-gray-500 dark:text-neutral-400">
               {getText('Borrador', 'Draft')}: {open.modelId} · ${open.costUsd.toFixed(2)}
@@ -265,6 +271,8 @@ export function TranslationPanel({
         </button>
       </fieldset>
 
+      <TranslationReviewersPanel url={url} getText={getText} toastError={toastError} toastSuccess={toastSuccess} onChange={() => void load(true)} />
+
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-neutral-800">
         <span className="text-sm text-gray-600 dark:text-neutral-300">
           {getText(`${done} de ${overview.chapters.length} traducidos · ${published} publicados`, `${done} of ${overview.chapters.length} translated · ${published} published`)}
@@ -287,9 +295,10 @@ export function TranslationPanel({
                   <span className="w-7 shrink-0 font-mono text-xs text-gray-400">{c.number}</span>
                   <span className="truncate text-sm">{c.sourceTitle}</span>
                 </div>
-                {(c.title || c.stale || c.error) && (
+                {(c.title || c.stale || c.error || c.validated) && (
                   <div className="ml-9 text-xs text-gray-500 dark:text-neutral-400">
                     {c.title && <span className="italic">{c.title}</span>}
+                    {c.validated && <span className="ml-2 text-emerald-700 dark:text-emerald-400">{getText('· ✓ validado', '· ✓ validated')}</span>}
                     {c.stale && <span className="ml-2 text-amber-700 dark:text-amber-400">{getText('· el original cambió', '· original changed')}</span>}
                     {c.error && <span className="ml-2 text-red-600 dark:text-red-400">· {c.error}</span>}
                   </div>

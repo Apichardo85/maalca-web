@@ -29,6 +29,7 @@ interface Package {
   name: { es: string; en: string };
   desc: { es: string; en: string };
   price: number;
+  unit: string;
 }
 
 export default function PublicaPage() {
@@ -41,12 +42,17 @@ export default function PublicaPage() {
 
   // Paquetes y precios desde /ops/precios; sin paquetes se queda el Track Asistido de precio único.
   const [packages, setPackages] = useState<Package[]>([]);
+  const [translation, setTranslation] = useState<Package | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch(`${API_BASE}/api/public/platform-addons`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data: Package[] | null) => {
-        if (!cancelled && Array.isArray(data)) setPackages(data.filter((a) => a.key.startsWith("editorial-")));
+        if (!cancelled && Array.isArray(data)) {
+          const editorial = data.filter((a) => a.key.startsWith("editorial-"));
+          setPackages(editorial.filter((a) => a.unit === "OneTime"));
+          setTranslation(editorial.find((a) => a.unit === "Per1000Words") ?? null);
+        }
       })
       .catch(() => { /* sin API: Track Asistido de respaldo */ });
     return () => { cancelled = true; };
@@ -177,6 +183,22 @@ export default function PublicaPage() {
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {translation && (
+            <div className="mt-8 rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-6 md:flex md:items-center md:justify-between md:gap-6">
+              <div>
+                <p className="text-xs font-semibold text-amber-600 dark:text-amber-500 uppercase tracking-widest mb-1">{L(translation.name)}</p>
+                <p className="text-sm text-stone-700 dark:text-stone-300 whitespace-pre-line">{L(translation.desc)}</p>
+              </div>
+              <div className="mt-4 md:mt-0 md:text-right flex-shrink-0">
+                <p className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">${translation.price.toLocaleString("en-US")}</p>
+                <p className="text-xs text-stone-500">{language === "en" ? "per 1,000 words" : "por cada 1,000 palabras"}</p>
+                <a href={`mailto:${mail}?subject=${encodeURIComponent(L(translation.name))}`} className="mt-2 inline-block text-sm font-semibold text-amber-600 hover:underline">
+                  {language === "en" ? "Request a quote →" : "Pedir cotización →"}
+                </a>
               </div>
             </div>
           )}
