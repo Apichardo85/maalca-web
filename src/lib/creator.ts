@@ -213,6 +213,29 @@ export interface WorkPurchaseRow {
   luluStatus?: string | null;
   trackingUrl?: string | null;
   fulfillmentError?: string | null;
+  /** "split": cobro con reparto al momento (autor y sello reciben su parte por transferencia). */
+  paymentMode?: 'direct' | 'split';
+  splitNetUsd?: number | null;
+  authorShareUsd?: number | null;
+  imprintShareUsd?: number | null;
+  /** Peor estado de las transferencias: failed | reversed | pending | sent. */
+  splitStatus?: string | null;
+}
+
+/** Venta directa vista por el autor: su parte, transferida al momento a su cuenta de Stripe. */
+export interface AuthorDirectShare {
+  purchaseId: string;
+  workId: string;
+  workTitle: string;
+  format: 'ebook' | 'print';
+  paidAt: string | null;
+  gross: number;
+  net: number | null;
+  percent: number | null;
+  amount: number;
+  status: 'pending' | 'sent' | 'failed' | 'reversed';
+  error: string | null;
+  imprintName: string;
 }
 
 /** La compra por el regreso de Stripe (?session_id) o por el enlace del correo (?t). Sin caché: es personal. */

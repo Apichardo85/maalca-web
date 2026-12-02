@@ -85,6 +85,25 @@ export function DirectSalePanel({ base, slug, workId, getText, refreshKey }: Pro
     }
   }
 
+  const [confirmRefund, setConfirmRefund] = useState<string | null>(null);
+  async function refund(id: string) {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`${base}/purchases/${id}/refund`, { method: 'POST' });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error?.message ?? `HTTP ${res.status}`);
+      setNotice(getText('Reembolsada. Si hubo reparto, las transferencias se revirtieron.', 'Refunded. If it was split, the transfers were reversed.'));
+      setConfirmRefund(null);
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : getText('No se pudo reembolsar.', 'Could not refund.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function fulfill(id: string) {
     setBusy(true);
     setError(null);
@@ -192,11 +211,30 @@ export function DirectSalePanel({ base, slug, workId, getText, refreshKey }: Pro
                 {p.format === 'print' && p.fulfillmentError && (
                   <span className="basis-full text-xs text-red-600 dark:text-red-400">{p.fulfillmentError}</span>
                 )}
+                {p.paymentMode === 'split' && p.authorShareUsd != null && (
+                  <span className={`basis-full text-xs ${p.splitStatus === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-neutral-400'}`}>
+                    {getText('Repartida al momento', 'Split instantly')}: {getText('autor', 'author')} {money(p.authorShareUsd)} · {getText('sello', 'imprint')} {money(p.imprintShareUsd ?? 0)}
+                    {p.splitNetUsd != null && ` (${getText('neto', 'net')} ${money(p.splitNetUsd)})`}
+                    {p.splitStatus === 'failed' && ` · ${getText('una transferencia falló: la parte del autor quedó en el sello y su regalía, pendiente', 'a transfer failed: the author’s share went to the imprint and the royalty is pending')}`}
+                    {p.splitStatus === 'reversed' && ` · ${getText('revertida', 'reversed')}`}
+                  </span>
+                )}
                 {p.status === 'paid' && sale.canSell && p.format !== 'print' && (
                   <button type="button" disabled={busy} onClick={() => void resend(p.id)} className="ml-auto text-xs font-medium text-brand-primary hover:underline disabled:opacity-50">
                     {getText('Reenviar enlace', 'Resend link')}
                   </button>
                 )}
+                {p.status === 'paid' && (confirmRefund === p.id ? (
+                  <span className="flex items-center gap-2 text-xs">
+                    {getText('¿Reembolsar?', 'Refund?')}
+                    <button type="button" disabled={busy} onClick={() => void refund(p.id)} className="font-semibold text-red-600 hover:underline disabled:opacity-50 dark:text-red-400">{getText('Sí, reembolsar', 'Yes, refund')}</button>
+                    <button type="button" disabled={busy} onClick={() => setConfirmRefund(null)} className="text-gray-500 hover:underline">{getText('No', 'No')}</button>
+                  </span>
+                ) : (
+                  <button type="button" disabled={busy} onClick={() => setConfirmRefund(p.id)} className="text-xs text-gray-500 hover:underline disabled:opacity-50 dark:text-neutral-400">
+                    {getText('Reembolsar', 'Refund')}
+                  </button>
+                ))}
                 {p.status === 'paid' && sale.canSell && p.format === 'print' && p.fulfillmentError && !p.luluStatus && (
                   <button type="button" disabled={busy} onClick={() => void fulfill(p.id)} className="ml-auto text-xs font-medium text-brand-primary hover:underline disabled:opacity-50">
                     {getText('Mandar a imprimir otra vez', 'Send to print again')}

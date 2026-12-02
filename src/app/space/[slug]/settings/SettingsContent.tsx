@@ -77,6 +77,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
     payoutsEnabled: boolean;
     detailsSubmitted: boolean;
     country: string | null;
+    transfersEnabled: boolean;
   } | null>(null);
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
@@ -85,7 +86,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
   const [countryChoice, setCountryChoice] = useState('US');
 
   useEffect(() => {
-    if (!isPaidPlan(plan)) return;
+    if (!isPaidPlan(plan) && businessType !== 'Creator' && businessType !== 'Publisher') return;
     let cancelled = false;
     fetch(`/api/space/${slug}/connect/status`)
       .then((res) => res.json())
@@ -97,6 +98,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
           payoutsEnabled: !!data?.payoutsEnabled,
           detailsSubmitted: !!data?.detailsSubmitted,
           country: data?.country ?? null,
+          transfersEnabled: !!data?.transfersEnabled,
         });
       })
       .catch(() => {});
@@ -173,6 +175,9 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
     return () => clearTimeout(timer);
   }, [upgraded, plan, router]);
 
+  // Autores y sellos conectan Stripe aunque estén en Starter: ahí reciben ventas directas y su parte al momento.
+  const literary = businessType === 'Creator' || businessType === 'Publisher';
+  const showConnect = isPaidPlan(plan) || literary;
   const trialExpired = !isPaidPlan(plan) && trialDaysRemaining !== null && trialDaysRemaining <= 0;
 
   // Link fijo de la sala de reuniones (Zoom, Meet, Teams — el campo acepta cualquier URL).
@@ -455,7 +460,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
           {showReceivablesSettings && <ReceivablesSettingsCard slug={slug} />}
 
           {/* Stripe Connect — recibir pagos de tus propios clientes */}
-          {isPaidPlan(plan) && (
+          {showConnect && (
             <div className="rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6">
               <p className="text-xs uppercase tracking-wider text-gray-400 dark:text-neutral-500">
                 {getText('Recibir pagos', 'Accept payments')}
@@ -475,10 +480,27 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                 // parpadeo confuso ("se esconde justo cuando entras"). Un skeleton evita el flash.
                 <div className="mt-4 h-16 animate-pulse rounded-lg bg-gray-100 dark:bg-neutral-800" />
               ) : connectStatus.chargesEnabled ? (
+                <>
                 <p className="mt-4 flex items-center gap-2 text-sm font-medium text-green-600 dark:text-green-400">
                   <span>✓</span>
                   {getText('Cuenta conectada — ya puedes recibir pagos.', 'Account connected — you can accept payments.')}
                 </p>
+                {literary && (
+                  <p className={`mt-2 text-sm ${connectStatus.transfersEnabled ? 'text-green-600 dark:text-green-400' : 'text-gray-600 dark:text-neutral-300'}`}>
+                    {connectStatus.transfersEnabled
+                      ? getText('✓ Reparto al momento activo: en las ventas directas de un sello, tu parte llega sola a esta cuenta.', '✓ Instant split on: on an imprint’s direct sales, your share lands in this account automatically.')
+                      : connectStatus.country && !['US', 'CA', 'GB', 'CH'].includes(connectStatus.country) && connectStatus.country.length === 2 && !['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','IS','GI'].includes(connectStatus.country)
+                        ? getText('Reparto al momento: Stripe todavía no transfiere a cuentas de tu país. Tu parte de las ventas directas de un sello te la paga el sello por estado de cuenta.', 'Instant split: Stripe does not transfer to accounts in your country yet. The imprint pays your share of direct sales through your statement.')
+                        : getText('Reparto al momento: Stripe está revisando la capacidad de recibir transferencias. Si te pide datos, termínalos con el botón de abajo.', 'Instant split: Stripe is reviewing your ability to receive transfers. If it asks for details, finish them with the button below.')}
+                  </p>
+                )}
+                {literary && !connectStatus.transfersEnabled && (
+                  <button onClick={handleConnectPayments} disabled={connectLoading}
+                    className="mt-3 rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-900 dark:text-white transition hover:border-brand-primary hover:text-brand-primary disabled:opacity-50">
+                    {connectLoading ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...') : getText('Completar datos en Stripe', 'Complete details on Stripe')}
+                  </button>
+                )}
+                </>
               ) : (
                 <>
                   {!connectStatus?.connected && !connectStatus?.country && (
