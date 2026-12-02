@@ -12,9 +12,12 @@ export default function EditorialFooter() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-10">
           {/* Brand */}
           <div>
-            <p className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 mb-2">
-              {imprint?.imprintName ?? "Duende Ediciones"}
-            </p>
+            {/* Firma del sello (public/brands/duende); el texto queda para lectores de pantalla. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brands/duende/duende-firma-horizontal.svg" alt="" width={174} height={60} className="h-14 w-auto mb-3 dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brands/duende/duende-firma-horizontal-claro.svg" alt="" width={174} height={60} className="hidden h-14 w-auto mb-3 dark:block" />
+            <p className="sr-only">{imprint?.imprintName ?? "Duende Ediciones"}</p>
             <p className="text-sm text-stone-500 dark:text-stone-500 leading-relaxed max-w-xs">
               Un sello de MaalCa LLC. Publicamos historias que merecen existir,
               con precios que no excluyen a quienes las escriben.

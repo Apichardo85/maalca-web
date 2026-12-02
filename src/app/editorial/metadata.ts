@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 
 export const editorialMetadata: Metadata = {
   title: 'Duende Ediciones | Filosofía y Cultura desde el Caribe',
+  // Ícono del sello en la pestaña de /editorial (public/brands/duende).
+  icons: { icon: '/brands/duende/favicon.svg', apple: '/brands/duende/favicon-180.png' },
   description: 'Exploramos la intersección entre filosofía, cultura y sociedad contemporánea. Pensamientos profundos con la autenticidad del Caribe y perspectiva global.',
   keywords: [
     'filosofía',

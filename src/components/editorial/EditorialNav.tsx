@@ -28,7 +28,12 @@ export default function EditorialNav() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link href="/editorial" className="flex items-center gap-2 group">
+            <Link href="/editorial" className="flex items-center gap-2.5 group">
+              {/* Sello del duende (public/brands/duende): versión tinta en claro, versión papel en oscuro. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/duende/duende-isotipo.svg" alt="" width={36} height={36} className="h-9 w-9 dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/duende/duende-isotipo-claro.svg" alt="" width={36} height={36} className="hidden h-9 w-9 dark:block" />
               <span className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
                 {imprint?.imprintName ?? "Duende Ediciones"}
               </span>
