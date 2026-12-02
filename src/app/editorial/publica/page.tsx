@@ -1,5 +1,6 @@
 "use client";
-import { useTranslation } from "@/hooks/useSimpleLanguage";
+import { useEffect, useState } from "react";
+import { useTranslation, useSimpleLanguage } from "@/hooks/useSimpleLanguage";
 import { EDITORIAL_ASSISTED_PRICE_DISPLAY } from "@/config/editorial-pricing";
 import { useEditorialCatalog } from "@/hooks/useEditorialCatalog";
 
@@ -20,11 +21,37 @@ const curatedBulletKeys = [
   'publica.curated.b5',
 ];
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+
+/** Paquete de publicación asistida: un extra de plataforma con clave "editorial-…" que el dueño crea en /ops/precios. */
+interface Package {
+  key: string;
+  name: { es: string; en: string };
+  desc: { es: string; en: string };
+  price: number;
+}
+
 export default function PublicaPage() {
   const { t } = useTranslation();
   // Correo de manuscritos del sello de /editorial (su página de sello); sin sello configurado, el de MaalCa.
   const { imprint } = useEditorialCatalog();
   const mail = imprint?.submissionsEmail || "editorial@maalca.com";
+  const { language } = useSimpleLanguage();
+  const L = (v: { es: string; en: string }) => (language === "en" ? v.en || v.es : v.es || v.en);
+
+  // Paquetes y precios desde /ops/precios; sin paquetes se queda el Track Asistido de precio único.
+  const [packages, setPackages] = useState<Package[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE}/api/public/platform-addons`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: Package[] | null) => {
+        if (!cancelled && Array.isArray(data)) setPackages(data.filter((a) => a.key.startsWith("editorial-")));
+      })
+      .catch(() => { /* sin API: Track Asistido de respaldo */ });
+    return () => { cancelled = true; };
+  }, []);
+  const fromPrice = packages.length ? Math.min(...packages.map((p) => p.price)) : null;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -57,7 +84,7 @@ export default function PublicaPage() {
                   {t('editorial.track.assisted.title')}
                 </p>
                 <p className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">
-                  {EDITORIAL_ASSISTED_PRICE_DISPLAY}
+                  {fromPrice !== null ? `${language === "en" ? "From" : "Desde"} $${fromPrice.toLocaleString("en-US")} USD` : EDITORIAL_ASSISTED_PRICE_DISPLAY}
                 </p>
                 <p className="text-sm text-stone-500 dark:text-stone-500 mt-1">
                   {t('publica.assisted.payment')}
@@ -114,6 +141,45 @@ export default function PublicaPage() {
               </a>
             </div>
           </div>
+
+          {packages.length > 0 && (
+            <div id="paquetes" className="mt-12">
+              <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100 text-center mb-2">
+                {language === "en" ? "Assisted publishing packages" : "Paquetes de publicación asistida"}
+              </h2>
+              <p className="text-center text-sm text-stone-500 dark:text-stone-400 mb-8">
+                {language === "en"
+                  ? "One-time payment. Your rights and your royalties stay yours."
+                  : "Pago único. Los derechos y las regalías siguen siendo tuyos."}
+              </p>
+              <div className={`grid grid-cols-1 gap-6 ${packages.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+                {packages.map((p) => {
+                  const lines = L(p.desc).split("\n").map((x) => x.replace(/^[-•✓]\s*/, "").trim()).filter(Boolean);
+                  return (
+                    <div key={p.key} className="flex flex-col rounded-2xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-6">
+                      <p className="text-xs font-semibold text-amber-600 dark:text-amber-500 uppercase tracking-widest mb-2">{L(p.name)}</p>
+                      <p className="font-serif text-3xl font-bold text-stone-900 dark:text-stone-100">${p.price.toLocaleString("en-US")}</p>
+                      <p className="text-xs text-stone-500 mt-1 mb-4">{language === "en" ? "one-time" : "pago único"}</p>
+                      <ul className="space-y-2 mb-6 flex-1">
+                        {lines.map((x) => (
+                          <li key={x} className="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-300">
+                            <span className="text-amber-500 mt-0.5 flex-shrink-0">✓</span>
+                            {x}
+                          </li>
+                        ))}
+                      </ul>
+                      <a
+                        href={`mailto:${mail}?subject=${encodeURIComponent(`${L(p.name)} — ${language === "en" ? "I want to publish" : "quiero publicar"}`)}`}
+                        className="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors"
+                      >
+                        {language === "en" ? "I want this package" : "Quiero este paquete"}
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <p className="text-center text-sm text-stone-400 dark:text-stone-600 mt-8">
             {t('publica.contact')}{' '}
