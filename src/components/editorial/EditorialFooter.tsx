@@ -1,6 +1,10 @@
+"use client";
 import Link from "next/link";
+import { useEditorialCatalog } from "@/hooks/useEditorialCatalog";
 
 export default function EditorialFooter() {
+  // El nombre sale del sello elegido para /editorial; "Duende Ediciones" mientras carga.
+  const { imprint } = useEditorialCatalog();
   const year = new Date().getFullYear();
   return (
     <footer className="border-t border-amber-100 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 py-12">
@@ -9,10 +13,10 @@ export default function EditorialFooter() {
           {/* Brand */}
           <div>
             <p className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 mb-2">
-              Editorial MaalCa
+              {imprint?.imprintName ?? "Duende Ediciones"}
             </p>
             <p className="text-sm text-stone-500 dark:text-stone-500 leading-relaxed max-w-xs">
-              Un brand de MaalCa LLC. Publicamos historias que merecen existir,
+              Un sello de MaalCa LLC. Publicamos historias que merecen existir,
               con precios que no excluyen a quienes las escriben.
             </p>
           </div>

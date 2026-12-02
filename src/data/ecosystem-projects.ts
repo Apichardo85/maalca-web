@@ -18,7 +18,7 @@ export const ecosystemProjects: EcosystemProject[] = [
   },
   {
     id: "editorial-maalca",
-    title: "Editorial MaalCa",
+    title: "Duende Ediciones",
     description: "Publicaciones que exploran cultura, creatividad y sociedad",
     category: "Editorial",
     color: "red",

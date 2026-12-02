@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const editorialMetadata: Metadata = {
-  title: 'Editorial MaalCa | Filosofía y Cultura desde el Caribe',
+  title: 'Duende Ediciones | Filosofía y Cultura desde el Caribe',
   description: 'Exploramos la intersección entre filosofía, cultura y sociedad contemporánea. Pensamientos profundos con la autenticidad del Caribe y perspectiva global.',
   keywords: [
     'filosofía',
@@ -15,12 +15,12 @@ export const editorialMetadata: Metadata = {
     'cultura caribeña',
     'pensamiento crítico'
   ],
-  authors: [{ name: 'MaalCa Editorial' }],
-  creator: 'MaalCa Editorial',
+  authors: [{ name: 'Duende Ediciones' }],
+  creator: 'Duende Ediciones',
   publisher: 'MaalCa',
 
   openGraph: {
-    title: 'Editorial MaalCa | Filosofía y Cultura desde el Caribe',
+    title: 'Duende Ediciones | Filosofía y Cultura desde el Caribe',
     description: 'Exploramos la intersección entre filosofía, cultura y sociedad contemporánea con la autenticidad del Caribe.',
     type: 'website',
     locale: 'es_ES',
@@ -31,14 +31,14 @@ export const editorialMetadata: Metadata = {
         url: '/og-editorial.jpg', // TODO: Create this image
         width: 1200,
         height: 630,
-        alt: 'Editorial MaalCa - Filosofía y Cultura desde el Caribe',
+        alt: 'Duende Ediciones - Filosofía y Cultura desde el Caribe',
       }
     ],
   },
 
   twitter: {
     card: 'summary_large_image',
-    title: 'Editorial MaalCa | Filosofía y Cultura',
+    title: 'Duende Ediciones | Filosofía y Cultura',
     description: 'Pensamientos profundos con la autenticidad del Caribe y perspectiva global.',
     images: ['/og-editorial.jpg'], // TODO: Create this image
   },
@@ -70,12 +70,12 @@ export function generateArticleMetadata(article: {
   tags: string[];
 }): Metadata {
   return {
-    title: `${article.title} | Editorial MaalCa`,
+    title: `${article.title} | Duende Ediciones`,
     description: article.excerpt,
     keywords: [...article.tags, 'editorial', 'maalca', article.category.toLowerCase()],
     authors: [{ name: article.author }],
     creator: article.author,
-    publisher: 'MaalCa Editorial',
+    publisher: 'Duende Ediciones',
 
     openGraph: {
       title: article.title,
@@ -83,7 +83,7 @@ export function generateArticleMetadata(article: {
       type: 'article',
       locale: 'es_ES',
       url: `https://maalca.com/editorial/articulos/${article.id}`,
-      siteName: 'MaalCa Editorial',
+      siteName: 'Duende Ediciones',
       publishedTime: article.publishDate,
       authors: [article.author],
       section: article.category,

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSimpleLanguage } from "@/hooks/useSimpleLanguage";
+import { useEditorialCatalog } from "@/hooks/useEditorialCatalog";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -16,6 +17,8 @@ export default function EditorialNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { language, setLanguage } = useSimpleLanguage();
+  // El nombre sale del sello elegido para /editorial (/ops → plataforma); "Duende Ediciones" mientras carga.
+  const { imprint } = useEditorialCatalog();
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
@@ -27,7 +30,7 @@ export default function EditorialNav() {
             {/* Logo */}
             <Link href="/editorial" className="flex items-center gap-2 group">
               <span className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
-                Editorial MaalCa
+                {imprint?.imprintName ?? "Duende Ediciones"}
               </span>
             </Link>
 

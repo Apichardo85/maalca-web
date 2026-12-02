@@ -72,7 +72,7 @@ export async function addSubscriber(email: string, source: string): Promise<{ ad
 function welcomeSubject(source: string): string {
   switch (source) {
     case 'ciriwhispers': return '¡Bienvenido a las Cartas de CiriWhispers!'
-    case 'editorial': return '¡Bienvenido a Editorial MaalCa!'
+    case 'editorial': return '¡Bienvenido a Duende Ediciones!'
     case 'properties': return '¡Bienvenido a MaalCa Properties!'
     case 'dr-pichardo': return '¡Suscripción confirmada — Dr. Pichardo!'
     default: return '¡Bienvenido al ecosistema MaalCa!'
@@ -719,7 +719,7 @@ function sourceGreeting(source: string): { title: string; body: string } {
       }
     case 'editorial':
       return {
-        title: '¡Bienvenido a Editorial MaalCa!',
+        title: '¡Bienvenido a Duende Ediciones!',
         body: 'Gracias por unirte. Recibirás nuestros artículos más profundos sobre filosofía, cultura y sociedad contemporánea directamente en tu correo.',
       }
     case 'properties':

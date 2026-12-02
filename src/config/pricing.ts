@@ -35,7 +35,7 @@ export const ADDON_CUSTOM_INTEGRATION = 400;
 export const ANNUAL_DISCOUNT = 0.17;
 
 /**
- * Precios de Editorial MaalCa — re-exportados aquí para un único punto de verdad.
+ * Precios de Duende Ediciones — re-exportados aquí para un único punto de verdad.
  */
 export const EDITORIAL_ASSISTED_PRICE_USD = 185;
 export const EDITORIAL_ASSISTED_PRICE_DISPLAY = `$${EDITORIAL_ASSISTED_PRICE_USD} USD`;

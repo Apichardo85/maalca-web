@@ -59,7 +59,7 @@ const translations: TranslationDict = {
     'projects.description': 'Proyectos diversos que reflejan nuestra pasión por la creatividad',
     
     // Editorial
-    'editorial.title': 'Editorial MaalCa',
+    'editorial.title': 'Duende Ediciones',
     'editorial.description': 'Exploramos la intersección entre filosofía, cultura y sociedad contemporánea',
     
     // Contact
@@ -100,7 +100,7 @@ const translations: TranslationDict = {
     'projects.description': 'Diverse projects that reflect our passion for creativity',
     
     // Editorial
-    'editorial.title': 'MaalCa Editorial',
+    'editorial.title': 'Duende Ediciones',
     'editorial.description': 'We explore the intersection of philosophy, culture, and contemporary society',
     
     // Contact
