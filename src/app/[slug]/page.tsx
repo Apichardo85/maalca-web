@@ -110,6 +110,22 @@ async function getDonationsSummary(slug: string): Promise<{ raisedThisMonth: num
   }
 }
 
+// Cobro externo del botón de donar (Zeffy, etc.) -- 204 = sin configurar, la plantilla sigue la cadena de
+// siempre. Un fallo nunca bloquea la página: cae a null igual que getDonationsSummary.
+async function getDonationCheckout(slug: string): Promise<PublicTemplateProps['business']['donationCheckout']> {
+  try {
+    const res = await fetch(
+      `${API_BASE}/api/public/affiliates/${slug}/donation-checkout`,
+      { next: { revalidate: 60, tags: [`affiliate:${slug}`] } },
+    );
+    if (res.status !== 200) return null;
+    return res.json();
+  } catch (e) {
+    console.error('[slug] getDonationCheckout error', e);
+    return null;
+  }
+}
+
 // Eventos/Actividades (backlog 2026-09-25) -- entidad transversal propia (Activity.cs), no
 // parte del payload de /catalog. El endpoint publico ya filtra a "proximos" (StartsAt >= ahora,
 // IsActive) y ordena por fecha -- el template no necesita volver a filtrar. [] = sin eventos o
@@ -275,6 +291,10 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
     ? await getDonationsSummary(slug)
     : null;
 
+  const donationCheckout = affiliate.businessType.toLowerCase() === 'community'
+    ? await getDonationCheckout(slug)
+    : null;
+
   const rawAffiliate = affiliate as typeof affiliate & { whatsApp?: string | null };
   const whatsappValue = affiliate.whatsapp ?? rawAffiliate.whatsApp ?? null;
   console.log('[slug] whatsapp keys — whatsapp:', affiliate.whatsapp, 'whatsApp:', rawAffiliate.whatsApp, 'resolved:', whatsappValue);
@@ -351,6 +371,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           ordersEnabled: affiliate.ordersEnabled !== false,
           store_layout: affiliate.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',
           donationsRaisedThisMonth: donationsSummary?.raisedThisMonth ?? null,
+          donationCheckout,
         }}
         items={mappedItems}
         categories={categories}

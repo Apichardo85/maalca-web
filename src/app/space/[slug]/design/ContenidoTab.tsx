@@ -8,6 +8,7 @@ import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { stripRichTextToPlain } from '@/lib/sanitize-html';
 import type { ProcessStepDto, FaqEntryDto, HorarioDayDto, SectionVisibilityDto, CausaDto, CommunityImpactDto, MealPeriodHoursDto, MealPeriodKey, CategoryTranslationsDto } from './types';
 import type { BusinessType } from '@/lib/templates/registry';
+import { CobroExternoSection } from './CobroExternoSection';
 
 const MAX_GALLERY_IMAGES = 12;
 
@@ -153,6 +154,7 @@ export function ContenidoTab({
             onVisibleChange={(v) => setSectionVisibility({ ...sectionVisibility, puntoDeEntrega: v })}
           />
           <MetaRecaudacionSection impact={communityImpact} onChange={setCommunityImpact} getText={getText} />
+          <CobroExternoSection slug={slug} getText={getText} />
         </>
       )}
 

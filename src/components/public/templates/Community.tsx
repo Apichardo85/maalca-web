@@ -35,6 +35,7 @@ import { formatPrice } from '@/lib/currency';
 import { googleMapsUrl } from '@/lib/maps';
 import PublicThemeToggle from '@/components/public/PublicThemeToggle';
 import { CommunitySignupForm } from '@/components/public/community/CommunitySignupForm';
+import { ExternalCheckoutFrame, ExternalCheckoutModal } from '@/components/public/community/ExternalCheckout';
 import { deriveBrandPalette, deriveDarkBrandPalette, themeVarsCss } from '@/lib/brand-palette';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
@@ -245,7 +246,16 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
   const causasVisible = business.sectionVisibility?.causas ?? true;
   const puntoDeEntregaVisible = business.sectionVisibility?.puntoDeEntrega ?? true;
 
+  // Cobro externo (Zeffy, etc. -- ver ExternalCheckout.tsx). Si existe, el botón de donar y las causas de
+  // dinero van al formulario del proveedor y no a Stripe/WhatsApp. Con progressSource 'hidden' MaalCa no
+  // muestra su barra ni el monto manual: el formulario del proveedor ya trae su propio progreso real, y
+  // mostrar los dos es enseñar dos números distintos.
+  const externalCheckout = business.donationCheckout ?? null;
+  const showManualRaised = !externalCheckout || externalCheckout.progressSource === 'maalca';
+  const [externalModalOpen, setExternalModalOpen] = useState(false);
+
   const hasFundraisingGoal =
+    showManualRaised &&
     monetaryDonationsEnabled &&
     impact != null &&
     (impact.fundraisingGoalAmount != null || impact.fundraisingCurrentAmount != null);
@@ -264,7 +274,22 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
   const [donationAmount, setDonationAmount] = useState(25);
   const [donationCheckoutState, setDonationCheckoutState] = useState<'idle' | 'loading' | 'unavailable'>('idle');
 
+  function openExternalCheckout() {
+    if (!externalCheckout) return;
+    if (externalCheckout.displayMode === 'link') {
+      window.open(externalCheckout.pageUrl, '_blank', 'noopener,noreferrer');
+    } else if (externalCheckout.displayMode === 'embedded') {
+      document.getElementById('donar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      setExternalModalOpen(true);
+    }
+  }
+
   async function handleDonateCheckout() {
+    if (externalCheckout) {
+      openExternalCheckout();
+      return;
+    }
     setDonationCheckoutState('loading');
     try {
       const origin = window.location.origin;
@@ -298,7 +323,9 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
   // Preferir el total real calculado por Stripe Connect (DonationService, backlog 2026-09-26)
   // sobre el monto que el afiliado reporta a mano -- null significa "todavia sin Connect
   // activo", ahi cae al reportado a mano como antes.
-  const raisedThisMonth = business.donationsRaisedThisMonth ?? impact?.fundraisingCurrentAmount ?? null;
+  const raisedThisMonth = showManualRaised
+    ? business.donationsRaisedThisMonth ?? impact?.fundraisingCurrentAmount ?? null
+    : null;
 
   const secondStat =
     monetaryDonationsEnabled && raisedThisMonth != null
@@ -470,7 +497,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
            bloque depende de "monetaryDonations": un comedor sin cuenta de donaciones configurada
            no debe mostrar nada de esto, ni siquiera la meta del mes. */}
       {monetaryDonationsEnabled && (
-        <section className="mx-auto mt-10 max-w-[860px] px-4">
+        <section id="donar" className="mx-auto mt-10 max-w-[860px] scroll-mt-4 px-4">
           <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: BORDER, backgroundColor: SURFACE }}>
             <h2 className="text-lg font-semibold" style={{ color: INK }}>
               {getText('Calculadora de impacto', 'Impact calculator')}
@@ -491,7 +518,17 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
               </p>
             )}
 
-            {donationCheckoutState === 'unavailable' ? (
+            {externalCheckout?.displayMode === 'embedded' ? (
+              <div className="mt-5">
+                <ExternalCheckoutFrame
+                  checkout={externalCheckout}
+                  title={getText(`Donar a ${business.name}`, `Donate to ${business.name}`)}
+                  height={760}
+                  palette={{ ink: INK, muted: MUTED, border: BORDER, surface: SURFACE, accentText }}
+                  getText={getText}
+                />
+              </div>
+            ) : donationCheckoutState === 'unavailable' ? (
               <button
                 type="button"
                 disabled
@@ -635,6 +672,14 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
 
               const cardClassName = 'rounded-xl border p-4 text-left w-full';
               const cardStyle = { borderColor: BORDER, backgroundColor: SURFACE } as const;
+
+              if (causa.type === 'money' && externalCheckout) {
+                return (
+                  <button key={causa.id} type="button" onClick={openExternalCheckout} className={cardClassName} style={cardStyle}>
+                    {cardBody}
+                  </button>
+                );
+              }
 
               if (causa.type === 'money' && causaDonateLink) {
                 return (
@@ -859,6 +904,17 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
       )}
 
       <div className="h-10" />
+      {externalCheckout && externalCheckout.displayMode === 'modal' && (
+        <ExternalCheckoutModal
+          checkout={externalCheckout}
+          open={externalModalOpen}
+          onClose={() => setExternalModalOpen(false)}
+          businessName={business.name}
+          palette={{ ink: INK, muted: MUTED, border: BORDER, surface: SURFACE, accentText }}
+          getText={getText}
+        />
+      )}
+
       <PublicFooter business={business} capabilities={capabilities} language={language} />
     </div>
   );

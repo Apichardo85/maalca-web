@@ -203,6 +203,16 @@ export interface PublicTemplateProps {
      *  haber donaciones Paid en ese caso); el template debe caer al monto reportado a mano en
      *  communityImpact.fundraisingCurrentAmount, nunca mostrar $0 falso. */
     donationsRaisedThisMonth?: number | null;
+    /** Solo Community -- cobro externo del botón de donar (Zeffy, etc.; ver ExternalCheckout.cs en
+     *  maalca-api). null = la cadena de siempre (Stripe Connect → WhatsApp → próximamente). Las URLs las
+     *  arma el API desde un link validado; nunca es HTML del dueño. */
+    donationCheckout?: {
+      provider: string;
+      displayMode: 'modal' | 'embedded' | 'link';
+      progressSource: 'hidden' | 'maalca';
+      embedUrl: string;
+      pageUrl: string;
+    } | null;
     /** "Programas" -- rediseno backlog 2026-09-26 (ver CommunityProgram.cs). Entidad propia,
      *  ya NO es un item del catalogo generico (`items`, tabla Services) -- reemplaza por
      *  completo el uso anterior de `items` en Community.tsx. Ya vienen filtrados a activos
