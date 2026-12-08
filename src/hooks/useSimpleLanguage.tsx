@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 type Language = 'es' | 'en';
 // Comprehensive translations for the entire site
 const translations = {
@@ -3266,10 +3266,25 @@ function getGlobalLanguage(): Language {
   }
   return globalLanguage;
 }
+/**
+ * Idioma con el que el SERVIDOR pinta la página. En la vitrina de un negocio es su idioma principal
+ * (Affiliate.Language): así el HTML que ven Google, la vista previa al compartir en redes y el primer
+ * pintado salen en el idioma del negocio, no siempre en español. Después de hidratar manda lo de siempre:
+ * lo que eligió el visitante (localStorage) > el idioma de su navegador > el del negocio.
+ * Fuera de un provider (resto del sitio) sigue siendo 'es'.
+ */
+const DefaultLanguageContext = createContext<Language>('es');
+
+export function DefaultLanguageProvider({ language, children }: { language?: string | null; children: ReactNode }) {
+  const value: Language = language === 'en' ? 'en' : 'es';
+  return <DefaultLanguageContext.Provider value={value}>{children}</DefaultLanguageContext.Provider>;
+}
+
 export function useSimpleLanguage() {
-  // Always start with the SSR-safe default — localStorage is only readable client-side,
-  // so reading it inside the useState initializer causes a server/client hydration mismatch.
-  const [language, setLanguage] = useState<Language>('es');
+  // Arranca con el idioma que pintó el servidor (el del negocio, o 'es'): leer localStorage aquí rompería la
+  // hidratación, porque el servidor no lo ve. El idioma real del visitante se aplica en el efecto.
+  const ssrDefault = useContext(DefaultLanguageContext);
+  const [language, setLanguage] = useState<Language>(ssrDefault);
   const [, bumpOverrides] = useState(0);
   useEffect(() => {
     setLanguage(getGlobalLanguage());

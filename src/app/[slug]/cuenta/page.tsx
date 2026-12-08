@@ -3,6 +3,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { CuentaContent } from './CuentaContent';
+import { DefaultLanguageProvider } from '@/hooks/useSimpleLanguage';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
@@ -52,6 +53,7 @@ export default async function CuentaPage({ params }: PageProps) {
       {(affiliate.language === 'en' || affiliate.language === 'es') && (
         <script dangerouslySetInnerHTML={{ __html: `window.__MAALCA_DEFAULT_LANG__='${affiliate.language}';` }} />
       )}
+      <DefaultLanguageProvider language={affiliate.language}>
       <CuentaContent
         slug={slug}
         name={affiliate.name}
@@ -60,6 +62,7 @@ export default async function CuentaPage({ params }: PageProps) {
         barColor={affiliate.secondaryColor ?? null}
         currency={affiliate.currency ?? 'USD'}
       />
+      </DefaultLanguageProvider>
     </>
   );
 }

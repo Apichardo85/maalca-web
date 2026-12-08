@@ -1,6 +1,7 @@
 // src/app/[slug]/page.tsx
 // Public business page — SSR via maalca-api public endpoint. No auth required.
 import { notFound } from 'next/navigation';
+import { DefaultLanguageProvider } from '@/hooks/useSimpleLanguage';
 import type { Metadata } from 'next';
 import { TEMPLATES, type BusinessType, type PublicTemplateProps, type Plan } from '@/lib/templates/registry';
 import { ApiError } from '@/lib/api-client';
@@ -331,6 +332,8 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
         />
       )}
       <PageViewTracker slug={affiliate.slug} />
+      {/* El servidor pinta en el idioma del negocio (ver DefaultLanguageProvider). */}
+      <DefaultLanguageProvider language={affiliate.language}>
       <Template
         business={{
           id: affiliate.id,
@@ -377,6 +380,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
         categories={categories}
         capabilities={capabilities}
       />
+      </DefaultLanguageProvider>
     </>
   );
 }
