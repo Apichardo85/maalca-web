@@ -7,6 +7,7 @@ import { useOpsCanManage } from '../../OpsRoleContext';
 import type { OpsAffiliate, OpsNote } from '../../types';
 import { MODULE_CATALOG, isModuleRelevant } from '@/lib/module-catalog';
 import { AddOnsControl } from './AddOnsControl';
+import { BillingExemptControl } from './BillingExemptControl';
 import { EditorialImprintControl, LuluControl } from './EditorialImprintControl';
 
 // Mismo catálogo que ModulesContent.tsx (la vitrina del dueño en /space) — un módulo nuevo se
@@ -607,6 +608,16 @@ export function NegocioDetail({
           })()}
         </div>
       </div>
+
+      {canManage && (
+        <BillingExemptControl
+          affiliate={a}
+          onChange={(next) => {
+            setA(next);
+            setSelectedPlan(next.plan);
+          }}
+        />
+      )}
 
       {canManage && <AddOnsControl affiliateId={a.id} />}
 

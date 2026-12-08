@@ -53,6 +53,14 @@ export default async function OpsResumenPage() {
               ? 'Stripe no respondió: planes estimados con la lista vigente × negocios en plan pagado.'
               : `Lo que cobran ${overview.payingSubscriptions} suscripciones activas de Stripe (cada una a su precio; anual ÷ 12) + extras contratados en Negocios → detalle.`}
           />
+          {!!overview.giftedCount && (
+            <Kpi
+              label="Regalado"
+              value={usd(overview.giftedMrrUsd ?? 0)}
+              hint={`${overview.giftedCount} negocio${overview.giftedCount === 1 ? '' : 's'} exonerado${overview.giftedCount === 1 ? '' : 's'}`}
+              title="Plan de cada negocio exonerado (MaalCa Comunidad o cortesía) a precio de lista, por mes. No entra en el MRR."
+            />
+          )}
           <Kpi label="Nuevos este mes" value={String(overview.newThisMonth)} />
           <Kpi label="Publicados" value={String(overview.publishedCount)} />
         </div>

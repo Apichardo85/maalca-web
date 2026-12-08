@@ -178,6 +178,8 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
   // Autores y sellos conectan Stripe aunque estén en Starter: ahí reciben ventas directas y su parte al momento.
   const literary = businessType === 'Creator' || businessType === 'Publisher';
   const showConnect = isPaidPlan(plan) || literary;
+  // Exonerado por MaalCa: el plan no se cobra (ver BillingExemptControl en /ops).
+  const exempt = !!summary?.exemptReason;
   const trialExpired = !isPaidPlan(plan) && trialDaysRemaining !== null && trialDaysRemaining <= 0;
 
   // Link fijo de la sala de reuniones (Zoom, Meet, Teams — el campo acepta cualquier URL).
@@ -307,7 +309,12 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                   {isPaidPlan(plan) ? planName : getText('Starter (30 días gratis)', 'Starter (30-day free trial)')}
                 </p>
               </div>
-              {isPaidPlan(plan) && !billedInPesos && (
+              {isPaidPlan(plan) && !billedInPesos && exempt && (
+                <span className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary">
+                  {getText('Exonerado', 'Exempt')}
+                </span>
+              )}
+              {isPaidPlan(plan) && !billedInPesos && !exempt && (
                 <span className="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-medium text-brand-primary">
                   ${priceOf(summary, planKey(String(plan).toLowerCase() === 'enterprise' ? 'Enterprise' : 'Entrepreneur', summary?.interval ?? 'month'))}/{summary?.interval === 'year' ? getText('año', 'yr') : getText('mes', 'mo')}
                 </span>
@@ -336,6 +343,34 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                       'Your plan is agreed and billed in pesos directly with MaalCa. To change plan or modules, contact us.',
                     )}
                   </p>
+                ) : exempt ? (
+                  <>
+                  {/* Exonerado por MaalCa (ver BillingExemptControl en /ops): el plan no se cobra. Si contrató
+                      pantallas extra sí tiene suscripción de Stripe, y ahí se administran. */}
+                  <p className="mt-4 rounded-xl bg-brand-primary/5 p-3 text-sm text-gray-600 dark:text-neutral-300">
+                    {summary?.exemptReason === 'Community'
+                      ? getText(
+                          'Exonerado — MaalCa Comunidad. Tu plan no tiene costo: sin mensualidad ni setup, con 1 pantalla incluida. Las pantallas adicionales se cobran normal.',
+                          'Exempt — MaalCa Community. Your plan is free: no monthly fee or setup, with 1 screen included. Additional screens are billed as usual.',
+                        )
+                      : getText(
+                          'Exonerado — cortesía de MaalCa. Tu plan no tiene costo: sin mensualidad ni setup, con 1 pantalla incluida. Las pantallas adicionales se cobran normal.',
+                          'Exempt — courtesy of MaalCa. Your plan is free: no monthly fee or setup, with 1 screen included. Additional screens are billed as usual.',
+                        )}
+                  </p>
+                  {summary?.hasSubscription && (
+                    <button
+                      onClick={handleManageBilling}
+                      disabled={portalLoading}
+                      className="mt-3 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+                    >
+                      {portalLoading
+                        ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...')
+                        : getText('Administrar pantallas y facturas', 'Manage screens & invoices')}
+                    </button>
+                  )}
+                  {portalError && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{portalError}</p>}
+                  </>
                 ) : (
                 <>
                 <button

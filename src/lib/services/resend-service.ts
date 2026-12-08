@@ -1791,6 +1791,75 @@ export async function sendStoreAccountApprovedEmail(params: {
 }
 
 /**
+ * Aviso al negocio de que MaalCa lo exoneró del cobro (lo dispara maalca-api vía
+ * /api/internal/notifications/billing-exempt). Va con la marca de MaalCa, no la del negocio: es MaalCa
+ * hablándole a su cliente. Community = MaalCa Comunidad (voluntariado de MaalCa); Courtesy = cortesía.
+ */
+export async function sendBillingExemptEmail(params: {
+  businessName: string
+  slug?: string | null
+  emails: string[]
+  reason: 'Community' | 'Courtesy'
+  planName: string
+  language?: 'es' | 'en'
+}): Promise<{ sent: boolean }> {
+  if (!resend) {
+    console.log('[Resend] Skipped billing-exempt email — RESEND_API_KEY not set')
+    return { sent: false }
+  }
+  if (params.emails.length === 0) return { sent: false }
+
+  const origin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://maalca.com').replace(/\/$/, '')
+  const spaceUrl = params.slug ? `${origin}/space/${params.slug}` : origin
+  const en = params.language === 'en'
+  const business = escapeHtml(params.businessName)
+  const plan = escapeHtml(params.planName)
+  const community = params.reason === 'Community'
+
+  const title = community
+    ? (en ? 'Welcome to MaalCa Community' : 'Bienvenidos a MaalCa Comunidad')
+    : (en ? 'Your plan is on us' : 'Tu plan va por cuenta nuestra')
+  const intro = community
+    ? (en
+        ? `${business} is now part of MaalCa Community: the space we keep for organizations that serve their neighbors. It's how MaalCa gives back.`
+        : `${business} ahora es parte de MaalCa Comunidad: el espacio que guardamos para las organizaciones que sirven a su comunidad. Es la forma en que MaalCa devuelve.`)
+    : (en
+        ? `MaalCa is covering the ${plan} plan for ${business}.`
+        : `MaalCa cubre el plan ${plan} de ${business}.`)
+  const terms = en
+    ? `Your space runs on the <strong>${plan}</strong> plan at no cost: no monthly fee, no setup fee, and one TV screen included. If you ever want more screens, those are billed as usual.`
+    : `Su espacio funciona con el plan <strong>${plan}</strong> sin costo: sin mensualidad, sin setup y con una pantalla de TV incluida. Si algún día quieren más pantallas, esas se cobran normal.`
+
+  const bodyHtml = `
+    <h2 style="font-size: 18px; margin: 0 0 4px 0;">${title}</h2>
+    <p style="font-size: 14px; line-height: 1.6; color: #5a5a5a; margin: 0 0 12px 0;">${intro}</p>
+    <p style="font-size: 14px; line-height: 1.6; color: #5a5a5a; margin: 0 0 16px 0;">${terms}</p>
+    ${emailCtaButton(en ? 'Open your space' : 'Abrir su espacio', spaceUrl)}
+    <p style="font-size: 13px; line-height: 1.6; color: #a3a3a3; margin: 16px 0 0 0;">
+      ${en ? 'Questions? Just reply to this email.' : '¿Preguntas? Respondan a este correo.'}
+    </p>
+  `
+
+  try {
+    await resend.emails.send({
+      from: fromFor(),
+      to: params.emails,
+      subject: title,
+      html: renderCardEmail({
+        bodyHtml,
+        footerText: en
+          ? `Sent because ${business} has a space on MaalCa.`
+          : `Enviado porque ${business} tiene un espacio en MaalCa.`,
+      }),
+    })
+    return { sent: true }
+  } catch (err: unknown) {
+    console.error('[Resend] Billing-exempt email failed:', err instanceof Error ? err.message : String(err))
+    return { sent: false }
+  }
+}
+
+/**
  * Correo de acceso de Supabase Auth (enlace mágico, confirmación de registro, recuperación).
  * Lo dispara /api/auth/email-hook: con el hook activo Supabase ya no manda su plantilla por
  * defecto, así que este correo es el único que recibe el usuario. Va con la marca del negocio

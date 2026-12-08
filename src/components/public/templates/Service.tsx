@@ -11,7 +11,6 @@
 import { useEffect, useState } from 'react';
 import { OpenStatusBar } from '@/components/public/OpenStatusBar';
 import { getOpenStatus, todayKeyInTimezone, type OpenStatus } from '@/lib/business-hours';
-import type { CSSProperties } from 'react';
 import localFont from 'next/font/local';
 import type { FaqEntry, ProcessStep, PublicTemplateProps } from '@/lib/templates/registry';
 import { resolveWhatsAppDigits, resolveContactItems } from '@/lib/public-contact';
@@ -93,16 +92,6 @@ function ChevronIcon({ open }: { open: boolean }) {
       style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
     >
       <polyline points="6 9 12 15 18 9" />
-    </svg>
-  );
-}
-
-function CaseIcon({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="7.5" width="18" height="12" rx="2" />
-      <path d="M8 7.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5" />
-      <path d="M3 12h18" />
     </svg>
   );
 }
@@ -337,19 +326,12 @@ export function ServiceTemplate({ business, items, capabilities }: PublicTemplat
 
           <GallerySection images={business.galleryImages} visible={business.sectionVisibility?.gallery !== false} accent={accentHex} displayClassName={fraunces.className} getText={getText} />
 
+          {/* Sin servicios no hay sección: "información disponible pronto" no le dice nada al visitante. */}
+          {items.length > 0 && (
           <section className="mt-12">
             <h2 className={`${fraunces.className} text-lg font-semibold`}>{getText('Servicios', 'Services')}</h2>
 
-            {items.length === 0 ? (
-              <div
-                className="mt-4 flex flex-col items-center justify-center gap-3 rounded-2xl border py-16 text-center"
-                style={{ borderColor: MIST }}
-              >
-                <CaseIcon className="h-8 w-8" style={{ color: STONE }} />
-                <p className="text-sm" style={{ color: STONE }}>{getText('Información disponible pronto.', 'Information available soon.')}</p>
-              </div>
-            ) : (
-              <div className="mt-4 border-t" style={{ borderColor: MIST }}>
+            <div className="mt-4 border-t" style={{ borderColor: MIST }}>
                 {items.map((item, i) => {
                   const imageUrl = item.imageUrl ?? item.image_url;
                   const description = language === 'en' && item.descriptionEn ? item.descriptionEn : item.description;
@@ -414,9 +396,9 @@ export function ServiceTemplate({ business, items, capabilities }: PublicTemplat
                     </div>
                   );
                 })}
-              </div>
-            )}
+            </div>
           </section>
+          )}
 
           <FaqSection faq={business.faq} displayClassName={fraunces.className} getText={getText} />
         </main>

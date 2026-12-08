@@ -28,6 +28,8 @@ export interface BillingSummary {
   screensUsed: number;
   setupFeeDue: boolean;
   prices: BillingPrice[];
+  /** Exonerado por MaalCa: su plan no se cobra (solo las pantallas extra). */
+  exemptReason?: 'Community' | 'Courtesy' | null;
 }
 
 /** Nombre público del plan, igual que en /servicios y en los dos idiomas:

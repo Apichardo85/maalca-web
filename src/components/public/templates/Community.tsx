@@ -87,15 +87,6 @@ const DARK_VARS: Record<string, string> = {
 type Causa = NonNullable<PublicTemplateProps['business']['causas']>[number];
 type CommunityImpact = NonNullable<PublicTemplateProps['business']['communityImpact']>;
 
-function BowlIcon({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 12h18a9 9 0 0 1-18 0Z" />
-      <path d="M12 3v3" />
-    </svg>
-  );
-}
-
 function HandsIcon({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -225,6 +216,10 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
   const programs = (business.programs ?? []).filter((p) => p.title?.trim());
 
   const causas = (business.causas ?? []).filter((c) => c.title?.trim());
+  const processSteps =
+    business.sectionVisibility?.processSteps === false
+      ? []
+      : (business.processSteps ?? []).filter((s) => s.title?.trim());
   const impact: CommunityImpact | null = business.communityImpact ?? null;
   // Ya vienen filtrados a "proximos" y ordenados por fecha desde el endpoint publico (ver
   // getActivities en app/[slug]/page.tsx) -- solo se descarta un titulo vacio, igual que causas.
@@ -387,7 +382,8 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
       />
 
       {/* ── Métricas de impacto (WEB-COM-002) — grid de 1 o 2 stats, nunca relleno inventado ── */}
-      {typeof mealsServed === 'number' && (
+      {/* Sin datos no se muestra: 0 comidas este mes no es un logro que enseñar, es que aún no hay registro. */}
+      {typeof mealsServed === 'number' && mealsServed > 0 && (
         <section className="mx-auto mt-10 max-w-[860px] px-4">
           {/* grid-cols-1 en mobile — un número grande (ej. "$1,240,000.00") no cabe en la
               mitad de una pantalla angosta a la vez que el label; a partir de sm ya hay
@@ -422,24 +418,32 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
         </section>
       )}
 
-      {/* ── Programas (placeholder estático — Activity todavía no existe) ── */}
-      <section className="mx-auto mt-10 max-w-[860px] px-4">
-        <h2 className="text-lg font-semibold" style={{ color: INK }}>
-          {getText('Cómo trabajamos', 'How we work')}
-        </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {[
-            { Icon: BowlIcon, es: 'Comidas preparadas con lo que tenemos disponible', en: 'Meals prepared from what we have on hand' },
-            { Icon: HandsIcon, es: 'Voluntarios que dan su tiempo', en: 'Volunteers who give their time' },
-            { Icon: BoxIcon, es: 'Donaciones monetarias y en especie', en: 'Monetary and in-kind donations' },
-          ].map(({ Icon, es, en }, i) => (
-            <div key={i} className="rounded-xl border p-4" style={{ borderColor: BORDER, backgroundColor: SURFACE }}>
-              <Icon className="h-6 w-6" style={{ color: accentText }} />
-              <p className="mt-2 text-sm" style={{ color: MUTED }}>{getText(es, en)}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ── Cómo trabajamos — los pasos que el negocio escribe en Diseño → Contenido (processSteps), igual que
+           Restaurant/Barber/Service/Retail. Sin pasos o con la sección apagada no se muestra: antes salían tres
+           frases genéricas que ninguna organización había dicho. ── */}
+      {processSteps.length > 0 && (
+        <section className="mx-auto mt-10 max-w-[860px] px-4">
+          <h2 className="text-lg font-semibold" style={{ color: INK }}>
+            {getText('Cómo trabajamos', 'How we work')}
+          </h2>
+          <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {processSteps.map((step, i) => (
+              <li key={`${i}-${step.title}`} className="rounded-xl border p-4" style={{ borderColor: BORDER, backgroundColor: SURFACE }}>
+                <span
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold"
+                  style={{ backgroundColor: accentFill, color: onAccent }}
+                >
+                  {i + 1}
+                </span>
+                <p className="mt-2 text-sm font-medium" style={{ color: INK }}>{step.title}</p>
+                {step.description?.trim() && (
+                  <p className="mt-1 text-sm" style={{ color: MUTED }}>{step.description}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* ── Programas — entidad propia CommunityProgram (rediseno backlog 2026-09-26, ver
            comentario en registry.ts). Foto opcional: el card se ve bien con o sin ella, igual
@@ -499,10 +503,13 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
       {monetaryDonationsEnabled && (
         <section id="donar" className="mx-auto mt-10 max-w-[860px] scroll-mt-4 px-4">
           <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: BORDER, backgroundColor: SURFACE }}>
+            {/* Sin costo por plato no hay calculadora: el bloque queda como "Donar" y no promete datos. */}
             <h2 className="text-lg font-semibold" style={{ color: INK }}>
-              {getText('Calculadora de impacto', 'Impact calculator')}
+              {avgCostPerPlate && avgCostPerPlate > 0
+                ? getText('Calculadora de impacto', 'Impact calculator')
+                : getText(`Apoya a ${business.name}`, `Support ${business.name}`)}
             </h2>
-            {avgCostPerPlate && avgCostPerPlate > 0 ? (
+            {avgCostPerPlate && avgCostPerPlate > 0 && (
               <ImpactCalculator
                 accent={accentText}
                 costPerPlate={avgCostPerPlate}
@@ -512,10 +519,6 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
                 amount={donationAmount}
                 onAmountChange={setDonationAmount}
               />
-            ) : (
-              <p className="mt-3 text-sm" style={{ color: MUTED }}>
-                {getText('Aún no hay datos de costo — vuelve pronto.', "There's no cost data yet — check back soon.")}
-              </p>
             )}
 
             {externalCheckout?.displayMode === 'embedded' ? (

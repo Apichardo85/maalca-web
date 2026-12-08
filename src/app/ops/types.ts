@@ -11,6 +11,9 @@ export interface OpsOverview {
   // 'stripe' = cobrado real; 'estimate' = Stripe no respondió y se estimó con la lista vigente.
   mrrSource: 'stripe' | 'estimate';
   payingSubscriptions: number;
+  /** Lo que MaalCa regala: plan de cada exonerado a precio de lista. No entra en el MRR. */
+  giftedMrrUsd?: number;
+  giftedCount?: number;
 }
 
 export interface OpsAffiliate {
@@ -39,6 +42,10 @@ export interface OpsAffiliate {
   screensOnly?: boolean;
   /** Destacado en maalca.com/casos (lo cura MaalCa desde ops, no el afiliado). */
   isFeatured?: boolean;
+  /** Exoneración de cobro: 'Community' (MaalCa Comunidad) | 'Courtesy' | null. Ver BillingExemptControl. */
+  billingExemptReason?: 'Community' | 'Courtesy' | null;
+  billingExemptNote?: string | null;
+  billingExemptAt?: string | null;
 }
 
 export interface OpsTeamMember {

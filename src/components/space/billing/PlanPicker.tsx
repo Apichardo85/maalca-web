@@ -90,6 +90,27 @@ export function PlanPicker({ slug, summary, successPath, cancelPath, defaultPlan
     }
   }
 
+  // Exonerado por MaalCa: el plan no se cobra, no hay nada que elegir ni pagar aquí (las pantallas extra se
+  // contratan aparte). Va en PlanPicker para cubrir Facturación y el UpgradeModal a la vez.
+  if (summary?.exemptReason) {
+    const community = summary.exemptReason === 'Community';
+    return (
+      <div className="rounded-xl border border-brand-primary/40 bg-brand-primary/5 p-4">
+        <p className="text-sm font-semibold text-brand-primary">
+          {community
+            ? getText('Exonerado — MaalCa Comunidad', 'Exempt — MaalCa Community')
+            : getText('Exonerado — cortesía de MaalCa', 'Exempt — courtesy of MaalCa')}
+        </p>
+        <p className="mt-1 text-sm text-gray-600 dark:text-neutral-300">
+          {getText(
+            `Tu plan ${summary.planName} no tiene costo: sin mensualidad ni setup, con 1 pantalla de TV incluida. Las pantallas adicionales se cobran normal.`,
+            `Your ${summary.planName} plan is free: no monthly fee or setup, with 1 TV screen included. Additional screens are billed as usual.`,
+          )}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div>
       {/* Mensual / Anual */}
