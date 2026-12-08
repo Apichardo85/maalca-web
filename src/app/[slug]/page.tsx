@@ -1,7 +1,6 @@
 // src/app/[slug]/page.tsx
 // Public business page — SSR via maalca-api public endpoint. No auth required.
 import { notFound } from 'next/navigation';
-import { DefaultLanguageProvider } from '@/hooks/useSimpleLanguage';
 import type { Metadata } from 'next';
 import { TEMPLATES, type BusinessType, type PublicTemplateProps, type Plan } from '@/lib/templates/registry';
 import { ApiError } from '@/lib/api-client';
@@ -201,8 +200,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!data) return { title: 'MaalCa' };
 
   const name = data.affiliate.name;
-  const description = data.affiliate.description
-    ? stripRichTextToPlain(data.affiliate.description)
+  // La vista previa al compartir va en el idioma principal del negocio, igual que la página (ver
+  // [slug]/layout.tsx): un negocio en inglés no comparte su link con la descripción en español.
+  const english = data.affiliate.language === 'en';
+  const rawDescription = english && data.affiliate.descriptionEn?.trim()
+    ? data.affiliate.descriptionEn
+    : data.affiliate.description;
+  const description = rawDescription
+    ? stripRichTextToPlain(rawDescription)
     : [name, data.affiliate.address].filter(Boolean).join(' · ');
   const logo = data.affiliate.logoUrl || undefined;
   const url = `https://maalca.com/${slug}`;
@@ -225,6 +230,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: name,
       title: name,
       description,
+      locale: english ? 'en_US' : 'es_ES',
     },
     twitter: {
       card: 'summary_large_image',
@@ -313,15 +319,6 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           horario={affiliate.horario}
         />
       )}
-      {(affiliate.language === 'en' || affiliate.language === 'es') && (
-        // Idioma principal del negocio: solo es el valor inicial; si el visitante ya eligio uno
-        // (localStorage 'maalca-language') useSimpleLanguage lo respeta.
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.__MAALCA_DEFAULT_LANG__='${affiliate.language}';`,
-          }}
-        />
-      )}
       {affiliate.defaultTheme && (
         // Tema inicial del negocio: solo aplica si el visitante aun no eligio uno con el sol/luna
         // (localStorage 'theme' vacio). Bloqueante, corre antes de pintar el contenido que sigue.
@@ -332,8 +329,6 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
         />
       )}
       <PageViewTracker slug={affiliate.slug} />
-      {/* El servidor pinta en el idioma del negocio (ver DefaultLanguageProvider). */}
-      <DefaultLanguageProvider language={affiliate.language}>
       <Template
         business={{
           id: affiliate.id,
@@ -380,7 +375,6 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
         categories={categories}
         capabilities={capabilities}
       />
-      </DefaultLanguageProvider>
     </>
   );
 }
