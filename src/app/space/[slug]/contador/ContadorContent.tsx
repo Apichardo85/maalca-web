@@ -31,7 +31,9 @@ interface Props {
   canConfigure: boolean;
 }
 
-type SyncState = 'saved' | 'pending' | 'offline';
+// offline = sin red en la tablet; retry = el servidor no aceptó el envío (se reintenta). Distinguirlos importa:
+// "Offline" con wifi encendido manda a revisar la red cuando el problema es otro.
+type SyncState = 'saved' | 'pending' | 'offline' | 'retry';
 
 const SYNC_DEBOUNCE_MS = 700;
 const RETRY_MS = 10_000;
@@ -86,6 +88,7 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
     }
     inFlight.current = true;
     let failed = false;
+    let networkDown = false;
     for (const state of pending) {
       const dirty = Object.values(state.counts).filter((c) => c.dirty);
       try {
@@ -108,16 +111,18 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
           if (res.status === 400) setError(await readApiError(res, getText('No se pudo guardar el conteo.', "Couldn't save the count.")));
           continue;
         }
+        setError(null);
         const server = (await res.json()) as ServiceSession;
         // Lo que se tocó mientras viajaba la petición es más nuevo que lo del servidor y sigue pendiente.
         commit({ ...localRef.current, [server.id]: mergeServer(server, localRef.current[server.id]) });
       } catch {
         failed = true;
+        networkDown = true;
       }
     }
     inFlight.current = false;
     const stillPending = Object.values(localRef.current).some((s) => Object.values(s.counts).some((c) => c.dirty));
-    setSync(failed ? 'offline' : stillPending ? 'pending' : 'saved');
+    setSync(failed ? (networkDown ? 'offline' : 'retry') : stillPending ? 'pending' : 'saved');
     if (stillPending && !failed) schedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, commit]);
@@ -212,7 +217,11 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
     const stillDirty = Object.values(localRef.current[active.session.id]?.counts ?? {}).some((c) => c.dirty);
     if (stillDirty) {
       setCloseBusy(false);
-      setError(getText('Hay toques sin enviar. Conéctate a internet para cerrar el servicio; los conteos no se pierden.', 'Some taps are not sent yet. Connect to the internet to close the service; counts are not lost.'));
+      setError(
+        typeof navigator !== 'undefined' && !navigator.onLine
+          ? getText('Hay toques sin enviar. Conéctate a internet para cerrar el servicio; los conteos no se pierden.', 'Some taps are not sent yet. Connect to the internet to close the service; counts are not lost.')
+          : getText('El servidor no aceptó los conteos todavía. Siguen guardados en esta tablet y se reintentan solos; si sigue, avisa a soporte.', "The server hasn't accepted the counts yet. They're kept on this tablet and retried automatically; if it continues, contact support."),
+      );
       return;
     }
     try {
@@ -244,7 +253,9 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
       ? { text: getText('✓ Guardado', '✓ Saved'), cls: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' }
       : sync === 'pending'
         ? { text: getText('Guardando…', 'Saving…'), cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' }
-        : { text: getText('Sin conexión — contando en la tablet', 'Offline — counting on this tablet'), cls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' };
+        : sync === 'retry'
+          ? { text: getText('No se guardó aún — reintentando', 'Not saved yet — retrying'), cls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' }
+          : { text: getText('Sin conexión — contando en la tablet', 'Offline — counting on this tablet'), cls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' };
 
   // ── Elegir servicio ─────────────────────────────────────────────────────────────────────────
   if (!active) {
