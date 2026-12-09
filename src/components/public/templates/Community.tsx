@@ -356,7 +356,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
       <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       {/* ── Hero ────────────────────────────────────────────────────────── */}
       {business.cover_image_url && coverMode === 'band' && (
-        <CoverBand src={business.cover_image_url} background={accent} />
+        <CoverBand src={business.cover_image_url} background={PAPER} />
       )}
       <header style={{ backgroundColor: accent }} className="relative overflow-hidden">
         {coverBackdrop && <CoverBackdrop src={business.cover_image_url!} />}

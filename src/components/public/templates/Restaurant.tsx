@@ -483,7 +483,7 @@ export function RestaurantTemplate({
 
       {/* ── HERO ── */}
       {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'band' && (
-        <CoverBand src={business.cover_image_url} background={'var(--rt-brand, ' + business.primary_color + ')'} />
+        <CoverBand src={business.cover_image_url} background={CREMA} />
       )}
       <section
         style={{

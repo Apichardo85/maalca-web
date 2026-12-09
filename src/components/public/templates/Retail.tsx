@@ -263,7 +263,7 @@ export function RetailTemplate({
       <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       <OpenStatusBar status={openStatus} language={language} sticky />
       {business.cover_image_url && coverMode === 'band' && (
-        <CoverBand src={business.cover_image_url} background="var(--rl-brand)" />
+        <CoverBand src={business.cover_image_url} background={BG} />
       )}
       {/* ── HERO — centrado y calmado: marca, nombre y dos acciones ── */}
       <section

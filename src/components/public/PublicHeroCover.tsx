@@ -5,7 +5,9 @@
 //
 //  - "band": la imagen completa, sin recortar, en su propia franja y separada del texto. Es lo correcto para
 //    una portada que es arte con letras (un flyer, un banner de Canva): recortarla o ponerle texto encima la
-//    vuelve ilegible. Los lados que sobran se rellenan con la misma imagen desenfocada, no con un color plano.
+//    vuelve ilegible. Los lados que sobran se rellenan con la misma imagen desenfocada y tenue sobre el fondo
+//    NEUTRO de la página (claro u oscuro según el tema), nunca sobre el color de marca: una portada PNG con
+//    transparencia (un logo grande, como la de NTC) dejaría ver ese color y quedaría naranja sobre naranja.
 //  - "overlay": la foto de fondo del hero, recortada a lo ancho, con un velo para que el texto se lea encima.
 //    Es lo correcto para una foto del local o de la gente.
 //
@@ -22,7 +24,7 @@ interface BandProps {
   src: string;
   /** Alto máximo de la franja. La imagen nunca se recorta: se achica para caber. */
   maxHeight?: string;
-  /** Color detrás mientras carga la imagen (normalmente el de la marca). */
+  /** Fondo neutro de la página (var del tema de la plantilla). Se ve detrás de las zonas transparentes. */
   background?: string;
 }
 
@@ -36,9 +38,8 @@ export function CoverBand({ src, maxHeight = 'min(56vh, 460px)', background = '#
         src={src}
         alt=""
         aria-hidden
-        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl"
       />
-      <div aria-hidden className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.25)' }} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
