@@ -25,6 +25,8 @@ export interface ProfileFormState {
   coverImageUrl: string | null;
   /** Solo Retail: "boutique" | "marketplace" (plantilla de tienda, Affiliate.StoreLayout). */
   storeLayout: string;
+  /** Portada de la página pública: '' = la de la plantilla | 'band' (franja completa) | 'overlay' (foto de fondo). */
+  coverDisplay: string;
 }
 
 /** Fields only reachable via the public-profile fallback fetch — gated on load/touch before submit. */
@@ -78,6 +80,8 @@ export interface CausaDto {
   description: string | null;
   goalAmount: number | null;
   currentAmount: number | null;
+  /** Cuándo cambió currentAmount por última vez (lo pone el API). Solo lectura. */
+  currentAmountUpdatedAt?: string | null;
 }
 
 /** "Recaudado" es lo que el afiliado reporta a mano — no hay integración de donaciones vía

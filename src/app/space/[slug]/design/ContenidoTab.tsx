@@ -919,6 +919,16 @@ function VisibilityToggle({
   );
 }
 
+/** Días sin actualizar el monto recaudado a partir de los cuales el panel lo marca: la página ya enseña la
+ *  fecha, pero quien tiene que actualizarlo es el negocio. */
+const STALE_AMOUNT_DAYS = 14;
+
+function staleAmountDays(causa: CausaDto): number | null {
+  if (causa.type !== 'money' || causa.currentAmount == null || !causa.currentAmountUpdatedAt) return null;
+  const days = Math.floor((Date.now() - new Date(causa.currentAmountUpdatedAt).getTime()) / 86_400_000);
+  return days > STALE_AMOUNT_DAYS ? days : null;
+}
+
 const CAUSA_TYPE_LABELS: { value: CausaDto['type']; es: string; en: string }[] = [
   { value: 'money', es: 'Dinero', en: 'Money' },
   { value: 'time', es: 'Tiempo', en: 'Time' },
@@ -1095,7 +1105,7 @@ function CausasSection({
             min={0}
             value={draft.currentAmount ?? ''}
             onChange={(e) => setDraft({ ...draft, currentAmount: e.target.value === '' ? null : Number(e.target.value) })}
-            placeholder={getText('Recaudado ($, opcional)', 'Raised ($, optional)')}
+            placeholder={getText('Recaudado hasta hoy ($, opcional)', 'Raised to date ($, optional)')}
             className="w-1/2 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-neutral-500"
           />
         </div>
@@ -1156,6 +1166,14 @@ function CausasSection({
                   {getText(CAUSA_TYPE_LABELS.find((t) => t.value === causa.type)?.es ?? '', CAUSA_TYPE_LABELS.find((t) => t.value === causa.type)?.en ?? '')}
                   {causa.description ? ` · ${causa.description}` : ''}
                 </p>
+                {staleAmountDays(causa) !== null && (
+                  <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    ⚠️ {getText(
+                      `El monto recaudado no se actualiza hace ${staleAmountDays(causa)} días. Tu página enseña la fecha: actualízalo o déjalo vacío.`,
+                      `The raised amount hasn't been updated in ${staleAmountDays(causa)} days. Your page shows the date: update it or leave it empty.`,
+                    )}
+                  </p>
+                )}
               </div>
               <div className="flex flex-shrink-0 items-center gap-1">
                 {confirmDeleteId === causa.id ? (

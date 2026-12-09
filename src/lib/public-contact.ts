@@ -111,7 +111,7 @@ export interface ResolvedSocialLink {
   canalId: string | null;
 }
 
-const SOCIAL_TIPOS = ['Facebook', 'Instagram', 'TikTok'];
+const SOCIAL_TIPOS = ['Facebook', 'Instagram', 'TikTok', 'LinkedIn'];
 
 /**
  * Active Facebook/Instagram/TikTok canales, in `orden`. These are link-based (no legacy

@@ -29,6 +29,7 @@ import type { PublicTemplateProps } from '@/lib/templates/registry';
 import { AboutSection } from '@/components/public/AboutSection';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import { PublicGalleryLightbox } from '@/components/public/PublicGalleryLightbox';
+import { CoverBackdrop, CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import SimpleLanguageToggle from '@/components/ui/SimpleLanguageToggle';
 import { formatPrice } from '@/lib/currency';
@@ -197,7 +198,11 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
   const accentText = `var(--cm-accent-text, ${lightPalette.accentText})`;
   // El hero va sobre el acento crudo (en claro y en oscuro): su texto es blanco o casi negro según el contraste
   // con ese color (una marca amarilla con texto blanco no se lee).
-  const heroInk = lightPalette.onAccent;
+  // Portada: por defecto en franja completa (la de una organización suele ser un flyer con letras). Con
+  // "overlay" la foto va de fondo con velo, y entonces el texto del hero es siempre blanco.
+  const coverMode = resolveCoverMode(business.coverDisplay, 'band');
+  const coverBackdrop = !!business.cover_image_url && coverMode === 'overlay';
+  const heroInk = coverBackdrop ? '#ffffff' : lightPalette.onAccent;
   const heroOnDark = heroInk.toLowerCase() === '#ffffff';
   const accentFill = `var(--cm-accent, ${lightAccentHex})`;
   const onAccent = `var(--cm-on-accent, ${lightPalette.onAccent})`;
@@ -329,19 +334,32 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
         ? { value: String(causas.length), label: getText(causas.length === 1 ? 'causa activa' : 'causas activas', causas.length === 1 ? 'active cause' : 'active causes') }
         : null;
 
+  const otherCounters = (business.serviceCounters ?? []).filter((c) => c.unit !== 'meal' && c.totalThisMonth > 0);
+  const hasMeals = typeof mealsServed === 'number' && mealsServed > 0;
+  const impactStats: Array<{ key: string; value: string; label: string }> =
+    hasMeals || otherCounters.length > 0
+      ? [
+          ...(hasMeals
+            ? [{ key: 'meals', value: mealsServed!.toLocaleString(locale), label: getText('Comidas servidas este mes', 'Meals served this month') }]
+            : []),
+          ...otherCounters.map((c) => ({
+            key: c.serviceTypeId,
+            value: c.totalThisMonth.toLocaleString(locale),
+            label: `${getText(c.name, c.nameEn?.trim() || c.name)} · ${getText('este mes', 'this month')}`,
+          })),
+          ...(secondStat ? [{ key: 'second', ...secondStat }] : []),
+        ]
+      : [];
+
   return (
     <div style={{ backgroundColor: PAPER, color: INK, minHeight: '100vh' }} className="font-sans cm-scope">
       <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       {/* ── Hero ────────────────────────────────────────────────────────── */}
+      {business.cover_image_url && coverMode === 'band' && (
+        <CoverBand src={business.cover_image_url} background={accent} />
+      )}
       <header style={{ backgroundColor: accent }} className="relative overflow-hidden">
-        {business.cover_image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={business.cover_image_url}
-            alt=""
-            className="absolute inset-0 h-full w-full object-contain"
-          />
-        )}
+        {coverBackdrop && <CoverBackdrop src={business.cover_image_url!} />}
         <div className="absolute right-4 top-4 z-20 flex items-center gap-2">
           <SimpleLanguageToggle variant={heroOnDark ? 'dark' : 'light'} spanishFlag={business.spanishFlag} />
           <PublicThemeToggle variant={heroOnDark ? 'dark' : 'light'} />
@@ -371,6 +389,35 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
               </a>
             </p>
           )}
+          {/* Acción principal arriba, sin bajar media página: donar (si acepta dinero) y cómo ayudar. */}
+          {(monetaryDonationsEnabled || showCausas) && (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {monetaryDonationsEnabled && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (externalCheckout) openExternalCheckout();
+                    else document.getElementById('donar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="rounded-full px-6 py-3 text-sm font-semibold shadow-md transition hover:opacity-90"
+                  style={coverBackdrop
+                    ? { backgroundColor: accent, color: lightPalette.onAccent }
+                    : { backgroundColor: heroInk, color: accent }}
+                >
+                  💛 {getText('Donar', 'Donate')}
+                </button>
+              )}
+              {showCausas && (
+                <a
+                  href="#ayudar"
+                  className="rounded-full border-2 px-6 py-[10px] text-sm font-semibold transition hover:opacity-90"
+                  style={{ borderColor: heroInk, color: heroInk }}
+                >
+                  {getText('Otras formas de ayudar', 'Other ways to help')}
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
@@ -381,39 +428,29 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
         language={language}
       />
 
-      {/* ── Métricas de impacto (WEB-COM-002) — grid de 1 o 2 stats, nunca relleno inventado ── */}
-      {/* Sin datos no se muestra: 0 comidas este mes no es un logro que enseñar, es que aún no hay registro. */}
-      {typeof mealsServed === 'number' && mealsServed > 0 && (
+      {/* ── Métricas de impacto (WEB-COM-002) — solo cifras reales, nunca relleno inventado ── */}
+      {/* Sin datos no se muestra: 0 comidas este mes no es un logro que enseñar, es que aún no hay registro. Las
+          comidas salen del registro de servicios (o de los combos servidos); las demás cifras públicas del registro
+          (visitas, asistencia) se suman como tarjetas propias. El segundo stat (recaudado/causas) solo acompaña. */}
+      {impactStats.length > 0 && (
         <section className="mx-auto mt-10 max-w-[860px] px-4">
-          {/* grid-cols-1 en mobile — un número grande (ej. "$1,240,000.00") no cabe en la
-              mitad de una pantalla angosta a la vez que el label; a partir de sm ya hay
-              espacio para las 2 tarjetas lado a lado. break-all + text-2xl/3xl responsivo
-              son el respaldo para montos igual de largos incluso en la tarjeta completa. */}
-          <div className={`grid gap-3 grid-cols-1 ${secondStat ? 'sm:grid-cols-2' : ''}`}>
-            <div
-              className="rounded-2xl border p-6 text-center"
-              style={{ borderColor: BORDER, backgroundColor: SURFACE }}
-            >
-              <p className="break-all text-2xl font-bold sm:text-3xl" style={{ color: accentText }}>
-                {mealsServed.toLocaleString(locale)}
-              </p>
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide" style={{ color: MUTED }}>
-                {getText('Comidas servidas este mes', 'Meals served this month')}
-              </p>
-            </div>
-            {secondStat && (
+          {/* grid-cols-1 en mobile — un número grande (ej. "$1,240,000.00") no cabe en la mitad de una pantalla
+              angosta a la vez que el label. break-all + text-2xl/3xl son el respaldo para montos igual de largos. */}
+          <div className={`grid grid-cols-1 gap-3 ${impactStats.length > 1 ? 'sm:grid-cols-2' : ''} ${impactStats.length > 2 ? 'lg:grid-cols-3' : ''}`}>
+            {impactStats.map((stat) => (
               <div
+                key={stat.key}
                 className="rounded-2xl border p-6 text-center"
                 style={{ borderColor: BORDER, backgroundColor: SURFACE }}
               >
                 <p className="break-all text-2xl font-bold sm:text-3xl" style={{ color: accentText }}>
-                  {secondStat.value}
+                  {stat.value}
                 </p>
                 <p className="mt-1 text-xs font-medium uppercase tracking-wide" style={{ color: MUTED }}>
-                  {secondStat.label}
+                  {stat.label}
                 </p>
               </div>
-            )}
+            ))}
           </div>
         </section>
       )}
@@ -595,7 +632,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
 
       {/* ── Causas individuales — dinero/tiempo/especie, tabla propia (Causa.cs, backlog 2026-09-25) ── */}
       {showCausas && (
-        <section className="mx-auto mt-10 max-w-[860px] px-4">
+        <section id="ayudar" className="mx-auto mt-10 max-w-[860px] scroll-mt-4 px-4">
           <h2 className="text-lg font-semibold" style={{ color: INK }}>
             {getText('Formas de ayudar', 'Ways to help')}
           </h2>
@@ -603,9 +640,15 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
             {causas.map((causa) => {
               const meta = CAUSA_META[causa.type] ?? CAUSA_META.in_kind;
               const Icon = meta.icon;
-              const showProgress = causa.type === 'money' && causa.goalAmount != null && causa.goalAmount > 0;
+              // Barra solo con un monto reportado de verdad: una meta sin monto se enseña como meta, no como 0%.
+              // El monto lleva la fecha en que se actualizó, para que nadie lea un número viejo como de hoy.
+              const hasGoal = causa.type === 'money' && causa.goalAmount != null && causa.goalAmount > 0;
+              const showProgress = hasGoal && causa.currentAmount != null;
               const pct = showProgress
-                ? Math.min(100, Math.round(((causa.currentAmount ?? 0) / causa.goalAmount!) * 100))
+                ? Math.min(100, Math.round((causa.currentAmount! / causa.goalAmount!) * 100))
+                : null;
+              const amountDate = showProgress && causa.currentAmountUpdatedAt
+                ? new Date(causa.currentAmountUpdatedAt).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
                 : null;
               const isExpanded = expandedCausaId === causa.id;
 
@@ -641,8 +684,14 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
                       </div>
                       <p className="mt-1 text-[11px]" style={{ color: MUTED }}>
                         {formatPrice(causa.currentAmount ?? 0, currency)} {getText('de', 'of')} {formatPrice(causa.goalAmount!, currency)}
+                        {amountDate && <> · {getText(`actualizado el ${amountDate}`, `updated ${amountDate}`)}</>}
                       </p>
                     </>
+                  )}
+                  {hasGoal && pct === null && (
+                    <p className="mt-1.5 text-[11px] font-medium" style={{ color: MUTED }}>
+                      {getText('Meta', 'Goal')}: {formatPrice(causa.goalAmount!, currency)}
+                    </p>
                   )}
                   {causa.type === 'time' && !isExpanded && (
                     <p className="mt-2 text-xs font-semibold" style={{ color: accentText }}>
@@ -918,7 +967,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
         />
       )}
 
-      <PublicFooter business={business} capabilities={capabilities} language={language} />
+      <PublicFooter business={business} capabilities={capabilities} language={language} showContact />
     </div>
   );
 }

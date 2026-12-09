@@ -93,6 +93,10 @@ export interface PublicTemplateProps {
     descriptionEn?: string | null;
     logo_url?: string | null;
     cover_image_url?: string | null;
+    /** Cómo se muestra la portada (Diseño > Configuración, Settings.coverDisplay): "band" = franja completa
+     *  sin recortar el arte, separada del texto; "overlay" = foto de fondo con velo y el texto encima.
+     *  null = el default de cada plantilla (ver resolveCoverMode en PublicHeroCover.tsx). */
+    coverDisplay?: 'band' | 'overlay' | null;
     primary_color?: string | null;
     /** Superficies oscuras / hero / texto fuerte. null = se calcula desde el primario. */
     secondary_color?: string | null;
@@ -163,7 +167,13 @@ export interface PublicTemplateProps {
       description?: string | null;
       goalAmount?: number | null;
       currentAmount?: number | null;
+      /** Cuándo cambió currentAmount por última vez (lo pone el API, no el negocio). null = nunca se reportó. */
+      currentAmountUpdatedAt?: string | null;
     }> | null;
+    /** Registro de servicios: totales del mes de los servicios que el negocio marcó como públicos (solo los que
+     *  pasan del umbral; sin datos demo). /api/public/affiliates/{slug}/service-counters. Las comidas ya vienen
+     *  en communityMetrics; acá se usan las demás unidades (visitas, asistencia...). */
+    serviceCounters?: Array<{ serviceTypeId: string; name: string; nameEn?: string | null; unit: string; totalThisMonth: number }> | null;
     /** Comunidad (Fase 4) — punto de entrega en persona y meta/recaudado del mes. Recaudado es
      *  lo que el afiliado REPORTA a mano (no hay integración de donaciones vía Stripe Connect
      *  todavía) — el template debe mostrarlo como algo reportado por el negocio, nunca como un

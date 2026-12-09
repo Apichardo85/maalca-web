@@ -17,6 +17,7 @@ import { sanitizeRichText } from '@/lib/sanitize-html';
 import { ClampedDescription } from '@/components/public/ClampedDescription';
 import { CONTACT_ICON_BY_TIPO } from '@/components/public/ContactIcons';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { PublicBookingSection, type PublicBookingSectionHandle } from '@/components/public/booking/PublicBookingSection';
 import { PublicGalleryLightbox } from '@/components/public/PublicGalleryLightbox';
 import { PublicHoursSection } from '@/components/public/PublicHoursSection';
@@ -142,6 +143,9 @@ export function BarberTemplate({
     >
       <style dangerouslySetInnerHTML={{ __html: paletteCss }} />
       {/* ── HERO — Tinta + duotone-leaning cover treatment ── */}
+      {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'band' && (
+        <CoverBand src={business.cover_image_url} background={INK_SURFACE} />
+      )}
       <section
         style={{
           position: 'relative',
@@ -150,7 +154,7 @@ export function BarberTemplate({
           overflow: 'hidden',
         }}
       >
-        {business.cover_image_url && (
+        {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'overlay' && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

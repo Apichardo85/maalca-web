@@ -16,6 +16,7 @@ import type { FaqEntry, ProcessStep, PublicTemplateProps } from '@/lib/templates
 import { resolveWhatsAppDigits, resolveContactItems } from '@/lib/public-contact';
 import { trackCanalClick } from '@/lib/public-events';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { sanitizeRichText } from '@/lib/sanitize-html';
 import { PublicBookingSection } from '@/components/public/booking/PublicBookingSection';
 import { PublicGalleryLightbox } from '@/components/public/PublicGalleryLightbox';
@@ -150,7 +151,10 @@ export function ServiceTemplate({ business, items, capabilities }: PublicTemplat
       <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       <OpenStatusBar status={openStatus} language={language} />
       {/* Cover strip — purely atmospheric, no text overlay (identity lives in the sidebar/mobile bar) */}
-      {business.cover_image_url && (
+      {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'band' && (
+        <CoverBand src={business.cover_image_url} background={PAPER} />
+      )}
+      {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'overlay' && (
         <div className="relative h-36 w-full overflow-hidden lg:h-52">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={business.cover_image_url} alt="" className="h-full w-full object-cover" />

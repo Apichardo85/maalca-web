@@ -32,6 +32,7 @@ import { useDeepLinkedItemId } from '@/lib/use-deep-linked-item';
 import { ScrollStrip } from '@/components/public/ScrollStrip';
 import { CONTACT_ICON_BY_TIPO } from '@/components/public/ContactIcons';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { PublicGalleryLightbox } from '@/components/public/PublicGalleryLightbox';
 import { TableReservationSection, OPEN_TABLE_RESERVATION_EVENT } from '@/components/public/booking/TableReservationSection';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -481,6 +482,9 @@ export function RestaurantTemplate({
       <OpenStatusBar status={openStatus} language={language} getText={getText} />
 
       {/* ── HERO ── */}
+      {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'band' && (
+        <CoverBand src={business.cover_image_url} background={'var(--rt-brand, ' + business.primary_color + ')'} />
+      )}
       <section
         style={{
           position: 'relative',
@@ -489,7 +493,7 @@ export function RestaurantTemplate({
           overflow: 'hidden',
         }}
       >
-        {business.cover_image_url && (
+        {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'overlay' && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

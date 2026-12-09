@@ -409,6 +409,47 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
         </button>
       </div>
 
+      {/* Cómo se muestra la portada en la página. Sin elección, cada plantilla usa la suya. */}
+      {form.coverImageUrl && (
+        <fieldset>
+          <legend className="mb-1 block text-sm font-medium text-gray-700 dark:text-neutral-300">
+            {getText('Cómo se ve la imagen de header', 'How the header image shows')}
+          </legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {([
+              { value: '', title: getText('Automático', 'Automatic'), desc: getText('Lo que mejor va con tu plantilla.', 'What fits your template best.') },
+              { value: 'band', title: getText('Imagen completa', 'Full image'), desc: getText('Se ve entera, sin recortes ni texto encima. Para flyers o arte con letras.', 'Shown whole, no cropping or text on top. For flyers or art with lettering.') },
+              { value: 'overlay', title: getText('Foto de fondo', 'Background photo'), desc: getText('Llena el encabezado y tu nombre va encima. Para fotos del local o de tu gente.', 'Fills the header with your name on top. For photos of your place or people.') },
+            ] as const).map((opt) => {
+              const active = (form.coverDisplay ?? '') === opt.value;
+              return (
+                <label
+                  key={opt.value || 'auto'}
+                  className={`flex cursor-pointer gap-3 rounded-lg border-2 p-3 transition ${
+                    active
+                      ? 'border-gray-900 bg-gray-50 ring-2 ring-gray-900/15 dark:border-white dark:bg-neutral-800 dark:ring-white/25'
+                      : 'border-gray-200 hover:border-gray-300 dark:border-neutral-700 dark:hover:border-neutral-600'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="coverDisplay"
+                    value={opt.value}
+                    checked={active}
+                    onChange={() => onChange('coverDisplay', opt.value)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-gray-900 dark:accent-white"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-900 dark:text-white">{opt.title}</span>
+                    <span className="mt-0.5 block text-xs text-gray-500 dark:text-neutral-400">{opt.desc}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
       {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
 
       {/* On-demand fields */}

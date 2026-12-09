@@ -40,6 +40,7 @@ interface Props {
   secondaryColor: string;
   accentColor: string;
   storeLayout: string;
+  coverDisplay: string;
   profileLoaded: boolean;
   description: string;
   descriptionEn: string;
@@ -79,6 +80,7 @@ export function DesignEditor({
   secondaryColor,
   accentColor,
   storeLayout,
+  coverDisplay,
   profileLoaded,
   description,
   descriptionEn,
@@ -114,6 +116,7 @@ export function DesignEditor({
   const initialForm: ProfileFormState = {
     name, description, descriptionEn, whatsapp, contactEmail, address, primaryColor, secondaryColor, accentColor, logoUrl, coverImageUrl,
     storeLayout,
+    coverDisplay,
   };
 
   // liveForm updates on every keystroke/click/upload. previewSnapshot only updates for the
@@ -201,6 +204,8 @@ export function DesignEditor({
       secondaryColor: liveForm.secondaryColor,
       accentColor: liveForm.accentColor,
       ...(businessType === 'retail' ? { storeLayout: liveForm.storeLayout } : {}),
+      // '' = volver al default de la plantilla (el API borra la clave de Settings).
+      coverDisplay: liveForm.coverDisplay,
     };
     // The public-profile fetch can fail (see page.tsx) — only send gated fields we know are
     // real (successfully loaded) or that the user explicitly edited this session. Never send
@@ -265,6 +270,7 @@ export function DesignEditor({
     descriptionEn: previewSnapshot.descriptionEn || null,
     logo_url: liveForm.logoUrl,
     cover_image_url: liveForm.coverImageUrl,
+    coverDisplay: liveForm.coverDisplay === 'band' || liveForm.coverDisplay === 'overlay' ? liveForm.coverDisplay : null,
     primary_color: liveForm.primaryColor,
     secondary_color: liveForm.secondaryColor || null,
     accent_color: liveForm.accentColor || null,

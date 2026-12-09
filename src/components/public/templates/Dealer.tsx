@@ -15,6 +15,7 @@ import Link from 'next/link';
 import type { PublicTemplateProps, PublicVehicle } from '@/lib/templates/registry';
 import { AboutSection } from '@/components/public/AboutSection';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import SimpleLanguageToggle from '@/components/ui/SimpleLanguageToggle';
 import PublicThemeToggle from '@/components/public/PublicThemeToggle';
@@ -229,8 +230,11 @@ export function DealerTemplate({ business, capabilities }: PublicTemplateProps) 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       {/* Superficie oscura (no el color de marca a plancha): una autoventa se lee como showroom, y el
           color primario queda para precios, botones y badges, donde sí tiene que resaltar. */}
+      {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'band' && (
+        <CoverBand src={business.cover_image_url} background={INK_SURFACE} />
+      )}
       <header style={{ backgroundColor: INK_SURFACE, color: '#FFFFFF' }} className="relative overflow-hidden">
-        {business.cover_image_url && (
+        {business.cover_image_url && resolveCoverMode(business.coverDisplay, 'overlay') === 'overlay' && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={business.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
         )}
@@ -460,7 +464,7 @@ export function DealerTemplate({ business, capabilities }: PublicTemplateProps) 
       )}
 
       <div className="h-10" />
-      <PublicFooter business={business} capabilities={capabilities} language={language} />
+      <PublicFooter business={business} capabilities={capabilities} language={language} showContact />
     </div>
   );
 }

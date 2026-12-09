@@ -5,7 +5,8 @@
 // (same pattern as AboutSection.tsx).
 import Link from 'next/link';
 import type { PublicTemplateProps } from '@/lib/templates/registry';
-import { resolveSocialLinks } from '@/lib/public-contact';
+import { resolveContactItems, resolveSocialLinks } from '@/lib/public-contact';
+import { CONTACT_ICON_BY_TIPO } from '@/components/public/ContactIcons';
 import { trackCanalClick } from '@/lib/public-events';
 import { SOCIAL_ICON_BY_TIPO } from '@/components/public/SocialIcons';
 import { WEEK_DAY_ORDER, WEEK_DAY_LABELS_ES, WEEK_DAY_LABELS_EN, formatHour } from '@/lib/business-hours';
@@ -15,6 +16,9 @@ interface Props {
   business: PublicTemplateProps['business'];
   capabilities: PublicTemplateProps['capabilities'];
   language?: 'es' | 'en';
+  /** Teléfono y correo en el pie. Solo para plantillas sin sección de contacto propia (Community, Dealer):
+   *  las demás ya los muestran arriba y repetirlos sería ruido. */
+  showContact?: boolean;
 }
 
 const EN_TO_ES_DAY: Record<string, string> = {
@@ -37,8 +41,11 @@ function todayInTimezone(timezone: string | null | undefined): string | null {
   }
 }
 
-export function PublicFooter({ business, capabilities, language = 'es' }: Props) {
+export function PublicFooter({ business, capabilities, language = 'es', showContact = false }: Props) {
   const social = resolveSocialLinks(business);
+  const contacts = showContact
+    ? resolveContactItems(business, language).filter((c) => c.tipo === 'Telefono' || c.tipo === 'Email')
+    : [];
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const horario = business.horario ?? [];
   const today = todayInTimezone(business.timezone);
@@ -99,6 +106,25 @@ export function PublicFooter({ business, capabilities, language = 'es' }: Props)
               📍 {business.address}
             </a>
           </p>
+        )}
+
+        {contacts.length > 0 && (
+          <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 18px', fontSize: '13px' }}>
+            {contacts.map((c) => {
+              const Icon = CONTACT_ICON_BY_TIPO[c.tipo];
+              return (
+                <a
+                  key={`${c.tipo}-${c.canalId ?? c.value}`}
+                  href={c.href}
+                  onClick={() => trackCanalClick(business.slug, c.tipo, c.canalId)}
+                  style={{ color: 'var(--pf-muted, #888)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  {Icon && <Icon size={14} />}
+                  {c.value}
+                </a>
+              );
+            })}
+          </div>
         )}
 
         {horario.length > 0 && (

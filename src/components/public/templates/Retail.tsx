@@ -22,6 +22,7 @@ import { ItemDetailSheet } from '@/components/public/ItemDetailSheet';
 import { CardOpenButton } from '@/components/public/CardOpenButton';
 import { CONTACT_ICON_BY_TIPO } from '@/components/public/ContactIcons';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { PublicCartBar } from '@/components/public/PublicCartBar';
 import { PublicBottomNav } from '@/components/public/PublicBottomNav';
 import { PublicHoursSection } from '@/components/public/PublicHoursSection';
@@ -95,7 +96,10 @@ export function RetailTemplate({
   const themeCss = brandPaletteCss('rl-scope', 'rl', lightBrand, darkBrand);
   // Sin portada, el hero es el color de marca: con un primario claro (amarillo) el texto blanco no se lee,
   // así que usa el color de texto que elige la paleta por contraste. Con portada hay degradado oscuro.
-  const heroDark = !business.cover_image_url && lightBrand.onAccent !== '#ffffff';
+  // Portada (Diseño > Configuración): en "band" va en su franja arriba y el hero se pinta como sin portada.
+  const coverMode = resolveCoverMode(business.coverDisplay, 'overlay');
+  const coverBackdrop = business.cover_image_url && coverMode === 'overlay' ? business.cover_image_url : null;
+  const heroDark = !coverBackdrop && lightBrand.onAccent !== '#ffffff';
   const heroFg = heroDark ? lightBrand.onAccent : '#ffffff';
   const heroSoft = heroDark ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.18)';
   const heroLine = heroDark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.4)';
@@ -258,6 +262,9 @@ export function RetailTemplate({
     <div id="top" className={`${display.variable} rl-scope`} style={{ minHeight: '100vh', backgroundColor: BG, containerType: 'inline-size' } as React.CSSProperties}>
       <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       <OpenStatusBar status={openStatus} language={language} sticky />
+      {business.cover_image_url && coverMode === 'band' && (
+        <CoverBand src={business.cover_image_url} background="var(--rl-brand)" />
+      )}
       {/* ── HERO — centrado y calmado: marca, nombre y dos acciones ── */}
       <section
         style={{
@@ -268,11 +275,11 @@ export function RetailTemplate({
           color: heroFg,
         }}
       >
-        {business.cover_image_url ? (
+        {coverBackdrop ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={business.cover_image_url}
+              src={coverBackdrop}
               alt=""
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
             />

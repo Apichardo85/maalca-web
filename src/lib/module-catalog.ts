@@ -56,6 +56,7 @@ export const MODULE_CATALOG: readonly ModuleDef[] = [
   { token: 'workforce', icon: '⏱️', es: 'Ponche y nómina', en: 'Time clock & payroll', descEs: 'Reloj de entrada/salida por PIN, reporte de nómina y tareas asignadas.', descEn: 'PIN clock-in/out, payroll report, and assigned tasks.', minTier: 'Professional' },
   { token: 'modifiers', icon: '🧂', es: 'Guarniciones', en: 'Modifiers', descEs: 'Grupos reusables de acompañantes/extras con su precio real, para agregar a tus platos.', descEn: 'Reusable groups of sides/extras with their real price, to attach to your dishes.', businessTypes: ['restaurant'], minTier: 'Growth' },
   { token: 'appointments', icon: '📅', es: 'Agenda', en: 'Agenda', descEs: 'Citas agendadas, asignadas a tu personal.', descEn: 'Booked appointments, assigned to your staff.', excludeBusinessTypes: ['retail', 'creator', 'publisher', 'restaurant', 'community', 'dealer'], minTier: 'Growth' },
+  { token: 'servicelog', icon: '🧮', es: 'Registro de servicios', en: 'Service log', descEs: 'Cuenta lo que sirves (comidas, visitas, asistencia) con un toque en la tablet, sin datos personales.', descEn: 'Count what you serve (meals, visits, attendance) with one tap on a tablet, no personal data.', minTier: 'Growth' },
   { token: 'metrics', icon: '📊', es: 'Estadísticas', en: 'Stats', descEs: 'Visitas y actividad de tu página.', descEn: 'Visits and activity on your page.', minTier: 'Starter' },
 ] as const;
 

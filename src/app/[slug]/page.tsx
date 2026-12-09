@@ -134,6 +134,20 @@ async function getDonationCheckout(slug: string): Promise<PublicTemplateProps['b
 // Causas (Community) -- movido de columna JSON en Affiliate a tabla propia (backlog
 // 2026-09-25, ver Causa.cs en maalca-api) -- antes venia embebido en el payload de /catalog,
 // ahora es su propio endpoint publico, mismo criterio que getActivities.
+async function getServiceCounters(slug: string): Promise<PublicTemplateProps['business']['serviceCounters']> {
+  try {
+    const res = await fetch(
+      `${API_BASE}/api/public/affiliates/${slug}/service-counters`,
+      { next: { revalidate: 60, tags: [`affiliate:${slug}`] } },
+    );
+    if (!res.ok) return [];
+    return res.json();
+  } catch (e) {
+    console.error('[slug] getServiceCounters error', e);
+    return [];
+  }
+}
+
 async function getCausas(slug: string): Promise<PublicTemplateProps['business']['causas']> {
   try {
     const res = await fetch(
@@ -286,6 +300,10 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
     ? await getCausas(slug)
     : [];
 
+  const serviceCounters = affiliate.businessType.toLowerCase() === 'community'
+    ? await getServiceCounters(slug)
+    : [];
+
   // Creator (autor): obras desde su propia tabla (Works). [] = sin obras o falló; la página no se cae.
   // Publisher (sello): la misma plantilla; el API le devuelve su catálogo (sus obras + las de sus autores).
   const isCreator = ['creator', 'publisher'].includes(affiliate.businessType.toLowerCase());
@@ -339,6 +357,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           descriptionEn: affiliate.descriptionEn ?? null,
           logo_url: affiliate.logoUrl,
           cover_image_url: affiliate.coverImageUrl ?? null,
+          coverDisplay: affiliate.coverDisplay === 'band' || affiliate.coverDisplay === 'overlay' ? affiliate.coverDisplay : null,
           primary_color: affiliate.primaryColor,
           secondary_color: affiliate.secondaryColor ?? null,
           accent_color: affiliate.accentColor ?? null,
@@ -358,6 +377,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           galleryImages: affiliate.galleryImages ?? null,
           communityMetrics,
           causas,
+          serviceCounters,
           communityImpact: affiliate.communityImpact ?? null,
           activities,
           programs,
@@ -418,6 +438,8 @@ interface PublicCatalogResponse {
     ordersEnabled?: boolean;
     /** Retail: "boutique" | "marketplace" (Affiliate.StoreLayout). */
     storeLayout?: string | null;
+    /** Portada: "band" | "overlay" | null (Settings.coverDisplay). */
+    coverDisplay?: string | null;
     // Idioma principal del negocio ('es' | 'en') — Affiliate.Language.
     language?: string | null;
   };

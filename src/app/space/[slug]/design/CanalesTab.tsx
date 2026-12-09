@@ -63,6 +63,14 @@ function TikTokIcon({ className }: { className?: string }) {
   );
 }
 
+function LinkedInIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.54h.06c.53-1 1.83-2.04 3.76-2.04 4.02 0 4.76 2.65 4.76 6.1V21h-4v-4.98c0-1.19-.02-2.72-1.66-2.72-1.66 0-1.92 1.3-1.92 2.63V21h-4V9.75Z" />
+    </svg>
+  );
+}
+
 function DeliveryIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -79,6 +87,8 @@ const TIPOS = [
   { value: 'Facebook', Icon: FacebookIcon, labelEs: 'Facebook', labelEn: 'Facebook', placeholder: 'tunegocio' },
   { value: 'Instagram', Icon: InstagramIcon, labelEs: 'Instagram', labelEn: 'Instagram', placeholder: 'tu_usuario' },
   { value: 'TikTok', Icon: TikTokIcon, labelEs: 'TikTok', labelEn: 'TikTok', placeholder: 'tu_usuario' },
+  // Perfil (/in/) o página de la organización (/company/): sin prefijo fijo, se pega el link completo.
+  { value: 'LinkedIn', Icon: LinkedInIcon, labelEs: 'LinkedIn', labelEn: 'LinkedIn', placeholder: 'https://www.linkedin.com/company/tu-organizacion' },
   { value: 'DoorDash', Icon: DeliveryIcon, labelEs: 'DoorDash (delivery)', labelEn: 'DoorDash (delivery)', placeholder: 'doordash.com/store/tu-negocio' },
   { value: 'UberEats', Icon: DeliveryIcon, labelEs: 'Uber Eats (delivery)', labelEn: 'Uber Eats (delivery)', placeholder: 'ubereats.com/store/tu-negocio' },
   { value: 'Grubhub', Icon: DeliveryIcon, labelEs: 'Grubhub (delivery)', labelEn: 'Grubhub (delivery)', placeholder: 'grubhub.com/restaurant/tu-negocio' },
@@ -120,7 +130,7 @@ function buildSocialValue(tipo: string, handle: string): string {
 const ALLOW_MULTIPLE = ['Telefono'] as const;
 
 /** These 3 are link-based canales (Metodo="Enlace") — no digit-count validation applies. */
-const SOCIAL_TIPOS = ['Facebook', 'Instagram', 'TikTok'] as const;
+const SOCIAL_TIPOS = ['Facebook', 'Instagram', 'TikTok', 'LinkedIn'] as const;
 
 /** Enlaces a la tienda del negocio en un servicio externo de delivery (Metodo="Enlace"). Se
  *  valida el dominio igual que en CanalService.BuildDeliveryLink: solo el host del proveedor

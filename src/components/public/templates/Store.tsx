@@ -20,6 +20,7 @@ import { trackCanalClick } from '@/lib/public-events';
 import { AboutSection } from '@/components/public/AboutSection';
 import { OpenStatusBar } from '@/components/public/OpenStatusBar';
 import { PublicFooter } from '@/components/public/PublicFooter';
+import { CoverBand, resolveCoverMode } from '@/components/public/PublicHeroCover';
 import { PublicHoursSection } from '@/components/public/PublicHoursSection';
 import { CONTACT_ICON_BY_TIPO } from '@/components/public/ContactIcons';
 import { StoreAccountSheet } from '@/components/public/StoreAccountSheet';
@@ -104,6 +105,9 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
   const { language } = useSimpleLanguage();
   const getText = useCallback((es: string, en: string) => (language === 'es' ? es : en), [language]);
   const money = (n: number) => formatPrice(n, business.currency);
+  // Portada (Diseño > Configuración): "band" = franja completa arriba del inicio; default = fondo del hero.
+  const storeCoverMode = resolveCoverMode(business.coverDisplay, 'overlay');
+  const storeCoverBackdrop = business.cover_image_url && storeCoverMode === 'overlay' ? business.cover_image_url : null;
 
   // ── Paleta: primario = botones; secundario (o tinta derivada) = barras oscuras ──
   const primary = business.primary_color ?? DEFAULT_BRAND;
@@ -556,6 +560,11 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
       {/* ── INICIO ── */}
       {view.kind === 'home' && (
         <main style={{ maxWidth: MAX_W, margin: '0 auto', padding: '16px 16px 40px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {business.cover_image_url && storeCoverMode === 'band' && (
+            <div style={{ borderRadius: 12, overflow: 'hidden' }}>
+              <CoverBand src={business.cover_image_url} background={BAR} />
+            </div>
+          )}
           <section style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
             <div
               style={{
@@ -563,15 +572,15 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
                 backgroundColor: BAR, color: ON_BAR, display: 'flex', alignItems: 'flex-end',
               }}
             >
-              {business.cover_image_url && (
+              {storeCoverBackdrop && (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={business.cover_image_url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={storeCoverBackdrop} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                   <div style={{ position: 'absolute', inset: 0, background: 'var(--st-hero-overlay)' }} />
                 </>
               )}
               <div style={{ position: 'relative', padding: 'clamp(24px, 5cqi, 48px)', display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 640 }}>
-                {business.logo_url && !business.cover_image_url && (
+                {business.logo_url && !storeCoverBackdrop && (
                   // Sin portada, el logo da identidad al hero (el del encabezado es pequeño).
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={business.logo_url} alt="" style={{ height: 88, width: 'auto', maxWidth: 240, borderRadius: 12, objectFit: 'contain', backgroundColor: '#ffffff', padding: 6, alignSelf: 'flex-start' }} />

@@ -185,6 +185,7 @@ export default async function DesignPage({
       secondaryColor={biz.secondaryColor ?? ''}
       accentColor={biz.accentColor ?? ''}
       storeLayout={biz.storeLayout === 'marketplace' ? 'marketplace' : 'boutique'}
+      coverDisplay={biz.coverDisplay === 'band' || biz.coverDisplay === 'overlay' ? biz.coverDisplay : ''}
       profileLoaded={publicProfile !== null}
       description={publicProfile?.description ?? ''}
       descriptionEn={publicProfile?.descriptionEn ?? ''}
