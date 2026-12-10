@@ -17,16 +17,22 @@ export interface OwnerNotification {
   read: boolean;
 }
 
-/** Módulo de /space ↔ tipo de aviso. Abrir el módulo marca sus avisos como leídos. */
-export const NOTIFICATION_MODULE_ROUTES: Record<string, string> = {
+/** Módulo de /space ↔ tipo(s) de aviso. Abrir el módulo marca sus avisos como leídos. */
+export const NOTIFICATION_MODULE_ROUTES: Record<string, string | string[]> = {
   orders: 'order',
   reservations: 'reservation',
   agenda: 'appointment',
   invoices: 'invoice_paid',
-  proposals: 'proposal_accepted',
+  // Cotizaciones: aceptadas y solicitudes nuevas desde el carrito de la tienda (modo cotización).
+  proposals: ['proposal_accepted', 'quote_request'],
   inscripciones: 'signup',
   'price-lists': 'member_request',
   soporte: 'support',
+};
+
+const typesForModule = (seg: string): string[] => {
+  const t = NOTIFICATION_MODULE_ROUTES[seg];
+  return t === undefined ? [] : Array.isArray(t) ? t : [t];
 };
 
 type PushState = 'unsupported' | 'blocked' | 'off' | 'on';
@@ -143,9 +149,9 @@ export function NotificationsProvider({ slug, children }: { slug: string; childr
   // Entrar a un módulo marca sus avisos como leídos (con un respiro para que se vea el badge al llegar).
   useEffect(() => {
     const seg = pathname.replace(`/space/${slug}/`, '').split('/')[0];
-    const type = NOTIFICATION_MODULE_ROUTES[seg];
-    if (!type || !(unreadByType[type] > 0)) return;
-    const t = setTimeout(() => { markRead({ type }); }, 1200);
+    const types = typesForModule(seg).filter((type) => unreadByType[type] > 0);
+    if (types.length === 0) return;
+    const t = setTimeout(() => { types.forEach((type) => { void markRead({ type }); }); }, 1200);
     return () => clearTimeout(t);
   }, [pathname, slug, unreadByType, markRead]);
 
@@ -217,8 +223,7 @@ export function NotificationsProvider({ slug, children }: { slug: string; childr
 
   const badgeForHref = useCallback((href: string) => {
     const seg = href.replace(`/space/${slug}/`, '').split('/')[0];
-    const type = NOTIFICATION_MODULE_ROUTES[seg];
-    return type ? unreadByType[type] ?? 0 : 0;
+    return typesForModule(seg).reduce((n, type) => n + (unreadByType[type] ?? 0), 0);
   }, [slug, unreadByType]);
 
   const value = useMemo<Ctx>(

@@ -8,6 +8,19 @@ import { CustomerPicker } from '@/components/ui/CustomerPicker';
 import { Toast } from '@/components/ui/Toast';
 import { buildInvoiceLink } from '@/lib/invoice-link';
 import { downloadBrandedPdf } from '@/lib/pdf/document';
+import { ProposalLinesEditor, linesPayload, linesTotals, type CatalogOption, type ProposalLineDraft } from './ProposalLinesEditor';
+
+export interface ProposalItemRow {
+  id: string;
+  inventoryItemId: string | null;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  discountPercent: number;
+  taxRate: number;
+  lineTotal: number;
+  sortOrder: number;
+}
 
 export interface ProposalRow {
   id: string;
@@ -30,6 +43,12 @@ export interface ProposalRow {
   /** Documento adjunto (tarea #336) — contrato/cotización/referencia subido al crear. */
   attachmentUrl: string | null;
   attachmentName: string | null;
+  /** "manual" | "store_request" (pedida desde el carrito de la tienda en modo cotización). */
+  source?: string | null;
+  /** Con líneas: Subtotal + Tax = Amount. Sin líneas: null (monto plano). */
+  subtotal?: number | null;
+  tax?: number | null;
+  items?: ProposalItemRow[] | null;
 }
 
 interface CustomerOption {
@@ -46,6 +65,13 @@ interface Props {
   customers: CustomerOption[];
   /** Para el PDF de marca -- logo/color del negocio (Affiliate.LogoUrl/PrimaryColor via /api/space/{slug}). */
   business: { name: string; logoUrl?: string | null; primaryColor?: string | null };
+  /** Catálogo del negocio para armar líneas. */
+  catalog: CatalogOption[];
+  /** true en Tienda: la línea queda enlazada al producto por llave (InventoryItemId) y pasa al pedido con su
+   *  inventario. En otros tipos el catálogo solo sugiere descripción y precio (línea libre). */
+  catalogLinksStock: boolean;
+  /** % de impuesto del negocio (Configuración > Impuestos), valor inicial de cada línea nueva. */
+  defaultTaxRate: number;
 }
 
 const STATUS_STYLES: Record<ProposalRow['status'], string> = {
@@ -67,7 +93,7 @@ const STATUS_LABELS: Record<ProposalRow['status'], { es: string; en: string }> =
 // booking/reservas/checkout público de este proyecto. Ver Proposal.cs en maalca-api.
 const NEW_CUSTOMER = '__new__';
 
-export function ProposalsContent({ slug, currency, initialProposals, customers, business }: Props) {
+export function ProposalsContent({ slug, currency, initialProposals, customers, business, catalog, catalogLinksStock, defaultTaxRate }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const toast = useToast();
@@ -90,6 +116,12 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
   const [uploadingAttachment, setUploadingAttachment] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | ProposalRow['status']>('all');
   const [query, setQuery] = useState('');
+  const [lines, setLines] = useState<ProposalLineDraft[]>([]);
+  /** Borrador en edición (PUT). Null = propuesta nueva (POST). */
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const hasLines = lines.some((l) => l.description.trim() !== '');
+  const linesTotal = linesTotals(lines).total;
+  const canSave = !!name.trim() && !!title.trim() && (hasLines || amount !== '') && !saving;
 
   async function refetch() {
     try {
@@ -101,44 +133,108 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
     }
   }
 
-  async function handleAdd() {
-    if (!name.trim() || !title.trim() || !amount || saving) return;
+  function resetForm() {
+    setSelectedCustomerId(NEW_CUSTOMER);
+    setName('');
+    setEmail('');
+    setPhone('');
+    setTitle('');
+    setDescription('');
+    setAmount('');
+    setExpiresAt('');
+    setAttachmentUrl(null);
+    setAttachmentName(null);
+    setLines([]);
+    setEditingId(null);
+  }
+
+  function toggleForm() {
+    if (showForm) resetForm();
+    setShowForm((v) => !v);
+  }
+
+  // Cotización con líneas: el total sale de las líneas (el API lo recalcula igual). Sin líneas: monto plano de siempre.
+  // El cliente elegido viaja por llave (customerId), no solo por nombre/correo.
+  async function handleSave() {
+    if (!canSave) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/space/${slug}/proposals`, {
-        method: 'POST',
+      const payload = linesPayload(lines);
+      const res = await fetch(editingId ? `/api/space/${slug}/proposals/${editingId}` : `/api/space/${slug}/proposals`, {
+        method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          customerId: selectedCustomerId === NEW_CUSTOMER ? null : selectedCustomerId,
           customerName: name.trim(),
           customerEmail: email.trim() || null,
           customerPhone: phone.trim() || null,
           title: title.trim(),
           description: description.trim() || null,
-          amount: Number(amount),
+          amount: payload.length > 0 ? linesTotal : Number(amount),
           currency,
           expiresAt: expiresAt || null,
           attachmentUrl,
           attachmentName,
+          items: payload,
         }),
       });
-      if (!res.ok) throw new Error('add failed');
-      setSelectedCustomerId(NEW_CUSTOMER);
-      setName('');
-      setEmail('');
-      setPhone('');
-      setTitle('');
-      setDescription('');
-      setAmount('');
-      setExpiresAt('');
-      setAttachmentUrl(null);
-      setAttachmentName(null);
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error?.message ?? '');
+      }
+      const wasEditing = !!editingId;
+      resetForm();
       setShowForm(false);
-      toast.success(getText('Propuesta creada.', 'Proposal created.'));
+      toast.success(wasEditing ? getText('Propuesta actualizada.', 'Proposal updated.') : getText('Propuesta creada.', 'Proposal created.'));
       await refetch();
-    } catch {
-      toast.error(getText('No se pudo crear. Intenta de nuevo.', "Couldn't create it. Try again."));
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : '';
+      toast.error(msg || getText('No se pudo guardar. Intenta de nuevo.', "Couldn't save it. Try again."));
     } finally {
       setSaving(false);
+    }
+  }
+
+  function startEdit(p: ProposalRow) {
+    setEditingId(p.id);
+    setSelectedCustomerId(p.customerId ?? NEW_CUSTOMER);
+    setName(p.customerName);
+    setEmail(p.customerEmail ?? '');
+    setPhone(p.customerPhone ?? '');
+    setTitle(p.title);
+    setDescription(p.description ?? '');
+    setAmount(p.items && p.items.length > 0 ? '' : String(p.amount));
+    setExpiresAt(p.expiresAt ? p.expiresAt.slice(0, 10) : '');
+    setAttachmentUrl(p.attachmentUrl);
+    setAttachmentName(p.attachmentName);
+    setLines(
+      (p.items ?? []).map((i) => ({
+        inventoryItemId: i.inventoryItemId,
+        description: i.description,
+        quantity: String(i.quantity),
+        unitPrice: String(i.unitPrice),
+        discountPercent: i.discountPercent ? String(i.discountPercent) : '',
+        taxRate: i.taxRate ? String(i.taxRate) : '',
+      })),
+    );
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Cotización aceptada → pedido pendiente en Pedidos (idempotente en el API: si ya existe, devuelve ese).
+  async function handleConvert(id: string) {
+    if (actingOn) return;
+    setActingOn(id);
+    try {
+      const res = await fetch(`/api/space/${slug}/proposals/${id}/convert-to-order`, { method: 'POST' });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error?.message ?? '');
+      toast.success(getText('Pedido listo en Pedidos, pendiente de confirmar.', 'Order ready in Orders, pending confirmation.'));
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : '';
+      toast.error(msg || getText('No se pudo pasar a pedido. Intenta de nuevo.', "Couldn't turn it into an order. Try again."));
+    } finally {
+      setActingOn(null);
     }
   }
 
@@ -223,6 +319,14 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
       counterpartName: p.customerName,
       metaLines: [`Emitida el ${fmtDate(p.createdAt)}`],
       description: p.description ?? undefined,
+      items: (p.items ?? []).map((i) => ({ description: i.description, quantity: i.quantity, total: pFmt.format(i.lineTotal) })),
+      subtotalLines:
+        p.items && p.items.length > 0 && p.subtotal != null
+          ? [
+              { label: 'Subtotal', value: pFmt.format(p.subtotal) },
+              { label: 'Impuestos', value: pFmt.format(p.tax ?? 0) },
+            ]
+          : undefined,
       amountValue: pFmt.format(p.amount),
       status:
         p.status === 'Accepted' && p.acceptedByName
@@ -290,7 +394,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
           </div>
           <button
             type="button"
-            onClick={() => setShowForm((v) => !v)}
+            onClick={toggleForm}
             className="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold text-white"
             style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
           >
@@ -354,7 +458,17 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
               rows={3}
               className="w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
             />
+            <ProposalLinesEditor
+              lines={lines}
+              onChange={setLines}
+              catalog={catalog}
+              linkToCatalog={catalogLinksStock}
+              defaultTaxRate={defaultTaxRate}
+              fmt={fmt}
+              getText={getText}
+            />
             <div className="flex gap-3">
+              {!hasLines && (
               <div className="flex-1">
                 <label className="text-xs text-gray-500 dark:text-neutral-400">
                   {getText(`Monto (${currency})`, `Amount (${currency})`)}
@@ -368,6 +482,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                   className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
                 />
               </div>
+              )}
               <div className="flex-1">
                 <label className="text-xs text-gray-500 dark:text-neutral-400">
                   {getText('Expira (opcional)', 'Expires (optional)')}
@@ -411,12 +526,16 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
             </div>
             <button
               type="button"
-              onClick={handleAdd}
-              disabled={!name.trim() || !title.trim() || !amount || saving}
+              onClick={handleSave}
+              disabled={!canSave}
               className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
               style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
             >
-              {saving ? getText('Creando…', 'Creating…') : getText('Crear propuesta', 'Create proposal')}
+              {saving
+                ? getText('Guardando…', 'Saving…')
+                : editingId
+                  ? getText('Guardar cambios', 'Save changes')
+                  : getText('Crear propuesta', 'Create proposal')}
             </button>
           </div>
         )}
@@ -494,10 +613,16 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[p.status]}`}>
                       {STATUS_LABELS[p.status][language]}
                     </span>
+                    {p.source === 'store_request' && (
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        {getText('Desde la tienda', 'From the store')}
+                      </span>
+                    )}
                     <p className="truncate text-sm font-semibold">{p.title}</p>
                   </div>
                   <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
                     {p.customerName} · {fmt.format(p.amount)}
+                    {p.items && p.items.length > 0 ? ` · ${p.items.length} ${getText(p.items.length === 1 ? 'línea' : 'líneas', p.items.length === 1 ? 'line' : 'lines')}` : ''}
                     {p.expiresAt ? ` · ${getText('expira', 'expires')} ${fmtDateOnly(p.expiresAt)}` : ''}
                   </p>
                   {p.attachmentUrl && (
@@ -512,6 +637,15 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                  {p.status === 'Draft' && (
+                    <button
+                      type="button"
+                      onClick={() => startEdit(p)}
+                      className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-2 text-xs font-semibold"
+                    >
+                      {getText('Editar', 'Edit')}
+                    </button>
+                  )}
                   {p.status === 'Draft' && (
                     <button
                       type="button"
@@ -582,6 +716,16 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                    {p.status === 'Accepted' && catalogLinksStock && (p.items ?? []).some((i) => i.inventoryItemId) && (
+                      <button
+                        type="button"
+                        onClick={() => handleConvert(p.id)}
+                        disabled={actingOn === p.id}
+                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
+                      >
+                        {getText('Pasar a pedido', 'Turn into order')}
+                      </button>
+                    )}
                     {p.status === 'Accepted' && p.customerId && (
                       <Link
                         href={buildInvoiceLink(slug, { customerId: p.customerId, desc: p.title, amount: p.amount })}

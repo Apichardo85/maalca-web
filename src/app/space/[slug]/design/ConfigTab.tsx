@@ -301,6 +301,76 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
         </fieldset>
       )}
 
+      {/* Modo de venta (solo Retail): comprar por carrito, solicitar cotización o ambos. Pieza del motor de
+          comercio, no de una plantilla: aplica igual a Boutique y Distribuidor. */}
+      {businessType === 'retail' && (
+        <fieldset>
+          <legend className="mb-1 block text-sm font-medium text-gray-700 dark:text-neutral-300">
+            {getText('Cómo venden tus clientes', 'How customers buy')}
+          </legend>
+          <p className="mb-2 text-xs text-gray-500 dark:text-neutral-400">
+            {getText(
+              'Con cotización, el cliente arma su lista y te la envía; tú respondes con precios desde Cotizaciones y, al aceptarla, se vuelve pedido.',
+              'With quotes, customers build a list and send it to you; you reply with prices from Quotes and, once accepted, it becomes an order.',
+            )}
+          </p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {([
+              { value: 'buy', title: getText('Comprar', 'Buy'), desc: getText('Carrito y pago, como hoy.', 'Cart and checkout, as today.') },
+              { value: 'quote', title: getText('Cotizar', 'Quote'), desc: getText('Solo solicitud de cotización. Ideal para empresas e instituciones.', 'Quote requests only. Great for companies and institutions.') },
+              { value: 'both', title: getText('Ambos', 'Both'), desc: getText('El cliente elige comprar o cotizar.', 'Customers choose to buy or request a quote.') },
+            ] as const).map((opt) => {
+              const current = form.storeSaleMode === 'quote' || form.storeSaleMode === 'both' ? form.storeSaleMode : 'buy';
+              const active = current === opt.value;
+              return (
+                <label
+                  key={opt.value}
+                  className={`flex cursor-pointer gap-3 rounded-lg border-2 p-3 transition ${
+                    active
+                      ? 'border-gray-900 bg-gray-50 ring-2 ring-gray-900/15 dark:border-white dark:bg-neutral-800 dark:ring-white/25'
+                      : 'border-gray-200 hover:border-gray-300 dark:border-neutral-700 dark:hover:border-neutral-600'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="storeSaleMode"
+                    value={opt.value}
+                    checked={active}
+                    onChange={() => onChange('storeSaleMode', opt.value)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-gray-900 dark:accent-white"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-900 dark:text-white">{opt.title}</span>
+                    <span className="mt-0.5 block text-xs text-gray-500 dark:text-neutral-400">{opt.desc}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          {form.storeSaleMode === 'quote' && (
+            <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3 dark:border-neutral-700">
+              <input
+                type="checkbox"
+                checked={form.storeQuoteShowPrices !== 'false'}
+                onChange={(e) => onChange('storeQuoteShowPrices', e.target.checked ? 'true' : 'false')}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-gray-900 dark:accent-white"
+              />
+              <span>
+                <span className="block text-sm font-medium text-gray-900 dark:text-white">
+                  {getText('Mostrar precios de referencia', 'Show reference prices')}
+                </span>
+                <span className="mt-0.5 block text-xs text-gray-500 dark:text-neutral-400">
+                  {getText(
+                    'Apágalo si tus precios dependen del cliente o la licitación: el catálogo mostrará "Precio bajo consulta" y los precios van en tu respuesta.',
+                    'Turn it off if prices depend on the customer or tender: the catalog will show "Price on request" and prices go in your reply.',
+                  )}
+                </span>
+              </span>
+            </label>
+          )}
+        </fieldset>
+      )}
+
       {/* Logo + color — instant preview. Apilado en mobile: lado a lado no cabía sin
           achicar los swatches por debajo del mínimo táctil de 44px. */}
       <div className="flex flex-col items-start gap-6 sm:flex-row">

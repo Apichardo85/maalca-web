@@ -11,6 +11,7 @@ import { TEMPLATES, type BusinessType, type PublicTemplateProps, type Plan } fro
 import { ApiError } from '@/lib/api-client';
 import type { PublicCanal } from '@/lib/public-contact';
 import { stripRichTextToPlain } from '@/lib/sanitize-html';
+import { normalizeSaleMode } from '@/lib/commerce';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -98,6 +99,8 @@ export default async function PreviewAffiliatePage({ params }: PageProps) {
         horario: affiliate.horario ?? null,
         currency: (affiliate.currency as 'USD' | 'DOP' | undefined) ?? 'USD',
         store_layout: affiliate.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',
+        store_sale_mode: normalizeSaleMode(affiliate.storeSaleMode),
+        store_quote_show_prices: affiliate.storeQuoteShowPrices !== false,
       }}
       items={mappedItems}
       categories={categories}
@@ -129,6 +132,10 @@ interface PublicCatalogResponse {
     horario?: PublicTemplateProps['business']['horario'];
     currency?: string | null;
     storeLayout?: string | null;
+    /** Retail: "buy" | "quote" | "both" (Affiliate.StoreSaleMode). */
+    storeSaleMode?: string | null;
+    /** Modo cotización: false = sin precios públicos. */
+    storeQuoteShowPrices?: boolean | null;
   };
   categories?: PublicTemplateProps['categories'];
   items: PublicTemplateProps['items'];

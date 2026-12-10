@@ -21,6 +21,57 @@ export interface RetailAttributes {
   maxPerOrder?: number | null;
   /** Precio por cantidad (escalones ordenados por minQty). Espejo de RetailAttributes.TierPrice en el API. */
   volumeTiers?: VolumeTier[] | null;
+  /** "Precio bajo consulta": el producto no se vende por carrito; se cotiza. Espejo de InventoryItem.PriceOnRequest. */
+  priceOnRequest?: boolean;
+  /** Ficha técnica: pares etiqueta/valor ES/EN (máx. 30). Espejo de InventoryItem.Specs. */
+  specs?: ProductSpec[] | null;
+}
+
+export interface ProductSpec {
+  label: string;
+  value: string;
+  labelEn?: string | null;
+  valueEn?: string | null;
+}
+
+/** Documento de un producto (ficha técnica, registro sanitario, certificado, manual). Espejo de ProductDocumentDto. */
+export interface ProductDocument {
+  id: string;
+  inventoryItemId: string;
+  kind: ProductDocumentKind;
+  name: string;
+  nameEn?: string | null;
+  url: string;
+  expiresAt?: string | null;
+  isPublic: boolean;
+  sortOrder: number;
+  isDemo?: boolean;
+}
+
+export type ProductDocumentKind = 'datasheet' | 'sanitary_registration' | 'certificate' | 'manual';
+
+export const PRODUCT_DOCUMENT_KINDS: { value: ProductDocumentKind; es: string; en: string }[] = [
+  { value: 'datasheet', es: 'Ficha técnica', en: 'Datasheet' },
+  { value: 'sanitary_registration', es: 'Registro sanitario', en: 'Sanitary registration' },
+  { value: 'certificate', es: 'Certificado', en: 'Certificate' },
+  { value: 'manual', es: 'Manual', en: 'Manual' },
+];
+
+export function documentKindLabel(kind: string, getText: (es: string, en: string) => string): string {
+  const k = PRODUCT_DOCUMENT_KINDS.find((d) => d.value === kind);
+  return k ? getText(k.es, k.en) : kind;
+}
+
+/** Modo de venta de la tienda (Affiliate.StoreSaleMode): comprar por carrito, cotizar o ambos. */
+export type StoreSaleMode = 'buy' | 'quote' | 'both';
+
+export function normalizeSaleMode(v: string | null | undefined): StoreSaleMode {
+  return v === 'quote' || v === 'both' ? v : 'buy';
+}
+
+/** El precio no se muestra: modo cotización con precios ocultos, o el producto es "precio bajo consulta". */
+export function isPriceHidden(rules: RetailAttributes | null | undefined, saleMode: StoreSaleMode, showPrices: boolean): boolean {
+  return !!rules?.priceOnRequest || (saleMode === 'quote' && !showPrices);
 }
 
 export interface VolumeTier {

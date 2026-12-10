@@ -11,6 +11,7 @@ import { RestaurantJsonLd } from '@/components/seo/JsonLd';
 import { alignCatalogToTemplates, normalizeBaseLanguage } from '@/lib/catalog-language';
 import { tidyItemNames } from '@/lib/display-name';
 import { getLiterary, getPublicWorks, getReaderClub } from '@/lib/creator';
+import { normalizeSaleMode } from '@/lib/commerce';
 
 interface PublicActivity {
   id: string;
@@ -388,6 +389,8 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           spanishFlag: affiliate.spanishFlag ?? null,
           ordersEnabled: affiliate.ordersEnabled !== false,
           store_layout: affiliate.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',
+          store_sale_mode: normalizeSaleMode(affiliate.storeSaleMode),
+          store_quote_show_prices: affiliate.storeQuoteShowPrices !== false,
           donationsRaisedThisMonth: donationsSummary?.raisedThisMonth ?? null,
           donationCheckout,
         }}
@@ -438,6 +441,10 @@ interface PublicCatalogResponse {
     ordersEnabled?: boolean;
     /** Retail: "boutique" | "marketplace" (Affiliate.StoreLayout). */
     storeLayout?: string | null;
+    /** Retail: "buy" | "quote" | "both" (Affiliate.StoreSaleMode). */
+    storeSaleMode?: string | null;
+    /** Modo cotización: false = sin precios públicos. */
+    storeQuoteShowPrices?: boolean | null;
     /** Portada: "band" | "overlay" | null (Settings.coverDisplay). */
     coverDisplay?: string | null;
     // Idioma principal del negocio ('es' | 'en') — Affiliate.Language.

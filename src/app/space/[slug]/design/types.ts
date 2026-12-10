@@ -25,6 +25,10 @@ export interface ProfileFormState {
   coverImageUrl: string | null;
   /** Solo Retail: "boutique" | "marketplace" (plantilla de tienda, Affiliate.StoreLayout). */
   storeLayout: string;
+  /** Solo Retail: "buy" | "quote" | "both" (Affiliate.StoreSaleMode). */
+  storeSaleMode: string;
+  /** Modo cotización: "true" = el catálogo público muestra precios, "false" = los oculta (Affiliate.StoreQuoteShowPrices). */
+  storeQuoteShowPrices: string;
   /** Portada de la página pública: '' = la de la plantilla | 'band' (franja completa) | 'overlay' (foto de fondo). */
   coverDisplay: string;
 }

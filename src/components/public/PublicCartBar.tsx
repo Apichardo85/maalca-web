@@ -16,6 +16,7 @@ export function PublicCartBar({
   hidden,
   onOpen,
   getText,
+  quote = false,
 }: {
   count: number;
   total: number;
@@ -26,13 +27,17 @@ export function PublicCartBar({
   hidden: boolean;
   onOpen: () => void;
   getText: (es: string, en: string) => string;
+  /** Tienda en modo cotización (o con productos bajo consulta): "Ver cotización" y sin total. */
+  quote?: boolean;
 }) {
   if (count === 0 || hidden) return null;
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={getText(`Ver pedido: ${count} ${count === 1 ? 'artículo' : 'artículos'}`, `View order: ${count} ${count === 1 ? 'item' : 'items'}`)}
+      aria-label={quote
+        ? getText(`Ver cotización: ${count} ${count === 1 ? 'artículo' : 'artículos'}`, `View quote: ${count} ${count === 1 ? 'item' : 'items'}`)
+        : getText(`Ver pedido: ${count} ${count === 1 ? 'artículo' : 'artículos'}`, `View order: ${count} ${count === 1 ? 'item' : 'items'}`)}
       className="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] @public-sm:left-auto @public-sm:right-6 @public-sm:bottom-6 @public-sm:w-[380px]"
       style={{
         zIndex: 90,
@@ -68,8 +73,8 @@ export function PublicCartBar({
       >
         {count}
       </span>
-      <span style={{ flex: 1, textAlign: 'left' }}>{getText('Ver pedido', 'View order')}</span>
-      <span>{formatPrice(total, currency)}</span>
+      <span style={{ flex: 1, textAlign: 'left' }}>{quote ? getText('Ver cotización', 'View quote') : getText('Ver pedido', 'View order')}</span>
+      {!quote && <span>{formatPrice(total, currency)}</span>}
     </button>
   );
 }

@@ -34,7 +34,7 @@ interface OrderRow {
 
 const emptyProfile = {
   rnc: '', legalName: '', tradeName: '', address: '', province: '', municipality: '', email: '',
-  environment: 'sandbox', defaultBillingIndicator: 1, defaultGoodService: 1,
+  environment: 'sandbox', defaultBillingIndicator: 1, defaultGoodService: 1, provider: '',
 };
 
 export function FiscalContent({ slug, currency, initialOverview, initialInvoices }: Props) {
@@ -52,7 +52,7 @@ export function FiscalContent({ slug, currency, initialOverview, initialInvoices
       ? {
           rnc: p.rnc, legalName: p.legalName, tradeName: p.tradeName ?? '', address: p.address, province: /^\d{6}$/.test(p.province ?? '') ? (p.province as string) : '',
           municipality: /^\d{6}$/.test(p.municipality ?? '') ? (p.municipality as string) : '', email: p.email ?? '', environment: p.environment,
-          defaultBillingIndicator: p.defaultBillingIndicator, defaultGoodService: p.defaultGoodService,
+          defaultBillingIndicator: p.defaultBillingIndicator, defaultGoodService: p.defaultGoodService, provider: p.provider ?? '',
         }
       : emptyProfile,
   );
@@ -127,9 +127,19 @@ export function FiscalContent({ slug, currency, initialOverview, initialInvoices
     }
   }
 
-  const saveProfile = () =>
-    call('profile', `/api/space/${slug}/fiscal/profile`, 'PUT', profile,
+  // Proveedor de e-CF configurable (Alanube hoy). Cambiarlo con la empresa ya registrada la deja en borrador:
+  // hay que volver a registrarla con el nuevo proveedor. Las secuencias y los comprobantes ya emitidos se conservan.
+  const providers = overview?.providers ?? [];
+  const currentProvider = p?.provider ?? '';
+  const providerChanging = registered && !!profile.provider && profile.provider !== currentProvider;
+  const saveProfile = () => {
+    if (providerChanging && !confirm(getText(
+      'Cambiar de proveedor deja la empresa sin registrar hasta que la registres de nuevo con tu certificado. Tus secuencias y comprobantes se conservan. ¿Continuar?',
+      'Switching providers leaves the company unregistered until you register it again with your certificate. Your sequences and receipts are kept. Continue?',
+    ))) return Promise.resolve(false);
+    return call('profile', `/api/space/${slug}/fiscal/profile`, 'PUT', { ...profile, provider: profile.provider || null },
       getText('Datos fiscales guardados.', 'Tax details saved.'), getText('No se pudieron guardar los datos.', "Couldn't save the details."));
+  };
 
   async function registerCompany() {
     if (!certFile) {
@@ -244,7 +254,24 @@ export function FiscalContent({ slug, currency, initialOverview, initialInvoices
             <option value={1}>{getText('Vendes bienes', 'You sell goods')}</option>
             <option value={2}>{getText('Vendes servicios', 'You sell services')}</option>
           </select>
+          {providers.length > 1 && (
+            <label className="text-xs text-text-muted sm:col-span-2">
+              {getText('Proveedor de facturación electrónica', 'E-invoicing provider')}
+              <select className={`${input} mt-1`} value={profile.provider || currentProvider || providers[0].key} onChange={(e) => setProfile({ ...profile, provider: e.target.value })}>
+                {providers.map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {o.name}{o.configured ? '' : getText(' (no habilitado aún)', ' (not enabled yet)')}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
+        {providerChanging && (
+          <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            {getText('Al guardar, la empresa queda sin registrar con el proveedor nuevo hasta que repitas el paso 2.', 'When you save, the company stays unregistered with the new provider until you repeat step 2.')}
+          </p>
+        )}
         {locked && <p className="mt-2 text-xs text-text-muted">{getText('Con la empresa registrada no se puede cambiar el RNC ni el ambiente.', 'Once registered, the RNC and environment can no longer change.')}</p>}
         <button type="button" onClick={saveProfile} disabled={busy === 'profile'} className={`${primary} mt-3`}>
           {getText('Guardar datos', 'Save details')}

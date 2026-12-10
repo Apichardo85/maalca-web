@@ -1,4 +1,5 @@
 'use client';
+import { normalizeSaleMode } from '@/lib/commerce';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -40,6 +41,8 @@ interface Props {
   secondaryColor: string;
   accentColor: string;
   storeLayout: string;
+  storeSaleMode: string;
+  storeQuoteShowPrices: boolean;
   coverDisplay: string;
   profileLoaded: boolean;
   description: string;
@@ -80,6 +83,8 @@ export function DesignEditor({
   secondaryColor,
   accentColor,
   storeLayout,
+  storeSaleMode,
+  storeQuoteShowPrices,
   coverDisplay,
   profileLoaded,
   description,
@@ -116,6 +121,8 @@ export function DesignEditor({
   const initialForm: ProfileFormState = {
     name, description, descriptionEn, whatsapp, contactEmail, address, primaryColor, secondaryColor, accentColor, logoUrl, coverImageUrl,
     storeLayout,
+    storeSaleMode,
+    storeQuoteShowPrices: storeQuoteShowPrices ? 'true' : 'false',
     coverDisplay,
   };
 
@@ -203,7 +210,13 @@ export function DesignEditor({
       // '' borra el color (vuelve al cálculo automático); el API lo trata como "limpiar".
       secondaryColor: liveForm.secondaryColor,
       accentColor: liveForm.accentColor,
-      ...(businessType === 'retail' ? { storeLayout: liveForm.storeLayout } : {}),
+      ...(businessType === 'retail'
+        ? {
+            storeLayout: liveForm.storeLayout,
+            storeSaleMode: liveForm.storeSaleMode,
+            storeQuoteShowPrices: liveForm.storeQuoteShowPrices !== 'false',
+          }
+        : {}),
       // '' = volver al default de la plantilla (el API borra la clave de Settings).
       coverDisplay: liveForm.coverDisplay,
     };
@@ -280,6 +293,8 @@ export function DesignEditor({
     canales,
     business_type: businessType,
     store_layout: liveForm.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',
+    store_sale_mode: normalizeSaleMode(liveForm.storeSaleMode),
+    store_quote_show_prices: liveForm.storeQuoteShowPrices !== 'false',
     processSteps: processSteps.length > 0 ? processSteps : null,
     faq: faq.length > 0 ? faq : null,
     timezone,

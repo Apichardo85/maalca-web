@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { CartFab } from './CartFab'
 import { CartDrawer, type CartDrawerProps } from './CartDrawer'
 import type { CartEntry, CartItem } from './useCart'
-import type { PublicShippingMethod } from '@/lib/commerce'
+import type { PublicShippingMethod, StoreSaleMode } from '@/lib/commerce'
 
 export interface WhatsAppCartProps {
   cart: CartEntry[]
@@ -52,6 +52,10 @@ export interface WhatsAppCartProps {
   clearCart?: () => void
   /** Px extra sobre el borde inferior para el aviso "Agregado al carrito" (ej. si hay una barra fija). */
   bottomInset?: number
+  /** Tienda: "buy" | "quote" | "both" (ver CartDrawer). */
+  saleMode?: StoreSaleMode
+  /** Modo cotización: false = sin precios en las líneas. */
+  showPrices?: boolean
 }
 
 export function WhatsAppCart({
@@ -82,6 +86,8 @@ export function WhatsAppCart({
   hideFab = false,
   clearCart,
   bottomInset = 0,
+  saleMode = 'buy',
+  showPrices = true,
 }: WhatsAppCartProps) {
   const [isOpenInternal, setIsOpenInternal] = useState(false)
   const isOpen = isOpenProp ?? isOpenInternal
@@ -158,6 +164,9 @@ export function WhatsAppCart({
         tableNumber={ordersPaused ? undefined : tableNumber}
         schedule={schedule}
         onOrderComplete={clearCart}
+        saleMode={saleMode}
+        showPrices={showPrices}
+        quoteSlug={slug}
       />
     </>
   )

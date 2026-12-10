@@ -10,6 +10,7 @@ import { MealPeriodEditor } from '@/components/space/catalog/MealPeriodEditor';
 import { WeekDayEditor } from '@/components/space/catalog/WeekDayEditor';
 import { RecipeEditor, type RecipeLine, type RecipeInventoryOption } from '@/components/space/catalog/RecipeEditor';
 import { RetailAttributesEditor, retailFormFrom, retailPayload } from '@/components/space/catalog/RetailAttributesEditor';
+import { ProductDocumentsEditor } from '@/components/space/catalog/ProductDocumentsEditor';
 import type { MealPeriod, WeekDay } from '@/lib/types';
 import type { RetailAttributes } from '@/lib/commerce';
 import { parseApiError } from '@/lib/api-errors';
@@ -446,6 +447,7 @@ export default function EditForm({
           )}
 
           {isRetail && <RetailAttributesEditor value={retail} onChange={setRetail} getText={getText} shippingEnabled={shippingEnabled} />}
+          {isRetail && <ProductDocumentsEditor slug={slug} itemId={item.id} getText={getText} />}
 
           {isBarberOrService && (
             <div>
