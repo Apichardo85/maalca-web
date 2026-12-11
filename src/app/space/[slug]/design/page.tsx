@@ -76,11 +76,10 @@ export default async function DesignPage({
   const spaceData = await spaceRes.json();
   const biz = spaceData.business;
 
-  // The only GET that returns description/coverImageUrl/contactEmail/address/logoUrl
-  // is the PUBLIC, unauthenticated, published-only endpoint — there's no authenticated owner
-  // profile GET today. This is a real backend gap: every onboarded affiliate is Published=true
-  // by design (no draft workflow exists), so in practice this always succeeds — but we guard
-  // against it failing anyway so a fetch failure can never silently wipe real saved data.
+  // Perfil y Contenido salen del GET autenticado del dueño (/api/affiliates/{id}/profile), no de
+  // /api/public/affiliates/{slug}: ese da 404 si el espacio está despublicado, el editor arrancaba
+  // en blanco y guardar Contenido borraba FAQ, pasos, horario y galería. Si este fetch falla,
+  // publicProfile queda null y Contenido no deja guardar (ver contentLoaded).
   let publicProfile: {
     description: string | null;
     descriptionEn: string | null;
@@ -107,9 +106,12 @@ export default async function DesignPage({
   let previewCapabilities: Record<string, unknown> | null = null;
 
   try {
-    const publicRes = await fetch(`${API}/api/public/affiliates/${slug}`, { cache: 'no-store' });
-    if (publicRes.ok) {
-      const p = await publicRes.json();
+    const profileRes = await fetch(`${API}/api/affiliates/${biz.id}/profile`, {
+      headers: { Authorization: `Bearer ${token}`, 'X-Affiliate-Id': biz.id },
+      cache: 'no-store',
+    });
+    if (profileRes.ok) {
+      const p = await profileRes.json();
       publicProfile = {
         description: p.description ?? null,
         descriptionEn: p.descriptionEn ?? null,
@@ -128,10 +130,8 @@ export default async function DesignPage({
       communityImpact = p.communityImpact ?? EMPTY_COMMUNITY_IMPACT;
     }
   } catch {
-    // publicProfile stays null — DesignEditor omits these fields from any PATCH
-    // unless the user explicitly edits them, so a failed fetch here can't cause data loss.
-    // processSteps/faq/horario stay empty — worst case Contenido tab starts blank
-    // instead of throwing; saving from there always sends a full explicit array.
+    // publicProfile stays null — DesignEditor omits the profile fields from any PATCH unless the
+    // user edits them, and Contenido refuses to save (it would send empty arrays over real data).
   }
 
   // Categorías del catálogo (para traducirlas en Contenido). Solo tipos con menú/catálogo con

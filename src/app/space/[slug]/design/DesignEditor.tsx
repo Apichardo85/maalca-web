@@ -428,6 +428,7 @@ export function DesignEditor({
               onCausasChange={setCausas}
               communityImpact={communityImpact}
               onCommunityImpactChange={setCommunityImpact}
+              contentLoaded={profileLoaded}
             />
           )}
         </div>

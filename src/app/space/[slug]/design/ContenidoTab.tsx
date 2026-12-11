@@ -65,6 +65,8 @@ interface Props {
   onCausasChange: (causas: CausaDto[]) => void;
   communityImpact: CommunityImpactDto;
   onCommunityImpactChange: (impact: CommunityImpactDto) => void;
+  /** false = no se pudo leer lo guardado: guardar mandaría listas vacías encima, así que se bloquea. */
+  contentLoaded: boolean;
 }
 
 // processSteps/faq/horario are now owned by DesignEditor (lifted so the real-template
@@ -91,6 +93,7 @@ export function ContenidoTab({
   onCausasChange: setCausas,
   communityImpact,
   onCommunityImpactChange: setCommunityImpact,
+  contentLoaded,
 }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
@@ -219,7 +222,14 @@ export function ContenidoTab({
         getText={getText}
       />
 
-      {trialExpired ? (
+      {!contentLoaded ? (
+        <p className="text-sm text-red-600 dark:text-red-400">
+          {getText(
+            'No pudimos cargar tu contenido guardado. Recarga la página antes de guardar para no borrarlo.',
+            "We couldn't load your saved content. Reload the page before saving so it isn't erased.",
+          )}
+        </p>
+      ) : trialExpired ? (
         <TrialExpiredNotice slug={slug} />
       ) : saveError ? (
         <p className="text-sm text-red-600">{saveError}</p>
@@ -227,7 +237,7 @@ export function ContenidoTab({
 
       <button
         onClick={save}
-        disabled={saving}
+        disabled={saving || !contentLoaded}
         className="w-full rounded-full bg-brand-primary py-2.5 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving
