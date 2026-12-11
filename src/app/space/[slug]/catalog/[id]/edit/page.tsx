@@ -55,6 +55,8 @@ export default async function EditCatalogItemPage({ params, searchParams }: Page
     retail:      raw.retail ?? null,
     is_demo:     raw.is_demo ?? raw.isDemo ?? false,
     active:      raw.active ?? true,
+    // null = el API no lo informa (versión vieja): el formulario no muestra ni manda el campo.
+    visible:     typeof raw.isPubliclyVisible === 'boolean' ? raw.isPubliclyVisible : null,
     imageUrl:    raw.imageUrl ?? raw.image_url ?? null,
     images:      Array.isArray(raw.images) ? raw.images : [],
     periods:     Array.isArray(raw.periods) ? raw.periods : [],
