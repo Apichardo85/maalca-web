@@ -36,8 +36,9 @@ const WEEK_DAYS: { key: string; es: string; en: string }[] = [
   { key: 'domingo', es: 'Domingo', en: 'Sunday' },
 ];
 
-/** Always renders exactly 7 rows (Monday-Sunday), seeding sensible defaults
- *  for any day missing from what the backend returned (e.g. never configured). */
+/** Renders exactly 7 rows (Monday-Sunday), seeding 09:00–18:00 for any day missing from what the
+ *  backend returned. Only call it for a space that has hours (or when the owner turns them on):
+ *  seeding a space that never set hours would show — and, on save, store — hours it never gave. */
 export function withAllDays(existing: HorarioDayDto[]): HorarioDayDto[] {
   return WEEK_DAYS.map((d) => existing.find((h) => h.dia === d.key) ?? { dia: d.key, abre: '09:00', cierra: '18:00', cerrado: false });
 }
@@ -248,6 +249,8 @@ function HorarioSection({
   onChange: (h: HorarioDayDto[]) => void;
   getText: (es: string, en: string) => string;
 }) {
+  // Vacío = el negocio no publica horario: la página no muestra "Abierto ahora" ni la tabla.
+  const enabled = horario.length > 0;
   const update = (i: number, patch: Partial<HorarioDayDto>) => {
     const next = [...horario];
     next[i] = { ...next[i], ...patch };
@@ -262,6 +265,24 @@ function HorarioSection({
       <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
         {getText('Se muestra en tu página pública.', 'Shown on your public page.')}
       </p>
+      <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 dark:text-neutral-300">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(e) => onChange(e.target.checked ? withAllDays([]) : [])}
+          className="rounded"
+        />
+        {getText('Mostrar horario en mi página', 'Show business hours on my page')}
+      </label>
+      {!enabled && (
+        <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+          {getText(
+            'Apagado: tu página no muestra horario ni si estás abierto o cerrado.',
+            "Off: your page shows no hours and no open or closed status.",
+          )}
+        </p>
+      )}
+      {enabled && (
       <div className="mt-3 space-y-1.5">
         {horario.map((day, i) => {
           const label = WEEK_DAYS.find((d) => d.key === day.dia);
@@ -303,6 +324,7 @@ function HorarioSection({
           );
         })}
       </div>
+      )}
     </div>
   );
 }

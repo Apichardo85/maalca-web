@@ -140,7 +140,9 @@ export function DesignEditor({
   // them live as the user edits — ContenidoTab still owns the editing UI and its own save().
   const [processSteps, setProcessSteps] = useState<ProcessStepDto[]>(initialProcessSteps);
   const [faq, setFaq] = useState<FaqEntryDto[]>(initialFaq);
-  const [horario, setHorario] = useState<HorarioDayDto[]>(withAllDays(initialHorario));
+  // Sin horario guardado = vacío (no se muestra estado abierto/cerrado en la página pública).
+  // Las 7 filas con 09:00–18:00 solo aparecen cuando el dueño enciende el horario.
+  const [horario, setHorario] = useState<HorarioDayDto[]>(initialHorario.length > 0 ? withAllDays(initialHorario) : []);
   const [mealPeriodHours, setMealPeriodHours] = useState<MealPeriodHoursDto>(initialMealPeriodHours);
   const [categoryTranslations, setCategoryTranslations] = useState<CategoryTranslationsDto>(initialCategoryTranslations);
   const [sectionVisibility, setSectionVisibility] = useState<SectionVisibilityDto>(initialSectionVisibility);
