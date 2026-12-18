@@ -10,6 +10,7 @@ import { MealPeriodEditor } from '@/components/space/catalog/MealPeriodEditor';
 import { WeekDayEditor } from '@/components/space/catalog/WeekDayEditor';
 import { RecipeEditor, type RecipeLine, type RecipeInventoryOption } from '@/components/space/catalog/RecipeEditor';
 import { RetailAttributesEditor, retailFormFrom, retailPayload } from '@/components/space/catalog/RetailAttributesEditor';
+import { ProductDocumentsEditor } from '@/components/space/catalog/ProductDocumentsEditor';
 import type { MealPeriod, WeekDay } from '@/lib/types';
 import type { RetailAttributes } from '@/lib/commerce';
 import { parseApiError } from '@/lib/api-errors';
@@ -33,6 +34,8 @@ interface Item {
   retail?: RetailAttributes | null;
   is_demo: boolean;
   active: boolean;
+  /** IsPubliclyVisible: sale o no en la página pública y las pantallas. null = el API no lo informa. */
+  visible?: boolean | null;
   imageUrl?: string | null;
   images: string[];
   periods: MealPeriod[];
@@ -142,6 +145,7 @@ export default function EditForm({
   });
   const [featured, setFeatured] = useState(item.featured);
   const [popular, setPopular] = useState(item.popular);
+  const [visible, setVisible] = useState<boolean | null>(item.visible ?? null);
   const [durationMinutes, setDurationMinutes] = useState(
     item.durationMinutes != null ? String(item.durationMinutes) : '',
   );
@@ -170,6 +174,7 @@ export default function EditForm({
         price: form.price === '' ? null : Number(form.price),
         images,
       };
+      if (visible !== null) body.isPubliclyVisible = visible;
       // 0 = quitar la oferta (el API trata null como "no tocar").
       if (isRetail || isRestaurant) body.compareAtPrice = compareAtPrice === '' ? 0 : Number(compareAtPrice);
       if (isRetail) {
@@ -377,6 +382,20 @@ export default function EditForm({
             </div>
           </div>
 
+          {visible !== null && (
+            <div>
+              <label className="flex items-center gap-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+                {getText('Mostrar en mi página pública', 'Show on my public page')}
+              </label>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                {visible
+                  ? getText('Sale en tu página y en tus pantallas mientras esté activo.', 'Shown on your page and screens while active.')
+                  : getText('Oculto: sigue en tu catálogo, pero tus clientes no lo ven.', 'Hidden: it stays in your catalog, but customers don’t see it.')}
+              </p>
+            </div>
+          )}
+
           {(isRetail || isRestaurant) && (
             <div>
               <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
@@ -446,6 +465,7 @@ export default function EditForm({
           )}
 
           {isRetail && <RetailAttributesEditor value={retail} onChange={setRetail} getText={getText} shippingEnabled={shippingEnabled} />}
+          {isRetail && <ProductDocumentsEditor slug={slug} itemId={item.id} getText={getText} />}
 
           {isBarberOrService && (
             <div>

@@ -1,4 +1,5 @@
 'use client';
+import { normalizeSaleMode } from '@/lib/commerce';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -40,6 +41,8 @@ interface Props {
   secondaryColor: string;
   accentColor: string;
   storeLayout: string;
+  storeSaleMode: string;
+  storeQuoteShowPrices: boolean;
   coverDisplay: string;
   profileLoaded: boolean;
   description: string;
@@ -80,6 +83,8 @@ export function DesignEditor({
   secondaryColor,
   accentColor,
   storeLayout,
+  storeSaleMode,
+  storeQuoteShowPrices,
   coverDisplay,
   profileLoaded,
   description,
@@ -116,6 +121,8 @@ export function DesignEditor({
   const initialForm: ProfileFormState = {
     name, description, descriptionEn, whatsapp, contactEmail, address, primaryColor, secondaryColor, accentColor, logoUrl, coverImageUrl,
     storeLayout,
+    storeSaleMode,
+    storeQuoteShowPrices: storeQuoteShowPrices ? 'true' : 'false',
     coverDisplay,
   };
 
@@ -133,7 +140,9 @@ export function DesignEditor({
   // them live as the user edits — ContenidoTab still owns the editing UI and its own save().
   const [processSteps, setProcessSteps] = useState<ProcessStepDto[]>(initialProcessSteps);
   const [faq, setFaq] = useState<FaqEntryDto[]>(initialFaq);
-  const [horario, setHorario] = useState<HorarioDayDto[]>(withAllDays(initialHorario));
+  // Sin horario guardado = vacío (no se muestra estado abierto/cerrado en la página pública).
+  // Las 7 filas con 09:00–18:00 solo aparecen cuando el dueño enciende el horario.
+  const [horario, setHorario] = useState<HorarioDayDto[]>(initialHorario.length > 0 ? withAllDays(initialHorario) : []);
   const [mealPeriodHours, setMealPeriodHours] = useState<MealPeriodHoursDto>(initialMealPeriodHours);
   const [categoryTranslations, setCategoryTranslations] = useState<CategoryTranslationsDto>(initialCategoryTranslations);
   const [sectionVisibility, setSectionVisibility] = useState<SectionVisibilityDto>(initialSectionVisibility);
@@ -203,7 +212,13 @@ export function DesignEditor({
       // '' borra el color (vuelve al cálculo automático); el API lo trata como "limpiar".
       secondaryColor: liveForm.secondaryColor,
       accentColor: liveForm.accentColor,
-      ...(businessType === 'retail' ? { storeLayout: liveForm.storeLayout } : {}),
+      ...(businessType === 'retail'
+        ? {
+            storeLayout: liveForm.storeLayout,
+            storeSaleMode: liveForm.storeSaleMode,
+            storeQuoteShowPrices: liveForm.storeQuoteShowPrices !== 'false',
+          }
+        : {}),
       // '' = volver al default de la plantilla (el API borra la clave de Settings).
       coverDisplay: liveForm.coverDisplay,
     };
@@ -280,6 +295,8 @@ export function DesignEditor({
     canales,
     business_type: businessType,
     store_layout: liveForm.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',
+    store_sale_mode: normalizeSaleMode(liveForm.storeSaleMode),
+    store_quote_show_prices: liveForm.storeQuoteShowPrices !== 'false',
     processSteps: processSteps.length > 0 ? processSteps : null,
     faq: faq.length > 0 ? faq : null,
     timezone,
@@ -411,6 +428,7 @@ export function DesignEditor({
               onCausasChange={setCausas}
               communityImpact={communityImpact}
               onCommunityImpactChange={setCommunityImpact}
+              contentLoaded={profileLoaded}
             />
           )}
         </div>

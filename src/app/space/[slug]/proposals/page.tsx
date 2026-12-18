@@ -53,8 +53,11 @@ export default async function ProposalsPage({
 
   let proposals: ProposalRow[] = [];
   let customers: CustomerRow[] = [];
+  let catalog: { id: string; name: string; price: number }[] = [];
+  let defaultTaxRate = 0;
+  const authHeaders = { Authorization: `Bearer ${token}`, 'X-Affiliate-Id': space.business.id };
   try {
-    const [proposalsRes, customersRes] = await Promise.all([
+    const [proposalsRes, customersRes, catalogRes, taxRes] = await Promise.all([
       fetch(`${API}/api/affiliates/${space.business.id}/proposals`, {
         headers: { Authorization: `Bearer ${token}`, 'X-Affiliate-Id': space.business.id },
         cache: 'no-store',
@@ -63,11 +66,24 @@ export default async function ProposalsPage({
         headers: { Authorization: `Bearer ${token}`, 'X-Affiliate-Id': space.business.id },
         cache: 'no-store',
       }),
+      // Catálogo para armar líneas de la cotización, e impuesto del negocio como valor inicial de cada línea.
+      fetch(`${API}/api/affiliates/${space.business.id}/catalog-items`, { headers: authHeaders, cache: 'no-store' }),
+      fetch(`${API}/api/affiliates/${space.business.id}/tax-settings`, { headers: authHeaders, cache: 'no-store' }),
     ]);
     if (proposalsRes.ok) proposals = await proposalsRes.json();
     if (customersRes.ok) {
       const page = await customersRes.json();
       customers = page?.data ?? [];
+    }
+    if (catalogRes.ok) {
+      const items: { id: string; name: string; price: number; status?: string | null }[] = await catalogRes.json();
+      catalog = (Array.isArray(items) ? items : [])
+        .filter((i) => (i.status ?? '').toLowerCase() !== 'archived')
+        .map((i) => ({ id: i.id, name: i.name, price: Number(i.price) || 0 }));
+    }
+    if (taxRes.ok) {
+      const tax: { rate?: number | null } | null = await taxRes.json().catch(() => null);
+      defaultTaxRate = Number(tax?.rate) || 0;
     }
   } catch {
     // Queda vacío — ProposalsContent renderiza el estado vacío en vez de tronar.
@@ -82,6 +98,9 @@ export default async function ProposalsPage({
       initialProposals={proposals}
       customers={customers}
       business={{ name: space.business.name, logoUrl: space.business.logoUrl, primaryColor: space.business.primaryColor }}
+      catalog={catalog}
+      catalogLinksStock={space.business.businessType?.toLowerCase() === 'retail'}
+      defaultTaxRate={defaultTaxRate}
     />
   );
 }

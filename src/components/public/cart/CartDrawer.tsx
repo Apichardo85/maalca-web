@@ -1,7 +1,8 @@
 'use client'
 import { formatPhoneInput, isValidPhone, normalizePhone, PHONE_INPUT_PROPS } from '@/lib/phone';
 import { useEffect, useMemo, useState } from 'react'
-import { addStep, addWouldExceed, cartWeightOz, deliveryDaysLabel, qtyRuleError, removeStep, shippingCost, shippingServesState, US_ZIP, type PublicShippingMethod } from '@/lib/commerce'
+import { addStep, addWouldExceed, cartWeightOz, deliveryDaysLabel, isPriceHidden, qtyRuleError, removeStep, shippingCost, shippingServesState, US_ZIP, type PublicShippingMethod, type StoreSaleMode } from '@/lib/commerce'
+import { QuoteRequestForm } from './QuoteRequestForm'
 import type { CartEntry, CartItem } from './useCart'
 import { storeOrderEndpoint } from '@/lib/store-account'
 
@@ -93,6 +94,12 @@ export interface CartDrawerProps {
   schedule?: { dateIso: string; whenEs: string; whenEn: string; opensAtLabel: string } | null
   /** Se llama al cerrar el panel después de enviar un pedido: el padre vacía el carrito para no reenviarlo. */
   onOrderComplete?: () => void
+  /** Tienda: "buy" (default) | "quote" (solo solicitar cotización) | "both" (el cliente elige). */
+  saleMode?: StoreSaleMode
+  /** Modo cotización: false = no se muestran precios en las líneas. */
+  showPrices?: boolean
+  /** Slug para la solicitud de cotización (sigue disponible aunque los pedidos en línea estén pausados). */
+  quoteSlug?: string
 }
 
 const TIP_PRESETS = [0.1, 0.15, 0.2] as const
@@ -124,6 +131,9 @@ export function CartDrawer({
   tableNumber,
   schedule = null,
   onOrderComplete,
+  saleMode = 'buy',
+  showPrices = true,
+  quoteSlug,
 }: CartDrawerProps) {
   const fmt = useMemo(
     () => new Intl.NumberFormat('en-US', { style: 'currency', currency }),
@@ -149,6 +159,8 @@ export function CartDrawer({
   const [fulfillment, setFulfillment] = useState<'pickup' | 'shipping'>('pickup')
   const [shipMethodId, setShipMethodId] = useState<string | null>(null)
   const [shipTo, setShipTo] = useState({ line1: '', line2: '', city: '', state: '', zip: '' })
+  // Modo "both": el cliente elige entre pedir (carrito) o solicitar cotización.
+  const [flowChoice, setFlowChoice] = useState<'buy' | 'quote'>(saleMode === 'quote' ? 'quote' : 'buy')
 
   // Con sesión de miembro: nombre y correo de su cuenta precargados (los puede cambiar).
   useEffect(() => {
@@ -172,6 +184,14 @@ export function CartDrawer({
   }, [isOpen])
 
   if (!isOpen) return null
+
+  // Cotización: un producto "precio bajo consulta" en el carrito obliga a cotizar (no tiene precio de venta).
+  const quoteTarget = quoteSlug ?? slug
+  const quoteAvailable = saleMode !== 'buy' && !!quoteTarget && !tableNumber
+  const mustQuote = cart.some(e => !!e.item.rules?.priceOnRequest)
+  const buyAvailable = saleMode !== 'quote' && !mustQuote
+  const quoteFlow = !buyAvailable || (quoteAvailable && flowChoice === 'quote')
+  const priceHidden = (e: CartEntry) => isPriceHidden(e.item.rules, saleMode, showPrices)
 
   // Canales realmente disponibles: sin número de WhatsApp no se ofrece WhatsApp; sin Stripe conectado
   // (el padre pasa onlinePayments ya filtrado) no se ofrece tarjeta. Queda "recoger y pagar en el local".
@@ -470,7 +490,7 @@ export function CartDrawer({
                 fontWeight: 600,
               }}
             >
-              {getText('Tu orden', 'Your order')}
+              {quoteFlow ? getText('Tu cotización', 'Your quote') : getText('Tu orden', 'Your order')}
             </p>
             <p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#1a1a1a' }}>
               {cartCount} {getText(restaurantMode ? (cartCount === 1 ? 'plato' : 'platos') : (cartCount === 1 ? 'artículo' : 'artículos'), cartCount === 1 ? 'item' : 'items')}
@@ -550,9 +570,9 @@ export function CartDrawer({
                   {entry.item.name}
                 </p>
                 <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#888' }}>
-                  {fmt.format(entry.item.price * entry.qty)}
+                  {priceHidden(entry) ? getText('Precio bajo consulta', 'Price on request') : fmt.format(entry.item.price * entry.qty)}
                 </p>
-                {entry.item.listPrice != null && (
+                {entry.item.listPrice != null && !priceHidden(entry) && (
                   <p style={{ margin: '2px 0 0', fontSize: '11px', color: '#2f6b3f', fontWeight: 600 }}>
                     {getText(`Precio por volumen: ${fmt.format(entry.item.price)} c/u`, `Volume price: ${fmt.format(entry.item.price)} each`)}{' '}
                     <s style={{ color: '#888', fontWeight: 400 }}>{fmt.format(entry.item.listPrice)}</s>
@@ -648,6 +668,53 @@ export function CartDrawer({
             overscrollBehavior: 'contain',
           }}
         >
+          {quoteAvailable && saleMode === 'both' && !mustQuote && (
+            <div role="tablist" aria-label={getText('Cómo quieres continuar', 'How do you want to continue')} style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
+              {(['buy', 'quote'] as const).map(f => (
+                <button
+                  key={f}
+                  type="button"
+                  role="tab"
+                  aria-selected={flowChoice === f}
+                  onClick={() => setFlowChoice(f)}
+                  style={{
+                    flex: 1,
+                    minHeight: '40px',
+                    borderRadius: '9999px',
+                    border: flowChoice === f ? 'none' : '1px solid #e5e3de',
+                    backgroundColor: flowChoice === f ? '#1a1a1a' : '#ffffff',
+                    color: flowChoice === f ? '#ffffff' : '#1a1a1a',
+                    fontWeight: 600,
+                    fontSize: '13px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {f === 'buy' ? getText('Comprar', 'Buy') : getText('Cotizar', 'Get a quote')}
+                </button>
+              ))}
+            </div>
+          )}
+          {quoteFlow ? (
+            quoteAvailable && quoteTarget ? (
+              <QuoteRequestForm
+                slug={quoteTarget}
+                cart={cart}
+                getText={getText}
+                storeSession={storeSession}
+                onSent={() => {
+                  onOrderComplete?.()
+                  onClose()
+                }}
+              />
+            ) : (
+              <p role="status" style={{ margin: 0, fontSize: '13px', color: '#9a3412', lineHeight: 1.45 }}>
+                {getText(
+                  'Tu lista tiene productos con precio bajo consulta. Contáctanos para cotizarlos.',
+                  'Your list has products with price on request. Contact us for a quote.',
+                )}
+              </p>
+            )
+          ) : (<>
           {ordersPaused && (
             <div
               role="status"
@@ -1210,6 +1277,7 @@ export function CartDrawer({
             <WhatsAppIcon />
             {getText('Confirmar por WhatsApp', 'Confirm via WhatsApp')}
           </a>)}
+          </>)}
         </div>
       </div>
     </div>

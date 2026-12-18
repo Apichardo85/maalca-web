@@ -3,7 +3,7 @@
 // Atributos de tienda de un producto (Retail): marca, variante, peso/medidas para cotizar envíos, material
 // peligroso (perfumes → solo envío terrestre), advertencia de asfixia (juguetes) y reglas de cantidad por pedido.
 // Lo usan NewItemForm y EditForm. Todo es opcional: un producto sin nada de esto se vende como siempre.
-import type { ChokingWarning, RetailAttributes } from '@/lib/commerce';
+import type { ChokingWarning, ProductSpec, RetailAttributes } from '@/lib/commerce';
 
 export interface RetailAttributesForm {
   brand: string;
@@ -20,6 +20,10 @@ export interface RetailAttributesForm {
   maxPerOrder: string;
   /** Precio por cantidad: filas "desde N unidades → precio c/u". Filas vacías se ignoran al guardar. */
   volumeTiers: { minQty: string; price: string }[];
+  /** "Precio bajo consulta": no se vende por carrito, solo se cotiza. */
+  priceOnRequest: boolean;
+  /** Ficha técnica: filas etiqueta/valor ES/EN. Filas sin etiqueta o valor se ignoran al guardar. */
+  specs: { label: string; value: string; labelEn: string; valueEn: string }[];
 }
 
 const str = (v: number | string | null | undefined) => (v == null ? '' : String(v));
@@ -39,6 +43,8 @@ export function retailFormFrom(r: RetailAttributes | null | undefined): RetailAt
     orderQtyMultiple: str(r?.orderQtyMultiple),
     maxPerOrder: str(r?.maxPerOrder),
     volumeTiers: (r?.volumeTiers ?? []).map((t) => ({ minQty: str(t.minQty), price: str(t.price) })),
+    priceOnRequest: r?.priceOnRequest === true,
+    specs: (r?.specs ?? []).map((sp) => ({ label: str(sp.label), value: str(sp.value), labelEn: str(sp.labelEn), valueEn: str(sp.valueEn) })),
   };
 }
 
@@ -63,6 +69,10 @@ export function retailPayload(f: RetailAttributesForm): RetailAttributes {
     volumeTiers: f.volumeTiers
       .filter((t) => t.minQty.trim() !== '' && t.price.trim() !== '')
       .map((t) => ({ minQty: Math.floor(Number(t.minQty)), price: Number(t.price) })),
+    priceOnRequest: f.priceOnRequest,
+    specs: f.specs
+      .filter((sp) => sp.label.trim() !== '' && sp.value.trim() !== '')
+      .map((sp): ProductSpec => ({ label: sp.label.trim(), value: sp.value.trim(), labelEn: text(sp.labelEn), valueEn: text(sp.valueEn) })),
   };
 }
 
@@ -93,6 +103,24 @@ export function RetailAttributesEditor({
       </summary>
 
       <div className="mt-4 space-y-5">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-neutral-200 dark:border-neutral-700 p-3">
+          <input
+            type="checkbox"
+            checked={value.priceOnRequest}
+            onChange={(e) => onChange({ ...value, priceOnRequest: e.target.checked })}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-gray-900 dark:accent-white"
+          />
+          <span>
+            <span className="block text-sm font-medium text-neutral-800 dark:text-neutral-200">{getText('Precio bajo consulta', 'Price on request')}</span>
+            <span className={hintCls}>
+              {getText(
+                'No muestra precio ni se compra por carrito: el cliente lo agrega a su solicitud de cotización (activa "Cotizar" o "Ambos" en Diseño).',
+                'Shows no price and can\'t be bought by cart: customers add it to a quote request (turn on "Quote" or "Both" in Design).',
+              )}
+            </span>
+          </span>
+        </label>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className={labelCls}>{getText('Marca', 'Brand')}</label>
@@ -189,13 +217,74 @@ export function RetailAttributesEditor({
         </div>
 
         <VolumeTiersEditor value={value.volumeTiers} onChange={(volumeTiers) => onChange({ ...value, volumeTiers })} getText={getText} />
+
+        <SpecsEditor value={value.specs} onChange={(specs) => onChange({ ...value, specs })} getText={getText} />
       </div>
     </details>
   );
 }
 
 function hasAny(v: RetailAttributesForm): boolean {
-  return Object.values(v).some((x) => (Array.isArray(x) ? x.length > 0 : x !== ''));
+  return Object.values(v).some((x) => (Array.isArray(x) ? x.length > 0 : typeof x === 'boolean' ? x : x !== ''));
+}
+
+const MAX_SPECS = 30;
+
+/** Ficha técnica (Presentación, Material, Registro, Esterilidad…): pares etiqueta/valor con traducción opcional. */
+function SpecsEditor({
+  value,
+  onChange,
+  getText,
+}: {
+  value: RetailAttributesForm['specs'];
+  onChange: (next: RetailAttributesForm['specs']) => void;
+  getText: (es: string, en: string) => string;
+}) {
+  type Row = RetailAttributesForm['specs'][number];
+  const setRow = (i: number, k: keyof Row, v: string) => onChange(value.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= value.length) return;
+    const next = [...value];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  return (
+    <div>
+      <p className={labelCls}>{getText('Ficha técnica', 'Specifications')}</p>
+      {value.length > 0 && (
+        <div className="space-y-3">
+          {value.map((row, i) => (
+            <div key={i} className="rounded-lg border border-neutral-200 dark:border-neutral-700 p-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input className={inputCls} value={row.label} onChange={(e) => setRow(i, 'label', e.target.value)} maxLength={80} aria-label={getText('Característica', 'Attribute')} placeholder={getText('Característica (ej. Presentación)', 'Attribute (e.g. Pack size)')} />
+                <input className={inputCls} value={row.value} onChange={(e) => setRow(i, 'value', e.target.value)} maxLength={300} aria-label={getText('Valor', 'Value')} placeholder={getText('Valor (ej. Caja de 100 unidades)', 'Value (e.g. Box of 100)')} />
+                <input className={inputCls} value={row.labelEn} onChange={(e) => setRow(i, 'labelEn', e.target.value)} maxLength={80} aria-label={getText('Característica en inglés', 'Attribute in English')} placeholder={getText('En inglés (opcional)', 'In English (optional)')} />
+                <input className={inputCls} value={row.valueEn} onChange={(e) => setRow(i, 'valueEn', e.target.value)} maxLength={300} aria-label={getText('Valor en inglés', 'Value in English')} placeholder={getText('En inglés (opcional)', 'In English (optional)')} />
+              </div>
+              <div className="mt-2 flex justify-end gap-2">
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="h-11 w-11 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 disabled:opacity-40">↑</button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={getText('Bajar', 'Move down')} className="h-11 w-11 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 disabled:opacity-40">↓</button>
+                <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={getText('Quitar fila', 'Remove row')} className="h-11 w-11 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-red-600">×</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {value.length < MAX_SPECS && (
+        <button
+          type="button"
+          onClick={() => onChange([...value, { label: '', value: '', labelEn: '', valueEn: '' }])}
+          className="mt-2 min-h-11 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 px-4 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:border-neutral-400"
+        >
+          + {getText('Agregar característica', 'Add attribute')}
+        </button>
+      )}
+      <p className={hintCls}>
+        {getText('Se muestra en la ficha pública del producto. Útil para material, presentación, esterilidad, normas.', 'Shown on the public product page. Useful for material, pack size, sterility, standards.')}
+      </p>
+    </div>
+  );
 }
 
 const MAX_TIERS = 5;

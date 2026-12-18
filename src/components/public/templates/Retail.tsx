@@ -36,7 +36,8 @@ import { categoryLabel } from '@/lib/category-label';
 import PublicThemeToggle from '@/components/public/PublicThemeToggle';
 import { brandPaletteCss, deriveBrandPalette, deriveDarkBrandPalette } from '@/lib/brand-palette';
 import { useDeepLinkedItemId } from '@/lib/use-deep-linked-item';
-import { addStep, addWouldExceed, CHOKING_WARNINGS, qtyRulesLabel, removeStep } from '@/lib/commerce';
+import { addStep, addWouldExceed, CHOKING_WARNINGS, isPriceHidden, normalizeSaleMode, qtyRulesLabel, removeStep, type StoreSaleMode } from '@/lib/commerce';
+import { ProductSpecsAndDocs } from '@/components/public/ProductSpecsAndDocs';
 import { useStoreAccount } from '@/lib/store-account';
 import { StoreAccountSheet } from '@/components/public/StoreAccountSheet';
 
@@ -94,6 +95,9 @@ export function RetailTemplate({
   const lightBrand = deriveBrandPalette(accent, business.secondary_color, business.accent_color);
   const darkBrand = deriveDarkBrandPalette(accent, business.secondary_color, business.accent_color);
   const themeCss = brandPaletteCss('rl-scope', 'rl', lightBrand, darkBrand);
+  // Modo de venta (Diseño > Configuración): comprar, cotizar o ambos. Con "quote" y precios ocultos el API ya manda 0.
+  const saleMode = normalizeSaleMode(business.store_sale_mode);
+  const showPrices = business.store_quote_show_prices !== false;
   // Sin portada, el hero es el color de marca: con un primario claro (amarillo) el texto blanco no se lee,
   // así que usa el color de texto que elige la paleta por contraste. Con portada hay degradado oscuro.
   // Portada (Diseño > Configuración): en "band" va en su franja arriba y el hero se pinta como sin portada.
@@ -471,6 +475,8 @@ export function RetailTemplate({
                   addToCart={addToCart}
                   removeFromCart={removeFromCart}
                   currency={business.currency}
+                  saleMode={saleMode}
+                  showPrices={showPrices}
                   categoryTranslations={business.categoryTranslations}
                   shareUrl={`https://maalca.com/${business.slug}/p/${item.id}`}
                   autoOpen={false}
@@ -656,6 +662,8 @@ export function RetailTemplate({
                 addToCart={addToCart}
                 removeFromCart={removeFromCart}
                 currency={business.currency}
+                saleMode={saleMode}
+                showPrices={showPrices}
                 categoryTranslations={business.categoryTranslations}
                 shareUrl={`https://maalca.com/${business.slug}/p/${item.id}`}
                 autoOpen={deepLinkedId === item.id}
@@ -752,6 +760,8 @@ export function RetailTemplate({
         onOpenChange={setCartOpen}
         hideFab
         bottomInset={64}
+        saleMode={saleMode}
+        showPrices={showPrices}
       />
 
       {/* Barra de pedido + navegación inferior (móvil): reemplazan al botón flotante genérico. */}
@@ -765,6 +775,7 @@ export function RetailTemplate({
         hidden={cartOpen}
         onOpen={() => setCartOpen(true)}
         getText={getText}
+        quote={saleMode === 'quote' || cart.some((e) => isPriceHidden(e.item.rules, saleMode, showPrices))}
       />
       <PublicBottomNav
         cartCount={cartCount}
@@ -908,6 +919,8 @@ function ProductCard({
   addToCart,
   removeFromCart,
   currency,
+  saleMode,
+  showPrices,
   categoryTranslations,
   shareUrl,
   autoOpen,
@@ -927,6 +940,8 @@ function ProductCard({
   addToCart: (item: CartItem, qty?: number) => void;
   removeFromCart: (itemId: string, qty?: number) => void;
   currency?: 'USD' | 'DOP';
+  saleMode: StoreSaleMode;
+  showPrices: boolean;
   categoryTranslations?: PublicTemplateProps['business']['categoryTranslations'];
   shareUrl: string;
   autoOpen: boolean;
@@ -960,8 +975,12 @@ function ProductCard({
     addToCart({ id: item.id, name: cartName, price: effectivePrice, basePrice: item.price ?? 0, image: imageUrl ?? undefined, rules }, addStep(cartQty, rules));
   const removeThis = () => removeFromCart(item.id, removeStep(cartQty, rules));
   const rulesLabel = qtyRulesLabel(rules, getText);
+  // Precio bajo consulta (por producto) o tienda en modo cotización sin precios: no se muestra ningún precio.
+  const priceHidden = isPriceHidden(rules, saleMode, showPrices);
+  // Bajo consulta en una tienda que no cotiza: no se puede agregar (el API lo rechazaría); queda el contacto directo.
+  const canAdd = !(rules?.priceOnRequest && saleMode === 'buy');
   // Precio por cantidad: el mejor escalón que mejora su precio ("Desde 12 u.: $22.50 c/u"). El carrito lo aplica solo.
-  const topTier = [...(rules?.volumeTiers ?? [])].filter((t) => t.price < effectivePrice).sort((a, b) => b.minQty - a.minQty)[0];
+  const topTier = priceHidden ? undefined : [...(rules?.volumeTiers ?? [])].filter((t) => t.price < effectivePrice).sort((a, b) => b.minQty - a.minQty)[0];
   const tierLabel = topTier
     ? getText(`Desde ${topTier.minQty} u.: ${formatPrice(topTier.price, currency)} c/u`, `From ${topTier.minQty} units: ${formatPrice(topTier.price, currency)} each`)
     : null;
@@ -1056,7 +1075,7 @@ function ProductCard({
         </div>
 
         {/* Pedido rápido sobre la foto: "+" redondo; con unidades en el carrito pasa a −/N/+ */}
-        {!soldOut && (
+        {!soldOut && canAdd && (
           <div onClick={stop} style={{ position: 'absolute', right: 8, bottom: 8 }}>
             {cartQty === 0 ? (
               <button
@@ -1118,7 +1137,11 @@ function ProductCard({
             />
           </div>
         )}
-        {item.price != null && hasMemberPrice ? (
+        {priceHidden ? (
+          <p style={{ margin: '6px 0 0', fontSize: '13px', fontWeight: 700, color: accentText }}>
+            {getText('Precio bajo consulta', 'Price on request')}
+          </p>
+        ) : item.price != null && hasMemberPrice ? (
           <p style={{ margin: '6px 0 0', fontSize: '15px', fontWeight: 700, color: accentText }}>
             {formatPrice(effectivePrice, currency)}
             <s style={{ marginLeft: 6, fontSize: 12, fontWeight: 500, color: MUTED }}>{formatPrice(item.price, currency)}</s>
@@ -1153,7 +1176,7 @@ function ProductCard({
       onClose={() => setDetailOpen(false)}
       name={titleName}
       description={description}
-      priceLabel={item.price != null ? formatPrice(effectivePrice, currency) : null}
+      priceLabel={priceHidden ? getText('Precio bajo consulta', 'Price on request') : item.price != null ? formatPrice(effectivePrice, currency) : null}
       imageUrl={imageUrl}
       images={item.images}
       shareUrl={shareUrl}
@@ -1162,18 +1185,18 @@ function ProductCard({
         ...(item.featured ? [`⭐ ${getText('Destacado', 'Featured')}`] : []),
         ...(item.popular ? [`🔥 ${getText('Popular', 'Popular')}`] : []),
       ]}
-      compareAtLabel={hasMemberPrice ? formatPrice(item.price as number, currency) : onSale ? formatPrice(item.compareAtPrice as number, currency) : null}
+      compareAtLabel={priceHidden ? null : hasMemberPrice ? formatPrice(item.price as number, currency) : onSale ? formatPrice(item.compareAtPrice as number, currency) : null}
       category={categoryLabel(item.category, language, categoryTranslations)}
       qty={cartQty}
       onAdd={atMax ? () => {} : addThis}
-      unavailableLabel={soldOut ? getText('Agotado', 'Sold out') : null}
+      unavailableLabel={soldOut ? getText('Agotado', 'Sold out') : !canAdd ? getText('Precio bajo consulta', 'Price on request') : null}
       onRemove={removeThis}
       extra={
-        variantChips || rulesLabel || choking || tierLabel ? (
+        variantChips || rulesLabel || choking || tierLabel || (rules?.specs?.length ?? 0) > 0 || (item.documents?.length ?? 0) > 0 ? (
           <div style={{ marginTop: 12 }}>
             {variantChips}
             {rulesLabel && <p style={{ margin: '10px 0 0', fontSize: 12, color: MUTED }}>📦 {rulesLabel}</p>}
-            {(rules?.volumeTiers ?? []).filter((t) => t.price < effectivePrice).length > 0 && (
+            {!priceHidden && (rules?.volumeTiers ?? []).filter((t) => t.price < effectivePrice).length > 0 && (
               <p style={{ margin: '8px 0 0', fontSize: 12, color: INK }}>
                 <strong>{getText('Precio por cantidad', 'Volume pricing')}: </strong>
                 {[...(rules?.volumeTiers ?? [])]
@@ -1189,6 +1212,16 @@ function ProductCard({
                 {language === 'es' && <span style={{ display: 'block', marginTop: 4 }}>{choking.es}</span>}
               </div>
             )}
+            <ProductSpecsAndDocs
+              specs={rules?.specs}
+              documents={item.documents}
+              language={language}
+              getText={getText}
+              textColor={INK}
+              mutedColor={MUTED}
+              borderColor={BORDER}
+              accentText={accentText}
+            />
           </div>
         ) : undefined
       }

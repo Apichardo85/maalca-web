@@ -27,6 +27,9 @@ interface CatalogItem {
   flags?: string[];
   featured?: boolean;
   popular?: boolean;
+  /** IsPubliclyVisible. null = el API no lo informa: no se muestra el control. */
+  visible?: boolean | null;
+  priceOnRequest?: boolean;
 }
 
 const DAY_ES: Record<string, string> = { monday: 'lun', tuesday: 'mar', wednesday: 'mié', thursday: 'jue', friday: 'vie', saturday: 'sáb', sunday: 'dom' };
@@ -63,6 +66,25 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
       });
       if (res.ok) {
         setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, active: !i.active } : i)));
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  // Visible en la página pública. Es aparte de Activo: un producto importado sin precio entra oculto
+  // para no salir a $0, y el dueño lo muestra desde aquí cuando lo revisa (o lo marca "bajo consulta").
+  async function toggleVisible(item: CatalogItem) {
+    if (item.visible == null) return;
+    setTogglingId(item.id);
+    try {
+      const res = await fetch(`/api/space/${slug}/catalog/${item.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPubliclyVisible: !item.visible }),
+      });
+      if (res.ok) {
+        setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, visible: !item.visible } : i)));
       }
     } finally {
       setTogglingId(null);
@@ -166,6 +188,7 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
                   slug={slug}
                   getText={getText}
                   onToggleActive={toggleActive}
+                  onToggleVisible={toggleVisible}
                   toggling={togglingId === item.id}
                 />
               ))}
@@ -239,6 +262,7 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
                     slug={slug}
                     getText={getText}
                     onToggleActive={toggleActive}
+                    onToggleVisible={toggleVisible}
                     toggling={togglingId === item.id}
                   />
                 ))}
@@ -282,6 +306,7 @@ function ItemRow({
   slug,
   getText,
   onToggleActive,
+  onToggleVisible,
   toggling,
   baseLanguage,
   currency,
@@ -292,6 +317,7 @@ function ItemRow({
   currency: 'USD' | 'DOP';
   getText: (es: string, en: string) => string;
   onToggleActive: (item: CatalogItem) => void;
+  onToggleVisible: (item: CatalogItem) => void;
   toggling: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -299,7 +325,9 @@ function ItemRow({
   const days = (item.weekDays ?? []).map((d) => (es ? DAY_ES[d] : DAY_EN[d]) ?? d);
   const periods = (item.periods ?? []).filter((p) => p !== 'all_day').map((p) => (es ? PERIOD_ES[p] : PERIOD_EN[p]) ?? p);
   const flags = (item.flags ?? []).map((f) => (es ? FLAG_ES[f] : FLAG_EN[f]) ?? f);
-  const price = item.price != null ? `${currency === 'DOP' ? 'RD$' : '$'}${Number(item.price).toFixed(2)}` : null;
+  const price = item.priceOnRequest && !(Number(item.price) > 0)
+    ? getText('Bajo consulta', 'On request')
+    : item.price != null ? `${currency === 'DOP' ? 'RD$' : '$'}${Number(item.price).toFixed(2)}` : null;
   const hasEn = Boolean(item.nameEn || item.descriptionEn);
   const tag = translationTag(baseLanguage);
   const otherLang = baseLanguage === 'en' ? getText('español', 'Spanish') : getText('inglés', 'English');
@@ -336,6 +364,9 @@ function ItemRow({
             )}
             {!item.active && (
               <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 font-medium">{getText('Inactivo', 'Inactive')}</span>
+            )}
+            {item.visible === false && (
+              <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 font-medium">{getText('Oculto en la página', 'Hidden from page')}</span>
             )}
             {item.category && <span>{item.category}</span>}
             {!item.imageUrl && <span className="text-gray-400 dark:text-neutral-500">📷 {getText('Sin foto', 'No photo')}</span>}
@@ -378,6 +409,16 @@ function ItemRow({
       )}
 
       <div className="flex items-center justify-end gap-3 border-t border-gray-100 dark:border-neutral-800 px-4 py-2">
+        {item.visible != null && (
+          <button
+            type="button"
+            onClick={() => onToggleVisible(item)}
+            disabled={toggling}
+            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 dark:text-neutral-400 transition hover:text-gray-900 dark:hover:text-white disabled:opacity-50"
+          >
+            {item.visible ? getText('Ocultar', 'Hide') : getText('Mostrar en la página', 'Show on page')}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onToggleActive(item)}

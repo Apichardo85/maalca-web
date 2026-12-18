@@ -36,8 +36,8 @@ import { useDeepLinkedItemId } from '@/lib/use-deep-linked-item';
 import { sanitizeRichText } from '@/lib/sanitize-html';
 import {
   addStep, addWouldExceed, CHOKING_WARNINGS, nextTier, qtyRuleError, qtyRulesLabel, qtyStep, removeStep, unitPriceFor,
-  type RetailAttributes,
-} from '@/lib/commerce';
+  type RetailAttributes, isPriceHidden, normalizeSaleMode } from '@/lib/commerce';
+import { ProductSpecsAndDocs } from '@/components/public/ProductSpecsAndDocs';
 import { useStoreAccount, type StoreOrderSummary } from '@/lib/store-account';
 
 type Item = PublicTemplateProps['items'][number];
@@ -105,6 +105,9 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
   const { language } = useSimpleLanguage();
   const getText = useCallback((es: string, en: string) => (language === 'es' ? es : en), [language]);
   const money = (n: number) => formatPrice(n, business.currency);
+  // Modo de venta (Diseño > Configuración): comprar, cotizar o ambos. Con "quote" y precios ocultos el API ya manda 0.
+  const saleMode = normalizeSaleMode(business.store_sale_mode);
+  const showPrices = business.store_quote_show_prices !== false;
   // Portada (Diseño > Configuración): "band" = franja completa arriba del inicio; default = fondo del hero.
   const storeCoverMode = resolveCoverMode(business.coverDisplay, 'overlay');
   const storeCoverBackdrop = business.cover_image_url && storeCoverMode === 'overlay' ? business.cover_image_url : null;
@@ -440,6 +443,10 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
     priceOf, memberPriceOf, qtyInCart, addItem, removeItem, money, getText, language,
     groupMembers, memberListName,
     onOpen: (i: Item) => go({ kind: 'product', id: i.id }),
+    priceHidden: (i: Item) => isPriceHidden(i.retail, saleMode, showPrices),
+    // Bajo consulta en una tienda que no cotiza: no se agrega al carrito (el API lo rechazaría).
+    canAdd: (i: Item) => !(i.retail?.priceOnRequest && saleMode === 'buy'),
+    quoteMode: saleMode === 'quote',
   };
 
   return (
@@ -1024,6 +1031,8 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
         onOpenChange={setCartOpen}
         hideFab
         bottomInset={64}
+        saleMode={saleMode}
+        showPrices={showPrices}
       />
 
       {/* Navegación inferior (móvil) */}
@@ -1168,6 +1177,11 @@ interface CardProps {
   groupMembers: Map<string, Item[]>;
   memberListName: string | null;
   onOpen: (i: Item) => void;
+  /** Precio bajo consulta o tienda en modo cotización sin precios. */
+  priceHidden: (i: Item) => boolean;
+  canAdd: (i: Item) => boolean;
+  /** Tienda solo cotiza: los botones dicen "Agregar a la cotización". */
+  quoteMode: boolean;
 }
 
 /** Primera LETRA del producto (o de su marca). "18 EDP 3.4 oz" daba un "1" que parecía un precio. */
@@ -1220,8 +1234,9 @@ function QtyStepper({ qty, onMinus, onPlus, plusDisabled, label, size = 40 }: { 
 }
 
 /** Tarjeta pequeña para filas deslizables del inicio. */
-function MiniCard({ item, priceOf, memberPriceOf, money, getText, language, groupMembers, onOpen }: CardProps) {
+function MiniCard({ item, priceOf, memberPriceOf, money, getText, language, groupMembers, onOpen, priceHidden }: CardProps) {
   const grouped = (groupMembers.get(groupKeyOf(item))?.length ?? 1) > 1;
+  const hidden = priceHidden(item);
   const price = priceOf(item);
   const member = memberPriceOf(item.id);
   const off = percentOff(item);
@@ -1234,7 +1249,9 @@ function MiniCard({ item, priceOf, memberPriceOf, money, getText, language, grou
           <span style={{ color: DEAL, fontSize: 12, fontWeight: 700 }}>{getText('Oferta', 'Deal')}</span>
         </span>
       )}
-      {item.price != null && (
+      {hidden ? (
+        <span style={{ fontSize: 13, fontWeight: 700, color: ACCENT_TEXT }}>{getText('Precio bajo consulta', 'Price on request')}</span>
+      ) : item.price != null && (
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
           <BigPrice value={price} money={money} size={18} />
           {(member != null && member !== item.price) ? (
@@ -1248,7 +1265,7 @@ function MiniCard({ item, priceOf, memberPriceOf, money, getText, language, grou
         {showBrand(item, titleOf(item, language, grouped)) && <strong>{item.retail!.brand} </strong>}
         {titleOf(item, language, grouped)}
       </span>
-      {bestTier(item, price) && (
+      {!hidden && bestTier(item, price) && (
         <span style={{ fontSize: 12, color: SAVE, fontWeight: 700 }}>
           {getText(`${bestTier(item, price)!.minQty}+ u.: ${money(bestTier(item, price)!.price)} c/u`, `${bestTier(item, price)!.minQty}+ units: ${money(bestTier(item, price)!.price)} each`)}
         </span>
@@ -1259,19 +1276,20 @@ function MiniCard({ item, priceOf, memberPriceOf, money, getText, language, grou
 
 /** Tarjeta de resultados: foto, título, tamaños, precio (su lista), escalón por volumen y botón de compra. */
 function ResultCard(props: CardProps) {
-  const { item: lead, priceOf, memberPriceOf, qtyInCart, addItem, removeItem, money, getText, language, groupMembers, memberListName, onOpen } = props;
+  const { item: lead, priceOf, memberPriceOf, qtyInCart, addItem, removeItem, money, getText, language, groupMembers, memberListName, onOpen, priceHidden, canAdd, quoteMode } = props;
   const group = groupMembers.get(groupKeyOf(lead)) ?? [lead];
   const grouped = group.length > 1;
   const [variantId, setVariantId] = useState(lead.id);
   const item = group.find((v) => v.id === variantId) ?? lead;
+  const hidden = priceHidden(item);
   const price = priceOf(item);
   const member = memberPriceOf(item.id);
-  const hasMember = member != null && item.price != null && member !== item.price;
+  const hasMember = !hidden && member != null && item.price != null && member !== item.price;
   const left = stockLeft(item);
   const soldOut = left === 0;
   const inCart = qtyInCart(item.id);
   const atMax = addWouldExceed(inCart, item.retail, left);
-  const tier = bestTier(item, price);
+  const tier = hidden ? null : bestTier(item, price);
   const off = percentOff(item);
   return (
     <article style={{ ...card, overflow: 'hidden', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
@@ -1296,7 +1314,9 @@ function ResultCard(props: CardProps) {
             ))}
           </div>
         )}
-        {item.price != null && (
+        {hidden ? (
+          <span style={{ fontSize: 14, fontWeight: 700, color: ACCENT_TEXT, marginTop: 2 }}>{getText('Precio bajo consulta', 'Price on request')}</span>
+        ) : item.price != null && (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
             <BigPrice value={price} money={money} />
             {hasMember ? (
@@ -1315,11 +1335,11 @@ function ResultCard(props: CardProps) {
         {left != null && left > 0 && left <= 5 && <span style={{ fontSize: 12, color: DEAL, fontWeight: 600 }}>{getText(`Quedan ${left}`, `Only ${left} left`)}</span>}
         {qtyRulesLabel(item.retail, getText) && <span style={{ fontSize: 12, color: MUTED }}>{qtyRulesLabel(item.retail, getText)}</span>}
         <div style={{ marginTop: 'auto', paddingTop: 6 }}>
-          {item.price == null ? null : soldOut ? (
+          {item.price == null || !canAdd(item) ? null : soldOut ? (
             <button type="button" disabled style={{ ...pillBtn(PLACEHOLDER, MUTED), width: '100%', cursor: 'not-allowed' }}>{getText('Agotado', 'Sold out')}</button>
           ) : inCart === 0 ? (
             <button type="button" onClick={() => addItem(item)} style={{ ...pillBtn(ACCENT, ON_ACCENT), width: '100%', minHeight: 40, fontSize: 13 }}>
-              {getText('Agregar al carrito', 'Add to cart')}
+              {quoteMode || hidden ? getText('Agregar a la cotización', 'Add to quote') : getText('Agregar al carrito', 'Add to cart')}
             </button>
           ) : (
             <QtyStepper qty={inCart} onMinus={() => removeItem(item)} onPlus={() => addItem(item)} plusDisabled={atMax} label={item.name} />
@@ -1344,7 +1364,7 @@ function ProductView(props: CardProps & {
   groundOnly: boolean;
   shipMethodsCount: number;
 }) {
-  const { item: lead, priceOf, memberPriceOf, qtyInCart, addItem, money, getText, language, groupMembers, memberListName, onOpen, business, related, onBrand, onCategory, onBuyNow, shipMethodsCount } = props;
+  const { item: lead, priceOf, memberPriceOf, qtyInCart, addItem, money, getText, language, groupMembers, memberListName, onOpen, business, related, onBrand, onCategory, onBuyNow, shipMethodsCount, priceHidden, canAdd, quoteMode } = props;
   const group = groupMembers.get(groupKeyOf(lead)) ?? [lead];
   const grouped = group.length > 1;
   const [variantId, setVariantId] = useState(lead.id);
@@ -1479,12 +1499,51 @@ function ProductView(props: CardProps & {
               {language === 'es' && <span style={{ display: 'block', marginTop: 4 }}>{choking.es}</span>}
             </div>
           )}
+          <ProductSpecsAndDocs
+            specs={rules?.specs}
+            documents={item.documents}
+            language={language}
+            getText={getText}
+            textColor={INK}
+            mutedColor={MUTED}
+            borderColor={BORDER_SOFT}
+            accentText={ACCENT_TEXT}
+          />
         </div>
 
         {/* Caja de compra */}
         <aside aria-label={getText('Comprar', 'Buy')} style={{ flex: '0 1 320px', minWidth: 270, ...card, border: `1px solid ${BORDER}`, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {item.price == null ? (
+          {item.price == null || (priceHidden(item) && !canAdd(item)) ? (
             <p style={pMuted}>{getText('Consulta el precio con la tienda.', 'Ask the store for pricing.')}</p>
+          ) : priceHidden(item) ? (
+            <>
+              <span style={{ fontSize: 20, fontWeight: 700, color: ACCENT_TEXT }}>{getText('Precio bajo consulta', 'Price on request')}</span>
+              <p style={pMuted}>
+                {getText(
+                  'Agrégalo a tu lista y solicita la cotización: te respondemos con precio, disponibilidad y condiciones.',
+                  'Add it to your list and request a quote: we reply with price, availability and terms.',
+                )}
+              </p>
+              {!soldOut && (
+                <div style={{ alignSelf: 'flex-start' }}>
+                  <QtyStepper
+                    qty={qty}
+                    size={44}
+                    label={title}
+                    onMinus={() => setQty(clampQty(qty - step))}
+                    onPlus={() => setQty(clampQty(qty + step))}
+                    plusDisabled={qty + step > maxQty}
+                  />
+                </div>
+              )}
+              {inCart > 0 && <span style={{ fontSize: 12, color: MUTED }}>{getText(`Ya tienes ${inCart} en tu lista.`, `You have ${inCart} in your list.`)}</span>}
+              <button type="button" disabled={soldOut || maxQty <= 0} onClick={add} style={{ ...pillBtn(ACCENT, ON_ACCENT), opacity: soldOut || maxQty <= 0 ? 0.5 : 1 }}>
+                {getText('Agregar a la cotización', 'Add to quote')}
+              </button>
+              <button type="button" disabled={soldOut || maxQty <= 0} onClick={() => { add(); onBuyNow(); }} style={{ ...pillBtn(BAR, ON_BAR), opacity: soldOut || maxQty <= 0 ? 0.5 : 1 }}>
+                {getText('Solicitar cotización', 'Request a quote')}
+              </button>
+            </>
           ) : (
             <>
               {hasMember && memberListName && (
@@ -1573,10 +1632,10 @@ function ProductView(props: CardProps & {
               </div>
 
               <button type="button" disabled={soldOut || maxQty <= 0} onClick={add} style={{ ...pillBtn(ACCENT, ON_ACCENT), opacity: soldOut || maxQty <= 0 ? 0.5 : 1 }}>
-                {getText('Agregar al carrito', 'Add to cart')}
+                {quoteMode ? getText('Agregar a la cotización', 'Add to quote') : getText('Agregar al carrito', 'Add to cart')}
               </button>
               <button type="button" disabled={soldOut || maxQty <= 0} onClick={() => { add(); onBuyNow(); }} style={{ ...pillBtn(BAR, ON_BAR), opacity: soldOut || maxQty <= 0 ? 0.5 : 1 }}>
-                {getText('Comprar ahora', 'Buy now')}
+                {quoteMode ? getText('Solicitar cotización', 'Request a quote') : getText('Comprar ahora', 'Buy now')}
               </button>
               <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px', fontSize: 12, color: MUTED }}>
                 <dt>{getText('Vende y envía', 'Sold & shipped by')}</dt>

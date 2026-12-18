@@ -21,6 +21,8 @@ interface CatalogItem {
   flags?: string[];
   featured?: boolean;
   popular?: boolean;
+  visible?: boolean | null;
+  priceOnRequest?: boolean;
 }
 
 interface RawCatalogItem extends CatalogItem {
@@ -70,6 +72,8 @@ export default async function CatalogPage({
     flags:       item.flags ?? [],
     featured:    item.featured ?? false,
     popular:     item.popular ?? false,
+    visible:     typeof item.visible === 'boolean' ? item.visible : null,
+    priceOnRequest: item.priceOnRequest ?? false,
   }));
 
   return (

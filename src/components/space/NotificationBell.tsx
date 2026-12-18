@@ -14,6 +14,7 @@ const TYPE_ICON: Record<string, string> = {
   signup: '🙋',
   member_request: '🪪',
   support: '💬',
+  quote_request: '📋',
 };
 
 function timeAgo(iso: string, language: 'es' | 'en'): string {

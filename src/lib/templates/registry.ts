@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import type { Plan } from '@/lib/plan-limits';
 export type { Plan } from '@/lib/plan-limits';
 import type { PlanCapabilities } from '@/lib/capabilities';
-import type { RetailAttributes } from '@/lib/commerce';
+import type { ProductDocument, RetailAttributes, StoreSaleMode } from '@/lib/commerce';
 import type { PublicCanal } from '@/lib/public-contact';
 import type { MealPeriod, WeekDay, MenuItemFlags } from '@/lib/types';
 import type { PublicLiterary, PublicReaderClub, PublicWorkSummary } from '@/lib/creator';
@@ -128,6 +128,11 @@ export interface PublicTemplateProps {
      *  (distribuidor tipo Amazon: buscador, filtros, precio por volumen, comprar de nuevo). Ausente = boutique.
      *  Se elige en Diseño > Configuración (Affiliate.StoreLayout). */
     store_layout?: 'boutique' | 'marketplace' | null;
+    /** Solo Retail: "buy" (carrito) | "quote" (solicitar cotización) | "both". Ausente = buy.
+     *  Se elige en Diseño > Configuración (Affiliate.StoreSaleMode). */
+    store_sale_mode?: StoreSaleMode | null;
+    /** Modo cotización: false = el catálogo público no muestra precios (el API ya los manda en 0). */
+    store_quote_show_prices?: boolean | null;
     /** Apagador explícito por sección opcional (Pasos, Galería) — clave ausente =
      *  visible. Independiente de si la sección tiene contenido.
      *
@@ -278,6 +283,8 @@ export interface PublicTemplateProps {
     trackStock?: boolean | null;
     /** Retail (InventoryItem) — marca, peso/medidas, hazmat, asfixia, variantes y reglas de cantidad. */
     retail?: RetailAttributes | null;
+    /** Documentos públicos del producto (ficha técnica, registro sanitario…). Solo Retail. */
+    documents?: ProductDocument[] | null;
     durationMinutes?: number | null;
     status?: string | null;
     is_demo?: boolean;

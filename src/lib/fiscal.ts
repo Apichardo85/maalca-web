@@ -18,6 +18,8 @@ export interface FiscalProfile {
   certificateIssuer: string | null;
   certificateStartsAt: string | null;
   certificateExpiresAt: string | null;
+  /** Llave del proveedor de e-CF del negocio (ej. "alanube"). */
+  provider?: string;
 }
 
 export interface FiscalSequence {
@@ -37,6 +39,15 @@ export interface FiscalOverview {
   pending: number;
   rejected: number;
   failed: number;
+  /** Proveedores de e-CF registrados en la plataforma, para elegir desde el dashboard. */
+  providers?: FiscalProviderOption[] | null;
+}
+
+export interface FiscalProviderOption {
+  key: string;
+  name: string;
+  /** Si la plataforma tiene credenciales de ese proveedor para el ambiente del negocio. */
+  configured: boolean;
 }
 
 export interface ElectronicInvoice {
