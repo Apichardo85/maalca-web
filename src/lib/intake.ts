@@ -165,6 +165,8 @@ export interface IntakeTemplate {
   id: string;
   name: string;
   description: string;
+  /** Título que ve quien responde. Sin él, maalca-api arma "Levantamiento de {negocio} para MaalCa". */
+  title?: string;
   intro: string;
   questions: IntakeQuestion[];
 }
@@ -299,6 +301,92 @@ export const INTAKE_TEMPLATES: IntakeTemplate[] = [
       { key: 'internet', label: 'How is the internet at the Center?', type: 'select', section: 'Team and devices', required: true, options: ['Reliable', 'Drops sometimes', 'Drops often', 'No internet'] },
       { key: 'fix_first', label: 'If we could fix one thing first, what would it be?', type: 'textarea', section: 'To finish', required: true },
       { key: 'comments', label: 'Anything else we should know?', type: 'textarea', section: 'To finish' },
+    ],
+  },
+  {
+    // Servicio de preparación del DS-160 (visa B1/B2) que se ofrece por fuera de un espacio. Pide solo
+    // lo que el formulario consular necesita; antes de enviarlo se borran las preguntas que ya se tienen.
+    // Seguridad y antecedentes van en una sola pregunta sí/no, a propósito: el detalle se habla en privado
+    // y nunca queda escrito aquí.
+    id: 'ds160-visa',
+    name: 'DS-160 (visa B1/B2)',
+    description: 'Datos para preparar el DS-160 de un cliente: autorización, pasaporte, viaje, familia, trabajo y documentos.',
+    title: 'DS-160 (visa B1/B2) — datos que faltan',
+    intro:
+      'Hola. Con este formulario recojo los datos que me faltan para preparar tu DS-160 (visa de turismo o negocios B1/B2). Se guarda solo: puedes llenarlo en varias veces desde este mismo enlace. Llena solo lo que veas; si una pregunta no aplica, escribe «No aplica».\n\n' +
+      'Privacidad: uso tus datos y documentos solo para preparar tu DS-160 y tu cita consular. Solo yo los veo. Los archivos se guardan en un almacenamiento privado y en tu carpeta personal de mi Drive, y los borro 90 días después de tu cita, o antes si me lo pides. No compartas por aquí contraseñas ni datos de tarjetas.\n\n' +
+      'Importante: no soy una agencia del gobierno ni un abogado. La tarifa consular se paga aparte al gobierno de EE.UU. Tus respuestas deben ser verdaderas, y antes de enviarlo tú revisas y firmas el DS-160. Este enlace es personal: no lo reenvíes.',
+    questions: [
+      { key: 'autorizacion', label: 'Autorizo a Alejandro a usar mis datos personales y documentos solo para preparar mi DS-160 y gestionar mi cita consular, como dice la nota de privacidad de arriba. Sé que puedo pedir que los borre cuando termine el trámite.', type: 'yesno', section: '1. Autorización', required: true, help: 'Si respondes «No», no puedo preparar tu solicitud.' },
+      { key: 'veracidad', label: 'Confirmo que mis respuestas serán verdaderas y completas, y que revisaré y firmaré yo mismo/a el DS-160 antes de enviarlo.', type: 'yesno', section: '1. Autorización', required: true },
+      { key: 'apellidos', label: 'Apellidos, exactamente como aparecen en tu pasaporte', type: 'text', section: '2. Datos personales', required: true },
+      { key: 'nombres', label: 'Nombres, exactamente como aparecen en tu pasaporte', type: 'text', section: '2. Datos personales', required: true },
+      { key: 'otros_nombres', label: '¿Has usado otros nombres o apellidos (de soltera, de casada, cambios legales)? Escríbelos o pon «No».', type: 'textarea', section: '2. Datos personales', required: true },
+      { key: 'sexo', label: 'Sexo (como aparece en el pasaporte)', type: 'select', section: '2. Datos personales', required: true, options: ['Femenino', 'Masculino'] },
+      { key: 'estado_civil', label: 'Estado civil', type: 'select', section: '2. Datos personales', required: true, options: ['Soltero/a', 'Casado/a', 'Unión libre', 'Separado/a legalmente', 'Divorciado/a', 'Viudo/a', 'Otro'] },
+      { key: 'fecha_nacimiento', label: 'Fecha de nacimiento', type: 'text', section: '2. Datos personales', required: true, help: 'Formato DD/MM/AAAA.' },
+      { key: 'lugar_nacimiento', label: 'Lugar de nacimiento: ciudad, provincia o estado y país', type: 'text', section: '2. Datos personales', required: true },
+      { key: 'nacionalidad', label: 'Nacionalidad (país del pasaporte)', type: 'text', section: '2. Datos personales', required: true },
+      { key: 'otra_nacionalidad', label: '¿Tienes o tuviste otra nacionalidad? ¿Cuál? ¿Tienes pasaporte de ese país (número)? Si no, pon «No».', type: 'textarea', section: '2. Datos personales', required: true },
+      { key: 'residencia_otro_pais', label: '¿Eres residente permanente de otro país distinto al de tu nacionalidad? ¿Cuál? Si no, pon «No».', type: 'textarea', section: '2. Datos personales' },
+      { key: 'cedula', label: 'Número de cédula o documento nacional de identidad', type: 'text', section: '2. Datos personales', required: true },
+      { key: 'ssn_itin', label: 'Número de Seguro Social (SSN) o ITIN de EE.UU., solo si alguna vez tuviste uno', type: 'text', section: '2. Datos personales', help: 'Si nunca tuviste, déjalo en blanco.' },
+      { key: 'direccion', label: 'Dirección donde vives ahora: calle, número, sector, ciudad, provincia, código postal y país', type: 'textarea', section: '3. Dirección y contacto', required: true },
+      { key: 'direccion_postal', label: 'Si recibes correo en otra dirección, escríbela. Si es la misma, pon «Igual».', type: 'textarea', section: '3. Dirección y contacto' },
+      { key: 'telefono_principal', label: 'Teléfono principal (celular)', type: 'phone', section: '3. Dirección y contacto', required: true },
+      { key: 'telefono_otro', label: 'Otro teléfono (casa o trabajo)', type: 'phone', section: '3. Dirección y contacto' },
+      { key: 'telefonos_5_anos', label: 'Otros números que hayas usado en los últimos 5 años (uno por línea)', type: 'textarea', section: '3. Dirección y contacto' },
+      { key: 'email', label: 'Correo electrónico principal', type: 'email', section: '3. Dirección y contacto', required: true },
+      { key: 'emails_5_anos', label: 'Otros correos que hayas usado en los últimos 5 años (uno por línea)', type: 'textarea', section: '3. Dirección y contacto' },
+      { key: 'redes_sociales', label: 'Redes sociales que usas o usaste en los últimos 5 años: plataforma y usuario (ej. Instagram @usuario). Si no tienes, pon «Ninguna».', type: 'textarea', section: '3. Dirección y contacto', required: true, help: 'El DS-160 las pide. Solo el nombre de usuario, nunca la contraseña.' },
+      { key: 'pasaporte_numero', label: 'Número de pasaporte', type: 'text', section: '4. Pasaporte', required: true },
+      { key: 'pasaporte_libreta', label: 'Número de libreta (book number), si tu pasaporte lo tiene', type: 'text', section: '4. Pasaporte', help: 'Muchos pasaportes no lo tienen; si no lo ves, déjalo en blanco.' },
+      { key: 'pasaporte_pais_emision', label: 'País que emitió el pasaporte', type: 'text', section: '4. Pasaporte', required: true },
+      { key: 'pasaporte_lugar_emision', label: 'Ciudad donde se emitió', type: 'text', section: '4. Pasaporte', required: true },
+      { key: 'pasaporte_fecha_emision', label: 'Fecha de emisión', type: 'text', section: '4. Pasaporte', required: true, help: 'DD/MM/AAAA.' },
+      { key: 'pasaporte_fecha_vencimiento', label: 'Fecha de vencimiento', type: 'text', section: '4. Pasaporte', required: true, help: 'DD/MM/AAAA. Conviene que siga vigente al menos 6 meses después del viaje.' },
+      { key: 'pasaporte_perdido', label: '¿Alguna vez perdiste un pasaporte o te lo robaron? Si sí: número, país y qué pasó. Si no, pon «No».', type: 'textarea', section: '4. Pasaporte', required: true },
+      { key: 'pasaporte_foto', label: 'Foto o escaneo de la página de datos de tu pasaporte (donde está tu foto)', type: 'file', section: '4. Pasaporte', required: true, help: 'Que se lean bien todas las letras y números, sin reflejos.' },
+      { key: 'proposito', label: 'Motivo principal del viaje', type: 'select', section: '5. Tu viaje', required: true, options: ['Turismo o vacaciones (B2)', 'Visitar familiares o amigos (B2)', 'Tratamiento médico (B2)', 'Negocios, reuniones o conferencia (B1)', 'Negocios y turismo (B1/B2)', 'Otro'] },
+      { key: 'proposito_detalle', label: 'Cuéntame en 1 o 2 líneas qué vas a hacer allá', type: 'textarea', section: '5. Tu viaje', required: true },
+      { key: 'fecha_llegada', label: 'Fecha aproximada de llegada a EE.UU.', type: 'text', section: '5. Tu viaje', help: 'Si aún no sabes, pon el mes aproximado.' },
+      { key: 'duracion', label: '¿Cuánto tiempo piensas quedarte?', type: 'text', section: '5. Tu viaje', required: true, help: 'Ej. 10 días, 3 semanas.' },
+      { key: 'plan_viaje', label: 'Si ya compraste boletos: aerolínea, vuelo, fechas de ida y vuelta y ciudades que vas a visitar', type: 'textarea', section: '5. Tu viaje' },
+      { key: 'direccion_eeuu', label: 'Dirección donde te vas a quedar en EE.UU. (hotel o casa): calle, ciudad, estado y código postal', type: 'textarea', section: '5. Tu viaje', required: true },
+      { key: 'quien_paga', label: '¿Quién paga el viaje?', type: 'select', section: '5. Tu viaje', required: true, options: ['Yo mismo/a', 'Mi cónyuge o pareja', 'Mis padres', 'Otro familiar', 'Mi empleador', 'Otra persona u organización'] },
+      { key: 'quien_paga_datos', label: 'Si paga otra persona: nombre, parentesco, teléfono, correo y dirección (o nombre de la empresa)', type: 'textarea', section: '5. Tu viaje' },
+      { key: 'acompanantes', label: '¿Viajas con alguien? Nombre y parentesco de cada persona. ¿Viajan como grupo u organización? Si viajas solo/a, pon «Solo/a».', type: 'textarea', section: '5. Tu viaje', required: true },
+      { key: 'estuvo_eeuu', label: '¿Has estado en EE.UU.? Si sí, tus últimas 5 visitas: fecha de llegada y cuánto tiempo estuviste. Si no, pon «No».', type: 'textarea', section: '6. Viajes y visas anteriores a EE.UU.', required: true },
+      { key: 'licencia_eeuu', label: '¿Has tenido licencia de conducir de EE.UU.? Número y estado. Si no, pon «No».', type: 'textarea', section: '6. Viajes y visas anteriores a EE.UU.' },
+      { key: 'visa_anterior', label: '¿Has tenido visa de EE.UU.? Si sí: tipo, número de visa (el número en rojo), fecha de emisión y dónde la sacaste. Si no, pon «No».', type: 'textarea', section: '6. Viajes y visas anteriores a EE.UU.', required: true },
+      { key: 'visa_anterior_foto', label: 'Foto de tu visa anterior, si la tienes', type: 'file', section: '6. Viajes y visas anteriores a EE.UU.' },
+      { key: 'visa_huellas', label: 'En esa visa, ¿te tomaron las huellas de los 10 dedos?', type: 'yesno', section: '6. Viajes y visas anteriores a EE.UU.', help: 'Déjalo en blanco si nunca tuviste visa.' },
+      { key: 'visa_perdida', label: '¿Alguna visa tuya fue perdida, robada, cancelada o revocada? Explica brevemente o pon «No».', type: 'textarea', section: '6. Viajes y visas anteriores a EE.UU.' },
+      { key: 'visa_negada', label: '¿Alguna vez te negaron una visa o la entrada a EE.UU., o retiraste tu solicitud en el aeropuerto o la frontera? Si sí: cuándo y de qué tipo. Si no, pon «No».', type: 'textarea', section: '6. Viajes y visas anteriores a EE.UU.', required: true },
+      { key: 'peticion_inmigrante', label: '¿Alguien ha presentado una petición de residencia a tu favor (familiar, empleo, lotería de visas)? Si sí: quién y cuándo. Si no, pon «No».', type: 'textarea', section: '6. Viajes y visas anteriores a EE.UU.', required: true },
+      { key: 'contacto_eeuu', label: 'Persona u organización que conoces en EE.UU. (si no conoces a nadie, el hotel): nombre, parentesco o relación, dirección, teléfono y correo', type: 'textarea', section: '7. Contacto en EE.UU.', required: true },
+      { key: 'padre', label: 'Padre: nombre completo y fecha de nacimiento. ¿Vive en EE.UU.? ¿Con qué estatus (ciudadano, residente, visa, otro)?', type: 'textarea', section: '8. Familia', required: true, help: 'Si no lo conoces o falleció, indícalo.' },
+      { key: 'madre', label: 'Madre: nombre completo y fecha de nacimiento. ¿Vive en EE.UU.? ¿Con qué estatus (ciudadana, residente, visa, otro)?', type: 'textarea', section: '8. Familia', required: true, help: 'Si no la conoces o falleció, indícalo.' },
+      { key: 'familiares_inmediatos_eeuu', label: '¿Tienes familiares inmediatos en EE.UU. (cónyuge, prometido/a, hijos o hermanos)? Nombre, parentesco y estatus de cada uno. Si no, pon «No».', type: 'textarea', section: '8. Familia', required: true },
+      { key: 'otros_familiares_eeuu', label: '¿Tienes otros familiares en EE.UU. (tíos, primos, abuelos, sobrinos)?', type: 'yesno', section: '8. Familia', required: true },
+      { key: 'conyuge', label: 'Si estás casado/a o en unión libre: nombre completo de tu pareja, fecha y ciudad de nacimiento, nacionalidad y su dirección (o «misma que la mía»)', type: 'textarea', section: '8. Familia' },
+      { key: 'ex_conyuge', label: 'Si estás divorciado/a o viudo/a: nombre de tu expareja, fecha de nacimiento, nacionalidad, fecha del matrimonio, fecha y país del divorcio o fallecimiento y el motivo', type: 'textarea', section: '8. Familia' },
+      { key: 'ocupacion', label: 'Ocupación actual', type: 'select', section: '9. Trabajo y estudios', required: true, options: ['Empleado/a en empresa privada', 'Empleado/a público/a', 'Negocio propio o independiente', 'Estudiante', 'Ama/o de casa', 'Jubilado/a o pensionado/a', 'Desempleado/a', 'Otro'] },
+      { key: 'empleo_actual', label: 'Tu trabajo o escuela actual: nombre, dirección, teléfono, desde cuándo, tu cargo y qué haces (2 o 3 líneas)', type: 'textarea', section: '9. Trabajo y estudios', required: true },
+      { key: 'ingreso_mensual', label: 'Ingreso mensual aproximado (indica la moneda)', type: 'text', section: '9. Trabajo y estudios', help: 'El DS-160 lo pide si trabajas.' },
+      { key: 'empleos_anteriores', label: 'Empleos de los últimos 5 años antes del actual: empresa, dirección, teléfono, cargo, nombre del supervisor, fechas y funciones', type: 'textarea', section: '9. Trabajo y estudios' },
+      { key: 'estudios', label: 'Estudios de bachillerato en adelante: institución, dirección, carrera o título y fechas de inicio y fin', type: 'textarea', section: '9. Trabajo y estudios', required: true },
+      { key: 'idiomas', label: 'Idiomas que hablas', type: 'text', section: '9. Trabajo y estudios', required: true },
+      { key: 'paises_5_anos', label: 'Países que visitaste en los últimos 5 años, aparte de tu país y de EE.UU. Si ninguno, pon «Ninguno».', type: 'textarea', section: '9. Trabajo y estudios', required: true },
+      { key: 'organizaciones', label: '¿Perteneces o has contribuido a alguna organización (profesional, social, religiosa o benéfica)? ¿Cuál?', type: 'textarea', section: '9. Trabajo y estudios' },
+      { key: 'militar', label: '¿Has servido en las fuerzas armadas o la policía? País, rama, rango, especialidad y fechas. Si no, pon «No».', type: 'textarea', section: '9. Trabajo y estudios' },
+      { key: 'seguridad_alguna', label: 'El DS-160 tiene preguntas de salud, antecedentes y seguridad (por ejemplo arrestos o condenas, drogas, haberte quedado más tiempo del permitido, deportaciones, problemas migratorios o entrenamiento en armas o explosivos). ¿Hay alguna que podrías tener que contestar con un «sí»?', type: 'yesno', section: '10. Preguntas de seguridad', required: true, help: 'No lo expliques aquí. Si respondes «sí», lo vemos en privado por llamada.' },
+      { key: 'foto_visa', label: 'Foto tuya reciente para la visa: de frente, con fondo blanco, sin lentes ni gorra, tomada en los últimos 6 meses', type: 'file', section: '11. Foto y documentos', required: true, help: 'Si no tienes una, la tomamos juntos. Mándala lo más nítida posible, sin filtros.' },
+      { key: 'cedula_foto', label: 'Foto de tu cédula por ambos lados', type: 'file', section: '11. Foto y documentos', required: true },
+      { key: 'documentos_extra', label: 'Otros documentos útiles (carta de trabajo, itinerario, carta de invitación)', type: 'file', section: '11. Foto y documentos' },
+      { key: 'lugar_cita', label: '¿En qué embajada o consulado de EE.UU. quieres la entrevista?', type: 'text', section: '12. Cita y comentarios', required: true },
+      { key: 'cuenta_citas', label: '¿Ya tienes cuenta en el sistema de citas de visa de EE.UU.?', type: 'yesno', section: '12. Cita y comentarios', help: 'No escribas aquí tu contraseña.' },
+      { key: 'comentarios', label: '¿Algo más que deba saber para tu solicitud?', type: 'textarea', section: '12. Cita y comentarios' },
     ],
   },
 ];

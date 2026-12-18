@@ -61,6 +61,7 @@ export function IntakesSection({ initial }: { initial: OpsIntakeSummary[] }) {
           advisorName: form.advisorName || null,
           advisorContact: form.advisorContact || null,
           language: form.language,
+          title: template.title ?? null,
           introMessage: template.intro,
           questions: template.questions,
         }),
