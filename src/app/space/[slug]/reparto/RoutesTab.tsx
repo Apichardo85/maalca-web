@@ -7,6 +7,10 @@ import { useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, readApiError } from '@/lib/receivables';
 import type { AdminRoute, DriverOption, Reconciliation, RouteStop, Vehicle } from '@/lib/delivery';
+import type { ServiceZone } from '@/lib/embarques';
+import type { BrandInfo } from '@/lib/pdf/document';
+import { RouteAnnouncementPanel } from '../embarques/RouteAnnouncementPanel';
+import { PickupReconciliation, hasPickups } from '../embarques/PickupReconciliation';
 
 interface Customer {
   id: string;
@@ -24,6 +28,8 @@ interface Props {
   customers: Customer[];
   onChange: () => Promise<void>;
   notify: { success: (m: string) => void; error: (m: string) => void };
+  /** Modo Embarques: las paradas son recogidas que nacen en Solicitudes, y cada ruta puede recibir solicitudes por enlace. */
+  cargo?: { zones: ServiceZone[]; brand: BrandInfo };
 }
 
 interface Form {
@@ -33,6 +39,8 @@ interface Form {
   vehicleId: string;
   driverId: string;
   stops: string[]; // customerIds en orden de visita
+  /** La ruta ya tiene recogidas (Embarques): el API las conserva al guardar, así que puede ir sin clientes. */
+  hasPickups?: boolean;
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -54,7 +62,7 @@ const STOP_CHIP: Record<string, string> = {
   failed: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300',
 };
 
-export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, customers, onChange, notify }: Props) {
+export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, customers, onChange, notify, cargo }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const [form, setForm] = useState<Form | null>(null);
@@ -130,7 +138,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
       notify.error(getText('Ponle un nombre a la ruta.', 'Give the route a name.'));
       return;
     }
-    if (form.stops.length === 0) {
+    if (form.stops.length === 0 && !cargo && !form.hasPickups) {
       notify.error(getText('Agrega al menos una parada.', 'Add at least one stop.'));
       return;
     }
@@ -225,13 +233,16 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
       date: r.routeDate.slice(0, 10),
       vehicleId: r.vehicleId ?? '',
       driverId: r.driverId ?? '',
-      stops: [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).map((s) => s.customerId),
+      stops: sortedCustomerIds(full),
+      hasPickups: full.stops.some((s) => s.kind === 'pickup'),
     });
     setQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const sortedCustomerIds = (full: AdminRoute) => [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).map((s) => s.customerId);
+  // Las recogidas no tienen cliente: el API las conserva por su cuenta, aquí solo viajan los clientes.
+  const sortedCustomerIds = (full: AdminRoute) =>
+    [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).map((s) => s.customerId).filter((id): id is string => id !== null);
 
   // Cambia chofer y/o camión de una ruta que todavía no salió, directo desde la tarjeta. Las paradas se conservan.
   async function quickAssign(r: AdminRoute, patch: { driverId?: string | null; vehicleId?: string | null }) {
@@ -297,7 +308,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
   }
 
   function addressOf(s: RouteStop): string | null {
-    return s.customerAddress || byId.get(s.customerId)?.address || null;
+    return s.customerAddress || (s.customerId ? byId.get(s.customerId)?.address : null) || null;
   }
 
   function mapsUrl(s: RouteStop): string | null {
@@ -412,6 +423,10 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               </p>
             )}
 
+            {cargo && canEdit(r.status) && (
+              <RouteAnnouncementPanel slug={slug} routeId={r.id} zones={cargo.zones} brand={cargo.brand} notify={notify} />
+            )}
+
             {/* Cuadre: solo cuando la ruta ya salió */}
             {(r.status === 'in_progress' || r.status === 'completed') && (
               <div>
@@ -421,7 +436,8 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                 ) : rc === 'error' ? (
                   <p className="mt-1 text-xs text-red-600">{getText('No se pudo cargar el cuadre.', "Couldn't load the reconciliation.")}</p>
                 ) : (
-                  <dl className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+                  <>
+                  {!cargo && <dl className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
                     {[
                       [getText('Cargados', 'Loaded'), rc.loadedFull ?? '—'],
                       [getText('Entregados', 'Delivered'), rc.deliveredFull],
@@ -437,7 +453,17 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                         <dd className="mt-0.5 text-sm font-bold">{value}</dd>
                       </div>
                     ))}
-                  </dl>
+                  </dl>}
+                  {(cargo || hasPickups(rc)) && (
+                    <PickupReconciliation
+                      slug={slug}
+                      currency={currency}
+                      recon={rc}
+                      withTotals={!!cargo}
+                      confirm={{ notify, onChange: (next) => setRecon((prev) => ({ ...prev, [r.id]: next })) }}
+                    />
+                  )}
+                  </>
                 )}
               </div>
             )}
@@ -452,7 +478,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               ) : det === 'error' ? (
                 <p className="mt-1 text-xs text-red-600">{getText('No se pudieron cargar las paradas.', "Couldn't load the stops.")}</p>
               ) : stops.length === 0 ? (
-                <p className="mt-1 text-xs text-gray-500">{getText('Esta ruta no tiene paradas.', 'This route has no stops.')}</p>
+                <p className="mt-1 text-xs text-gray-500">{cargo ? getText('Todavía no tiene paradas. Créalas en Solicitudes.', 'No stops yet. Create them in Requests.') : getText('Esta ruta no tiene paradas.', 'This route has no stops.')}</p>
               ) : (
                 <ol className="mt-2 space-y-2">
                   {stops.map((s, i) => {
@@ -467,6 +493,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="break-words text-sm font-medium">{s.customerName}</p>
                             <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STOP_CHIP[s.status] ?? STOP_CHIP.pending}`}>{stopLabel[s.status] ?? s.status}</span>
+                            {s.pickupCode != null && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-semibold text-gray-700 dark:bg-neutral-800 dark:text-neutral-300">EMB-{s.pickupCode}</span>}
                           </div>
                           {addr ? (
                             <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-neutral-400">
@@ -554,6 +581,9 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
             </p>
           )}
 
+          {cargo ? (
+            <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Las paradas se crean en Solicitudes.', 'Stops are created in Requests.')}</p>
+          ) : (
           <div>
             <p className="text-sm font-semibold">
               {getText('Paradas', 'Stops')} ({form.stops.length})
@@ -590,6 +620,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               </ul>
             )}
           </div>
+          )}
 
           <div className="flex gap-2">
             <button type="button" onClick={() => { setForm(null); setQuery(''); }} disabled={saving} className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-neutral-700">

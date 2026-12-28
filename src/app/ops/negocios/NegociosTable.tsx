@@ -23,6 +23,8 @@ const TRIAL_BUSINESS_TYPES = [
   { value: 'creator', label: 'Autor' },
   // Sello editorial (Duende Ediciones): plantilla de autor con el catálogo de sus autores + panel del sello.
   { value: 'publisher', label: 'Sello editorial' },
+  // Compañía de envíos (módulo Embarques). Solo aquí: el registro público no la ofrece todavía.
+  { value: 'embarque', label: 'Embarques' },
 ] as const;
 
 function CreateTrialModal({

@@ -33,6 +33,7 @@ const GROWTH_PATHS: Record<string, string[]> = {
   professional: ['appointments', 'proposals', 'invoices', 'staff', 'workforce', 'metrics'],
   creator: ['board', 'metrics'],
   publisher: ['board', 'metrics'],
+  embarque: ['embarques', 'staff', 'workforce', 'metrics'],
 };
 const DEFAULT_GROWTH_PATH = ['orders', 'staff', 'workforce', 'metrics'];
 
@@ -49,6 +50,7 @@ const NEXT_STEP_REASONS: Record<string, { es: string; en: string }> = {
   proposals: { es: 'Manda propuestas que el cliente firma y acepta en línea.', en: 'Send proposals your client can sign and accept online.' },
   staff: { es: 'Suma a tu equipo y dales acceso al dashboard si hace falta.', en: 'Add your team and give them dashboard access if needed.' },
   workforce: { es: 'Controla horas de entrada/salida y calcula la nómina.', en: 'Track clock-in/out hours and calculate payroll.' },
+  embarques: { es: 'Recibe solicitudes de recogida por enlace y arma tus rutas en un solo lugar.', en: 'Take pickup requests by link and build your routes in one place.' },
   metrics: { es: 'Mide cuántas visitas y ventas está generando tu página.', en: 'Measure how many visits and sales your page is generating.' },
 };
 

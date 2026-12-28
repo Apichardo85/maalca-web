@@ -19,6 +19,7 @@ import {
   saveSheetSnapshot,
   type QueuedAction,
 } from '@/lib/offline-queue';
+import { PickupReconciliation, hasPickups } from '../../embarques/PickupReconciliation';
 import { DeliveryForm } from './DeliveryForm';
 
 interface Props {
@@ -571,6 +572,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
             <dt>{getText('Cobrado en efectivo', 'Cash collected')}</dt><dd className="text-right">{fmt.format(recon.collectedCash)}</dd>
             <dt>{getText('Cobrado por transferencia', 'Transfers collected')}</dt><dd className="text-right">{fmt.format(recon.collectedTransfer)}</dd>
           </dl>
+          {hasPickups(recon) && <PickupReconciliation slug={slug} currency={currency} recon={recon} withTotals={false} />}
         </section>
       )}
     </div>

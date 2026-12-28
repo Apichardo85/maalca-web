@@ -18,7 +18,8 @@ export interface RouteSummary {
 
 export interface RouteStop {
   id: string;
-  customerId: string;
+  /** null en una recogida (kind "pickup"): una solicitud de Embarques no crea cliente. */
+  customerId: string | null;
   customerName: string;
   customerPhone: string | null;
   customerAddress: string | null;
@@ -31,6 +32,11 @@ export interface RouteStop {
   departedAt?: string | null;
   customerLat?: number | null;
   customerLng?: number | null;
+  /** "pickup" = recogida de Embarques. Ausente en un API anterior a ese módulo. */
+  kind?: 'delivery' | 'pickup';
+  pickupRequestId?: string | null;
+  /** Número de la solicitud (4821); al cliente se le muestra como EMB-4821. */
+  pickupCode?: number | null;
 }
 
 export interface ContainerBalanceItem {
@@ -111,6 +117,27 @@ export interface Reconciliation {
   salesTotal: number;
   collectedCash: number;
   collectedTransfer: number;
+  /** Solo rutas con recogidas (Embarques). Ausentes en un API anterior a ese módulo. */
+  collectedAtDestination?: number;
+  collectedZelle?: number;
+  collectedCashApp?: number;
+  paymentsToConfirm?: number;
+  amountToConfirm?: number;
+  packagesDeclared?: number;
+  packagesCollected?: number;
+  pickupPayments?: PickupPayment[];
+}
+
+/** Cobro por Zelle o Cash App en una recogida: queda por confirmar hasta que el dueño lo ve en su cuenta. */
+export interface PickupPayment {
+  stopId: string;
+  displayCode: string;
+  senderName: string;
+  method: string;
+  amount: number;
+  reference: string | null;
+  proofPath: string | null;
+  confirmedAt: string | null;
 }
 
 export interface ProductLite {

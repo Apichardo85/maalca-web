@@ -28,6 +28,7 @@ export const NOTIFICATION_MODULE_ROUTES: Record<string, string | string[]> = {
   inscripciones: 'signup',
   'price-lists': 'member_request',
   soporte: 'support',
+  embarques: 'pickup_request',
 };
 
 const typesForModule = (seg: string): string[] => {
