@@ -352,7 +352,14 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
     setActingOn(id);
     try {
       const res = await fetch(`/api/space/${slug}/proposals/${id}/send`, { method: 'POST' });
-      if (!res.ok) throw new Error('send failed');
+      if (!res.ok) {
+        // 409: el API explica por qué no se puede enviar (ej. la fecha de vencimiento ya pasó).
+        const data = await res.json().catch(() => null);
+        toast.error(
+          (res.status === 409 && data?.error?.message) || getText('No se pudo enviar. Intenta de nuevo.', "Couldn't send it. Try again."),
+        );
+        return;
+      }
       await refetch();
       toast.success(getText('Propuesta enviada — copia el link para mandarlo.', 'Proposal sent — copy the link to share it.'));
     } catch {
