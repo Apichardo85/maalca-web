@@ -124,8 +124,8 @@ export function PublicProposalContent({ token, initial }: { token: string; initi
               <thead>
                 <tr className={`border-b border-gray-200 text-left text-[11px] uppercase tracking-wide dark:border-neutral-800 ${muted}`}>
                   <th className="py-2 pr-2 font-semibold">{t('Descripción', 'Description')}</th>
-                  <th className="py-2 px-2 text-right font-semibold">{t('Cant.', 'Qty')}</th>
-                  <th className="py-2 px-2 text-right font-semibold">{t('Precio', 'Price')}</th>
+                  <th className="hidden py-2 px-2 text-right font-semibold sm:table-cell">{t('Cant.', 'Qty')}</th>
+                  <th className="hidden py-2 px-2 text-right font-semibold sm:table-cell">{t('Precio', 'Price')}</th>
                   <th className="py-2 pl-2 text-right font-semibold">Total</th>
                 </tr>
               </thead>
@@ -134,10 +134,12 @@ export function PublicProposalContent({ token, initial }: { token: string; initi
                   <tr key={i} className="border-b border-gray-100 align-top text-gray-700 dark:border-neutral-800 dark:text-neutral-200">
                     <td className="py-2 pr-2">
                       {l.description}
+                      {/* En el teléfono no caben cuatro columnas: cantidad y precio van bajo la descripción. */}
+                      <span className={`block text-xs tabular-nums sm:hidden ${muted}`}>{x.qty.format(l.quantity)} × {x.money(l.unitPrice)}</span>
                       {(l.discountPercent > 0 || l.taxRate > 0) && <span className={`block text-[11px] ${muted}`}>{x.lineNote(l)}</span>}
                     </td>
-                    <td className="py-2 px-2 text-right tabular-nums">{x.qty.format(l.quantity)}</td>
-                    <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">{x.money(l.unitPrice)}</td>
+                    <td className="hidden py-2 px-2 text-right tabular-nums sm:table-cell">{x.qty.format(l.quantity)}</td>
+                    <td className="hidden py-2 px-2 text-right tabular-nums whitespace-nowrap sm:table-cell">{x.money(l.unitPrice)}</td>
                     <td className="py-2 pl-2 text-right tabular-nums whitespace-nowrap">{x.money(l.lineTotal)}</td>
                   </tr>
                 ))}
@@ -198,7 +200,7 @@ export function PublicProposalContent({ token, initial }: { token: string; initi
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={t('Escribe tu nombre completo para aceptar', 'Type your full name to accept')}
+              placeholder={t('Tu nombre completo', 'Your full name')}
               className="w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2.5 text-sm"
             />
             {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
