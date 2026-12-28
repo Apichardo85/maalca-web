@@ -106,9 +106,18 @@ export function NotificationsProvider({ slug, children }: { slug: string; childr
   const [unread, setUnread] = useState(0);
   const [unreadByType, setUnreadByType] = useState<Record<string, number>>({});
   const [push, setPush] = useState<PushState>('unsupported');
+  // Bandeja de Solicitudes: lo que de verdad espera respuesta (cotizaciones nuevas + miembros pendientes), no avisos
+  // sin leer. Un API anterior o un negocio sin el módulo responde error y queda en 0.
+  const [inboxPending, setInboxPending] = useState(0);
   const prevOrderUnread = useRef<number | null>(null);
 
   const refresh = useCallback(async () => {
+    fetch(`/api/space/${slug}/inbox/counts`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c: { quoteRequests?: number; memberRequests?: number } | null) => {
+        if (c) setInboxPending((c.quoteRequests ?? 0) + (c.memberRequests ?? 0));
+      })
+      .catch(() => { /* se reintenta en el siguiente ciclo */ });
     try {
       const res = await fetch(`/api/space/${slug}/notifications?take=20`, { cache: 'no-store' });
       if (!res.ok) return;
@@ -224,8 +233,9 @@ export function NotificationsProvider({ slug, children }: { slug: string; childr
 
   const badgeForHref = useCallback((href: string) => {
     const seg = href.replace(`/space/${slug}/`, '').split('/')[0];
+    if (seg === 'solicitudes') return inboxPending;
     return typesForModule(seg).reduce((n, type) => n + (unreadByType[type] ?? 0), 0);
-  }, [slug, unreadByType]);
+  }, [slug, unreadByType, inboxPending]);
 
   const value = useMemo<Ctx>(
     () => ({ unread, unreadByType, items, badgeForHref, markRead, refresh, push, enablePush, disablePush }),

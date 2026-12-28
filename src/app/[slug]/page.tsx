@@ -380,6 +380,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           mealPeriodHours: affiliate.mealPeriodHours ?? null,
           categoryTranslations: affiliate.categoryTranslations ?? null,
           currency: (affiliate.currency as 'USD' | 'DOP' | undefined) ?? 'USD',
+          country: (affiliate as typeof affiliate & { country?: string | null }).country ?? null,
           galleryImages: affiliate.galleryImages ?? null,
           communityMetrics,
           causas,

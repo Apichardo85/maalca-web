@@ -782,10 +782,10 @@ export function RestaurantTemplate({
                         <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: isOnSale(item) ? TERRACOTA : CAFE }}>
                           {isOnSale(item) && (
                             <s style={{ fontSize: '11px', fontWeight: 500, color: MUTED, marginRight: '5px' }}>
-                              {formatPrice(item.compareAtPrice as number, business.currency)}
+                              {formatPrice(item.compareAtPrice as number, business.currency, business.country)}
                             </s>
                           )}
-                          {formatPrice(item.price, business.currency)}
+                          {formatPrice(item.price, business.currency, business.country)}
                         </p>
                       ) : (
                         <span />
@@ -849,8 +849,8 @@ export function RestaurantTemplate({
                 onClose={() => setHlOpenId(null)}
                 name={hlName}
                 description={language === 'en' && hl.descriptionEn ? hl.descriptionEn : hl.description}
-                priceLabel={hl.price != null ? formatPrice(hl.price, business.currency) : null}
-                compareAtLabel={isOnSale(hl) ? formatPrice(hl.compareAtPrice as number, business.currency) : null}
+                priceLabel={hl.price != null ? formatPrice(hl.price, business.currency, business.country) : null}
+                compareAtLabel={isOnSale(hl) ? formatPrice(hl.compareAtPrice as number, business.currency, business.country) : null}
                 imageUrl={hl.imageUrl ?? hl.image_url}
                 images={hl.images}
                 category={categoryLabel(hl.category, language, business.categoryTranslations)}
@@ -1081,7 +1081,7 @@ export function RestaurantTemplate({
                           image: item.imageUrl ?? item.image_url ?? undefined,
                         })}
                         onRemove={() => removeFromCart(item.id)}
-                        currency={business.currency}
+                        currency={business.currency} country={business.country}
                         unavailableLabel={unavailableLabel(item)}
                       />
                     );
@@ -1113,7 +1113,7 @@ export function RestaurantTemplate({
                     image: item.imageUrl ?? item.image_url ?? undefined,
                   })}
                   onRemove={() => removeFromCart(item.id)}
-                  currency={business.currency}
+                  currency={business.currency} country={business.country}
                   unavailableLabel={unavailableLabel(item)}
                 />
               );
@@ -1177,7 +1177,7 @@ export function RestaurantTemplate({
       />
 
       {/* Barra de pedido + navegación inferior (móvil): reemplazan al botón flotante genérico. */}
-      <PublicCartBar count={cartCount} total={cartTotal} currency={business.currency} accent={accent} onAccent="var(--rt-on-accent, #ffffff)" inkSurface={INK_SURFACE} hidden={cartOpen} onOpen={() => setCartOpen(true)} getText={getText} />
+      <PublicCartBar count={cartCount} total={cartTotal} currency={business.currency} country={business.country} accent={accent} onAccent="var(--rt-on-accent, #ffffff)" inkSurface={INK_SURFACE} hidden={cartOpen} onOpen={() => setCartOpen(true)} getText={getText} />
       <PublicBottomNav cartCount={cartCount} accent={accent} onAccent="var(--rt-on-accent, #ffffff)" surface={SURFACE} border="var(--rt-border, #e8ddc9)" muted={MUTED} ink={CAFE} onOpenCart={() => setCartOpen(true)} getText={getText} />
       <div className="@public-sm:hidden" aria-hidden style={{ height: 'calc(64px + env(safe-area-inset-bottom, 0px))' }} />
     </div>
@@ -1456,6 +1456,7 @@ function MenuCard({
   onAdd,
   onRemove,
   currency,
+  country,
   unavailableLabel,
   categoryTranslations,
   shareUrl,
@@ -1472,6 +1473,7 @@ function MenuCard({
   onAdd: () => void;
   onRemove: () => void;
   currency?: 'USD' | 'DOP';
+  country?: string | null;
 }) {
   const imageUrl = item.imageUrl ?? item.image_url;
   const description = language === 'en' && item.descriptionEn ? item.descriptionEn : item.description;
@@ -1625,10 +1627,10 @@ function MenuCard({
             <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: onSale ? TERRACOTA : CAFE, lineHeight: 1.2 }}>
               {onSale && (
                 <s style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: MUTED }}>
-                  {formatPrice(item.compareAtPrice as number, currency)}
+                  {formatPrice(item.compareAtPrice as number, currency, country)}
                 </s>
               )}
-              {formatPrice(item.price, currency)}
+              {formatPrice(item.price, currency, country)}
             </p>
           ) : (
             <span />
@@ -1730,8 +1732,8 @@ function MenuCard({
       onClose={() => setDetailOpen(false)}
       name={displayName}
       description={description}
-      priceLabel={item.price != null ? formatPrice(item.price, currency) : null}
-      compareAtLabel={onSale ? formatPrice(item.compareAtPrice as number, currency) : null}
+      priceLabel={item.price != null ? formatPrice(item.price, currency, country) : null}
+      compareAtLabel={onSale ? formatPrice(item.compareAtPrice as number, currency, country) : null}
       imageUrl={imageUrl}
       images={item.images}
       shareUrl={shareUrl}

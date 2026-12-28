@@ -7,7 +7,8 @@ import { useToast } from '@/hooks/useToast';
 import { CustomerPicker } from '@/components/ui/CustomerPicker';
 import { Toast } from '@/components/ui/Toast';
 import { buildInvoiceLink } from '@/lib/invoice-link';
-import { downloadBrandedPdf } from '@/lib/pdf/document';
+import { formatMoney } from '@/lib/currency';
+import { downloadProposalPdf, type ProposalDocument } from '@/lib/proposal-document';
 import { ProposalLinesEditor, linesPayload, linesTotals, type CatalogOption, type ProposalLineDraft } from './ProposalLinesEditor';
 
 export interface ProposalItemRow {
@@ -31,7 +32,7 @@ export interface ProposalRow {
   description: string | null;
   amount: number;
   currency: string;
-  status: 'Draft' | 'Sent' | 'Accepted' | 'Expired';
+  status: 'Draft' | 'Sent' | 'Accepted' | 'Expired' | 'Declined';
   token: string;
   sentAt: string | null;
   acceptedAt: string | null;
@@ -49,6 +50,23 @@ export interface ProposalRow {
   subtotal?: number | null;
   tax?: number | null;
   items?: ProposalItemRow[] | null;
+  /** Notas internas (no las ve el cliente). En una solicitud de la tienda traen el mensaje del cliente. */
+  notes?: string | null;
+  /** Persona de contacto, aparte de la empresa (customerName). */
+  contactName?: string | null;
+  /** Condiciones de esta propuesta. */
+  terms?: string | null;
+  /** Nombre del impuesto en el documento ("ITBIS"). */
+  taxLabel?: string | null;
+}
+
+/** GET /api/affiliates/{id}/proposal-settings. tax es de solo lectura (se configura en Facturación). */
+export interface ProposalSettings {
+  validityDays: number | null;
+  terms: string | null;
+  tax: { mode: 'added' | 'included' | 'sales_tax' | 'none'; rate: number; label: string | null };
+  country: string | null;
+  language: string;
 }
 
 interface CustomerOption {
@@ -72,6 +90,12 @@ interface Props {
   catalogLinksStock: boolean;
   /** % de impuesto del negocio (Configuración > Impuestos), valor inicial de cada línea nueva. */
   defaultTaxRate: number;
+  /** País del negocio: con USD fuera de EE. UU. los montos salen "US$". */
+  country?: string | null;
+  /** Vigencia, condiciones e impuesto de documentos. Null con un API anterior. */
+  settings?: ProposalSettings | null;
+  /** Bandeja de Solicitudes: solo las pedidas desde la tienda y sin el encabezado de la página. */
+  sourceFilter?: 'store_request';
 }
 
 const STATUS_STYLES: Record<ProposalRow['status'], string> = {
@@ -79,25 +103,44 @@ const STATUS_STYLES: Record<ProposalRow['status'], string> = {
   Sent: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
   Accepted: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
   Expired: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
+  Declined: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
 };
 
 const STATUS_LABELS: Record<ProposalRow['status'], { es: string; en: string }> = {
   Draft: { es: 'Borrador', en: 'Draft' },
   Sent: { es: 'Enviada', en: 'Sent' },
   Accepted: { es: 'Aceptada', en: 'Accepted' },
-  Expired: { es: 'Expirada', en: 'Expired' },
+  Expired: { es: 'Vencida', en: 'Expired' },
+  Declined: { es: 'Rechazada', en: 'Declined' },
 };
+
+/** Estado que se muestra: una enviada con la vigencia vencida se ve Vencida aunque nadie la haya abierto. */
+function shownStatus(p: ProposalRow): ProposalRow['status'] {
+  return p.status === 'Sent' && p.expiresAt && new Date(p.expiresAt).getTime() < Date.now() ? 'Expired' : p.status;
+}
+
+/** yyyy-mm-dd de hoy + días, para el <input type="date"> de vigencia. */
+function todayPlus(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 // Propuestas de servicio — el cliente abre un link público, escribe su nombre y acepta. No es
 // una firma dibujada/certificada a propósito: coincide con la simplicidad ya usada en
 // booking/reservas/checkout público de este proyecto. Ver Proposal.cs en maalca-api.
 const NEW_CUSTOMER = '__new__';
 
-export function ProposalsContent({ slug, currency, initialProposals, customers, business, catalog, catalogLinksStock, defaultTaxRate }: Props) {
+export function ProposalsContent({ slug, currency, initialProposals, customers, catalog, catalogLinksStock, defaultTaxRate, country = null, settings: initialSettings = null, sourceFilter }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const toast = useToast();
-  const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
+  const fmt = { format: (n: number, cur: string = currency) => formatMoney(n, cur, language, country) };
+  const [settings, setSettings] = useState<ProposalSettings | null>(initialSettings);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsDraft, setSettingsDraft] = useState({ validityDays: initialSettings?.validityDays ? String(initialSettings.validityDays) : '', terms: initialSettings?.terms ?? '' });
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const [proposals, setProposals] = useState<ProposalRow[]>(initialProposals);
   const [showForm, setShowForm] = useState(false);
@@ -109,6 +152,8 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
+  const [contactName, setContactName] = useState('');
+  const [terms, setTerms] = useState('');
   const [saving, setSaving] = useState(false);
   const [actingOn, setActingOn] = useState<string | null>(null);
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
@@ -142,6 +187,8 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
     setDescription('');
     setAmount('');
     setExpiresAt('');
+    setContactName('');
+    setTerms('');
     setAttachmentUrl(null);
     setAttachmentName(null);
     setLines([]);
@@ -149,8 +196,40 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
   }
 
   function toggleForm() {
-    if (showForm) resetForm();
+    if (showForm) {
+      resetForm();
+    } else {
+      // Propuesta nueva: vigencia y condiciones por defecto del negocio, editables.
+      if (settings?.validityDays) setExpiresAt(todayPlus(settings.validityDays));
+      if (settings?.terms) setTerms(settings.terms);
+    }
     setShowForm((v) => !v);
+  }
+
+  async function saveSettings() {
+    const days = settingsDraft.validityDays.trim() === '' ? null : Number(settingsDraft.validityDays);
+    if (days !== null && (!Number.isInteger(days) || days < 1 || days > 365)) {
+      toast.error(getText('La vigencia va de 1 a 365 días.', 'Validity goes from 1 to 365 days.'));
+      return;
+    }
+    setSavingSettings(true);
+    try {
+      const res = await fetch(`/api/space/${slug}/proposal-settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ validityDays: days, terms: settingsDraft.terms.trim() || null }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error?.message ?? '');
+      setSettings(data);
+      setSettingsOpen(false);
+      toast.success(getText('Ajustes guardados. Aplican a las propuestas nuevas.', 'Settings saved. They apply to new proposals.'));
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : '';
+      toast.error(msg || getText('No se pudo guardar. Intenta de nuevo.', "Couldn't save it. Try again."));
+    } finally {
+      setSavingSettings(false);
+    }
   }
 
   // Cotización con líneas: el total sale de las líneas (el API lo recalcula igual). Sin líneas: monto plano de siempre.
@@ -170,6 +249,10 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
           customerPhone: phone.trim() || null,
           title: title.trim(),
           description: description.trim() || null,
+          // "" al editar = lo borró; el API trata null como "no lo tocó".
+          contactName: contactName.trim() || (editingId ? '' : null),
+          terms: terms.trim() || (editingId ? '' : null),
+          taxLabel: payload.some((l) => Number(l.taxRate) > 0) ? settings?.tax.label ?? null : null,
           amount: payload.length > 0 ? linesTotal : Number(amount),
           currency,
           expiresAt: expiresAt || null,
@@ -205,6 +288,8 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
     setDescription(p.description ?? '');
     setAmount(p.items && p.items.length > 0 ? '' : String(p.amount));
     setExpiresAt(p.expiresAt ? p.expiresAt.slice(0, 10) : '');
+    setContactName(p.contactName ?? '');
+    setTerms(p.terms ?? '');
     setAttachmentUrl(p.attachmentUrl);
     setAttachmentName(p.attachmentName);
     setLines(
@@ -310,35 +395,17 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
   // duplicado con InvoicesContent/PublicProposalContent; el criterio de "misma vista que la
   // publica" (tarea #337) se mantiene, solo cambia quien dibuja.
   async function handleDownloadPdf(p: ProposalRow) {
-    const pFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: p.currency });
-
-    await downloadBrandedPdf({
-      brand: { name: business.name, logoUrl: business.logoUrl, primaryColor: business.primaryColor },
-      documentTitle: p.title,
-      counterpartLabel: 'Cliente',
-      counterpartName: p.customerName,
-      metaLines: [`Emitida el ${fmtDate(p.createdAt)}`],
-      description: p.description ?? undefined,
-      items: (p.items ?? []).map((i) => ({ description: i.description, quantity: i.quantity, total: pFmt.format(i.lineTotal) })),
-      subtotalLines:
-        p.items && p.items.length > 0 && p.subtotal != null
-          ? [
-              { label: 'Subtotal', value: pFmt.format(p.subtotal) },
-              { label: 'Impuestos', value: pFmt.format(p.tax ?? 0) },
-            ]
-          : undefined,
-      amountValue: pFmt.format(p.amount),
-      status:
-        p.status === 'Accepted' && p.acceptedByName
-          ? {
-              label: 'Propuesta aceptada ✓',
-              tone: 'success',
-              note: `Firmado por ${p.acceptedByName}${p.acceptedAt ? ` · ${fmtDate(p.acceptedAt)}` : ''}`,
-            }
-          : undefined,
-      attachmentUrl: p.attachmentUrl ?? undefined,
-      filename: `propuesta-${p.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
-    });
+    // Mismo documento que ve y descarga el cliente: se arma desde la respuesta pública por el token (partes con RNC,
+    // impuesto con su nombre, condiciones), así el PDF del panel y el público no pueden diferir.
+    try {
+      const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
+      const res = await fetch(`${API_BASE}/api/public/proposals/${p.token}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('load failed');
+      const doc: ProposalDocument = await res.json();
+      await downloadProposalPdf(doc, language === 'en' ? 'en' : 'es');
+    } catch {
+      toast.error(getText('No se pudo generar el PDF. Intenta de nuevo.', "Couldn't build the PDF. Try again."));
+    }
   }
 
   function copyLink(token: string) {
@@ -348,6 +415,15 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
       () => toast.error(getText('No se pudo copiar el link.', "Couldn't copy the link.")),
     );
   }
+
+  // Tiempo sin responder de una solicitud nueva ("3 h", "2 d").
+  const waiting = (iso: string) => {
+    const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (mins < 60) return getText(`hace ${mins} min`, `${mins} min ago`);
+    const h = Math.round(mins / 60);
+    if (h < 48) return getText(`hace ${h} h`, `${h} h ago`);
+    return getText(`hace ${Math.round(h / 24)} d`, `${Math.round(h / 24)} d ago`);
+  };
 
   const fmtDate = (iso: string) =>
     new Date(iso).toLocaleDateString(language === 'es' ? 'es-DO' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -363,15 +439,17 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
   const q = query.trim().toLowerCase();
   const matchesQuery = (p: ProposalRow) =>
     !q || p.title.toLowerCase().includes(q) || p.customerName.toLowerCase().includes(q) || (p.customerEmail ?? '').toLowerCase().includes(q);
-  const searched = proposals.filter(matchesQuery);
-  const statusCount = (st: ProposalRow['status']) => searched.filter((p) => p.status === st).length;
-  const visible = searched.filter((p) => statusFilter === 'all' || p.status === statusFilter);
-  const active = visible.filter((p) => p.status !== 'Accepted' && p.status !== 'Expired');
-  const resolved = visible.filter((p) => p.status === 'Accepted' || p.status === 'Expired');
+  const base = sourceFilter ? proposals.filter((p) => p.source === sourceFilter) : proposals;
+  const searched = base.filter(matchesQuery);
+  const statusCount = (st: ProposalRow['status']) => searched.filter((p) => shownStatus(p) === st).length;
+  const visible = searched.filter((p) => statusFilter === 'all' || shownStatus(p) === statusFilter);
+  const isResolved = (p: ProposalRow) => ['Accepted', 'Expired', 'Declined'].includes(shownStatus(p));
+  const active = visible.filter((p) => !isResolved(p));
+  const resolved = visible.filter(isResolved);
   const filtering = statusFilter !== 'all' || q !== '';
-  // Pendiente = borradores + enviadas, agrupado por moneda (cada fila trae la suya).
-  const pendingByCurrency = proposals
-    .filter((p) => p.status === 'Draft' || p.status === 'Sent')
+  // Pendiente de aceptar = enviadas y vigentes (un borrador todavía no lo ve el cliente), por moneda.
+  const pendingByCurrency = base
+    .filter((p) => shownStatus(p) === 'Sent')
     .reduce<Record<string, number>>((acc, p) => {
       acc[p.currency] = (acc[p.currency] ?? 0) + p.amount;
       return acc;
@@ -379,9 +457,10 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
   const pendingEntries = Object.entries(pendingByCurrency);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-neutral-950 text-gray-900 dark:text-white">
+    <div className={sourceFilter ? "" : "min-h-screen bg-gray-50 dark:bg-neutral-950 text-gray-900 dark:text-white"}>
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
-      <div className="px-6 py-8 max-w-3xl mx-auto">
+      <div className={sourceFilter ? 'max-w-3xl' : 'px-6 py-8 max-w-3xl mx-auto'}>
+        {!sourceFilter && (
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-widest font-semibold text-gray-400 dark:text-neutral-500">
@@ -401,6 +480,72 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Nueva', '+ New')}
           </button>
         </div>
+        )}
+
+        {!sourceFilter && settings && (
+          <div className="mt-4 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-3">
+            <button type="button" onClick={() => setSettingsOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 text-left">
+              <span>
+                <span className="block text-sm font-semibold">{getText('Ajustes de propuestas', 'Proposal settings')}</span>
+                <span className="block text-xs text-gray-500 dark:text-neutral-400">
+                  {[
+                    settings.validityDays ? getText(`Válidas ${settings.validityDays} días`, `Valid ${settings.validityDays} days`) : getText('Sin vigencia por defecto', 'No default validity'),
+                    settings.terms ? getText('con condiciones', 'with terms') : getText('sin condiciones', 'no terms'),
+                    settings.tax.mode === 'none'
+                      ? getText('sin impuesto', 'no tax')
+                      : settings.tax.mode === 'included'
+                        ? `${settings.tax.label ?? ''}`
+                        : `${settings.tax.label ?? getText('Impuesto', 'Tax')} ${settings.tax.rate} %`,
+                  ].join(' · ')}
+                </span>
+              </span>
+              <span className="text-xs font-semibold text-brand-primary">{settingsOpen ? getText('Cerrar', 'Close') : getText('Editar', 'Edit')}</span>
+            </button>
+            {settingsOpen && (
+              <div className="mt-3 space-y-3 border-t border-gray-100 pt-3 dark:border-neutral-800">
+                <div>
+                  <label className="text-xs text-gray-500 dark:text-neutral-400">{getText('Vigencia por defecto (días)', 'Default validity (days)')}</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={settingsDraft.validityDays}
+                    onChange={(e) => setSettingsDraft({ ...settingsDraft, validityDays: e.target.value })}
+                    placeholder={getText('Ej. 15. Vacío = sin vigencia', 'E.g. 15. Empty = no validity')}
+                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-gray-500 dark:text-neutral-400">{getText('Condiciones por defecto', 'Default terms')}</label>
+                  <textarea
+                    value={settingsDraft.terms}
+                    onChange={(e) => setSettingsDraft({ ...settingsDraft, terms: e.target.value })}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder={getText('Ej. Pago a 30 días. Entrega en 48 h en Santo Domingo.', 'E.g. Net 30. Delivery within 48 h.')}
+                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
+                  />
+                </div>
+                <p className="text-xs text-gray-500 dark:text-neutral-400">
+                  {getText(
+                    'El impuesto de las cotizaciones sale de Facturación y plan > Cobros e impuestos (ITBIS). Si no está configurado ahí, se usa el impuesto de venta de la tienda.',
+                    'The quote tax comes from Billing & plan > Collections and taxes. If it is not set there, the store sales tax is used.',
+                  )}{' '}
+                  <Link href={`/space/${slug}/settings`} className="font-semibold text-brand-primary hover:underline">{getText('Ir a Facturación', 'Go to Billing')}</Link>
+                </p>
+                <button
+                  type="button"
+                  onClick={saveSettings}
+                  disabled={savingSettings}
+                  className="rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                  style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                >
+                  {savingSettings ? getText('Guardando…', 'Saving…') : getText('Guardar ajustes', 'Save settings')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {showForm && (
           <div className="mt-4 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 space-y-3">
@@ -427,10 +572,17 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={getText('Nombre completo', 'Full name')}
+                placeholder={getText('Nombre completo o empresa', 'Full name or company')}
                 className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
               />
             </div>
+            <input
+              value={contactName}
+              onChange={(e) => setContactName(e.target.value)}
+              maxLength={200}
+              placeholder={getText('Persona de contacto (opcional, si el cliente es una empresa)', 'Contact person (optional, if the customer is a company)')}
+              className="w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
+            />
             <div className="flex gap-3">
               <input
                 value={email}
@@ -497,6 +649,19 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
             </div>
             <div>
               <label className="text-xs text-gray-500 dark:text-neutral-400">
+                {getText('Condiciones (opcional)', 'Terms (optional)')}
+              </label>
+              <textarea
+                value={terms}
+                onChange={(e) => setTerms(e.target.value)}
+                rows={2}
+                maxLength={2000}
+                placeholder={getText('Pago, entrega, garantía… El cliente las ve antes de aceptar.', 'Payment, delivery, warranty… The customer sees them before accepting.')}
+                className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-gray-500 dark:text-neutral-400">
                 {getText('Documento adjunto (opcional)', 'Attached document (optional)')}
               </label>
               {attachmentUrl ? (
@@ -540,14 +705,14 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
           </div>
         )}
 
-        {proposals.length > 0 && (
+        {base.length > 0 && (
           <div className="mt-6 space-y-3">
             {pendingEntries.length > 0 && (
               <p className="text-sm text-gray-500 dark:text-neutral-400">
                 {getText('Pendiente de aceptar', 'Pending acceptance')}:{' '}
                 <span className="font-semibold text-gray-900 dark:text-white">
                   {pendingEntries
-                    .map(([cur, total]) => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).format(total))
+                    .map(([cur, total]) => fmt.format(total, cur))
                     .join(' + ')}
                 </span>
               </p>
@@ -585,8 +750,10 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
             <p className="text-sm text-gray-400 dark:text-neutral-500">
               {filtering
                 ? getText('Ninguna propuesta coincide con los filtros.', 'No proposals match the filters.')
-                : proposals.length === 0
-                  ? getText('Todavía no has creado propuestas.', "You haven't created any proposals yet.")
+                : base.length === 0
+                  ? sourceFilter
+                    ? getText('Todavía no hay solicitudes de cotización desde la tienda.', 'No quote requests from the store yet.')
+                    : getText('Todavía no has creado propuestas.', "You haven't created any proposals yet.")
                   : getText('No hay propuestas activas.', 'No active proposals.')}
               {filtering && (
                 <button
@@ -610,21 +777,33 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[p.status]}`}>
-                      {STATUS_LABELS[p.status][language]}
-                    </span>
-                    {p.source === 'store_request' && (
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    {p.source === 'store_request' && p.status === 'Draft' ? (
+                      // Solicitud de la tienda sin responder: "Nueva" con el tiempo que lleva esperando.
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        {getText('Nueva', 'New')} · {waiting(p.createdAt)}
+                      </span>
+                    ) : (
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[shownStatus(p)]}`}>
+                        {p.source === 'store_request' && p.status === 'Sent' ? getText('Respondida', 'Answered') : STATUS_LABELS[shownStatus(p)][language]}
+                      </span>
+                    )}
+                    {p.source === 'store_request' && p.status !== 'Draft' && (
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
                         {getText('Desde la tienda', 'From the store')}
                       </span>
                     )}
                     <p className="truncate text-sm font-semibold">{p.title}</p>
                   </div>
                   <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
-                    {p.customerName} · {fmt.format(p.amount)}
+                    {p.customerName}{p.contactName ? ` (${p.contactName})` : ''} · {fmt.format(p.amount, p.currency)}
                     {p.items && p.items.length > 0 ? ` · ${p.items.length} ${getText(p.items.length === 1 ? 'línea' : 'líneas', p.items.length === 1 ? 'line' : 'lines')}` : ''}
-                    {p.expiresAt ? ` · ${getText('expira', 'expires')} ${fmtDateOnly(p.expiresAt)}` : ''}
+                    {p.expiresAt ? ` · ${getText('vence', 'expires')} ${fmtDateOnly(p.expiresAt)}` : ''}
                   </p>
+                  {p.notes && (
+                    <p className="mt-1 whitespace-pre-line rounded-lg bg-gray-50 px-2 py-1 text-xs text-gray-600 dark:bg-neutral-800/60 dark:text-neutral-300">
+                      <span className="font-semibold">{getText('Notas internas', 'Internal notes')}:</span> {p.notes}
+                    </p>
+                  )}
                   {p.attachmentUrl && (
                     <a
                       href={p.attachmentUrl}
@@ -701,7 +880,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{p.title}</p>
                     <p className="text-xs text-gray-400 dark:text-neutral-500">
-                      {p.customerName} · {fmt.format(p.amount)}
+                      {p.customerName} · {fmt.format(p.amount, p.currency)}
                       {p.status === 'Accepted' && p.acceptedByName ? ` · ${getText('firmado por', 'signed by')} ${p.acceptedByName}` : ''}
                     </p>
                     {p.attachmentUrl && (
@@ -741,8 +920,8 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     >
                       PDF
                     </button>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[p.status]}`}>
-                      {STATUS_LABELS[p.status][language]}
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[shownStatus(p)]}`}>
+                      {STATUS_LABELS[shownStatus(p)][language]}
                     </span>
                   </div>
                 </div>

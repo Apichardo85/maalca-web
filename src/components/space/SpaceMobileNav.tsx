@@ -141,6 +141,11 @@ export function SpaceMobileNav({
     { label: getText('Contador', 'Counter'), icon: '🧮', href: `/space/${slug}/contador`, token: 'servicelog' },
     { label: getText('Registro de servicios', 'Service log'), icon: '📒', href: `/space/${slug}/servicios`, token: 'servicelog' },
     { label: getText('Propuestas', 'Proposals'), icon: '✍️', href: `/space/${slug}/proposals`, token: 'proposals' },
+    // Bandeja de Solicitudes (cotizaciones de la tienda + miembros por aprobar): sin token propio, sale con Propuestas o
+    // con Listas de precio. El número es lo que espera respuesta (ver NotificationsProvider).
+    ...(activeModules?.some((m) => m === 'proposals' || m === 'pricelists')
+      ? [{ label: getText('Solicitudes', 'Requests'), icon: '📥', href: `/space/${slug}/solicitudes` }]
+      : []),
     { label: getText('Pantalla', 'Screen'), icon: '📺', href: `/space/${slug}/board`, token: 'board' },
     // Equipo (Personal + Equipo unificados) — mismo criterio que SpaceSidebar.tsx.
     { label: getText('Equipo', 'Team'), icon: '👥', href: `/space/${slug}/equipo`, token: 'staff' },

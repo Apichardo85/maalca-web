@@ -3,7 +3,9 @@
 // Hoja "Mi cuenta" de la tienda pública: iniciar sesión (Google o enlace por correo), pedir membresía (miembro /
 // mayorista), ver el estado de la solicitud y "Mis pedidos". Los colores llegan de la plantilla (marca del negocio).
 import { useEffect, useState } from 'react';
-import { isValidPhone, isValidTaxId, legacySignupFields, taxIdLabel, type StoreOrderSummary, type UseStoreAccount } from '@/lib/store-account';
+import { isValidPhone, isValidTaxId, legacySignupFields, taxIdLabel, type StoreOrderSummary, type StoreQuoteSummary, type UseStoreAccount } from '@/lib/store-account';
+import { formatMoney } from '@/lib/currency';
+import { StoreQuotesList } from './StoreQuotesList';
 
 interface Props {
   open: boolean;
@@ -19,6 +21,8 @@ interface Props {
   surface: string;
   border: string;
   currency?: string;
+  /** País del negocio: con USD fuera de EE. UU. los montos salen "US$". */
+  country?: string | null;
   /** Negocio con reparto. Solo cuenta si el API no manda me.signupFields (API anterior): entonces aplica la regla de siempre. */
   deliveryRoutes?: boolean;
   /** "Repetir pedido": la plantilla vuelve a cargar sus líneas en el carrito. Ausente = sin el botón. */
@@ -35,7 +39,7 @@ const STATUS_LABEL: Record<string, { es: string; en: string }> = {
 };
 
 export function StoreAccountSheet({
-  open, onClose, account, businessName, getText, language, accent, onAccent, ink, muted, surface, border, currency = 'USD', deliveryRoutes = false, onReorder,
+  open, onClose, account, businessName, getText, language, accent, onAccent, ink, muted, surface, border, currency = 'USD', country = null, deliveryRoutes = false, onReorder,
 }: Props) {
   const { me, token, email } = account;
   // Qué pide el registro: lo que configuró el dueño (o la regla de siempre si no lo configuró).
@@ -74,13 +78,14 @@ export function StoreAccountSheet({
     );
   }
   const [orders, setOrders] = useState<StoreOrderSummary[] | null>(null);
+  const [quotes, setQuotes] = useState<StoreQuoteSummary[]>([]);
   // Con Google el nombre ya viene en la sesión: se prellena (sigue editable) para no pedirlo dos veces.
   useEffect(() => {
     if (account.fullName && (me?.status === 'none' || me?.status === 'rejected')) {
       setForm((f) => (f.name ? f : { ...f, name: account.fullName! }));
     }
   }, [account.fullName, me?.status]);
-  const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
+  const fmt = { format: (n: number) => formatMoney(n, currency, language, country) };
 
   useEffect(() => {
     if (!open) return;
@@ -93,6 +98,7 @@ export function StoreAccountSheet({
   useEffect(() => {
     if (!open || !token || !me || me.status === 'unavailable') return;
     account.loadOrders().then(setOrders).catch(() => setOrders([]));
+    account.loadQuotes().then(setQuotes).catch(() => setQuotes([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, token, me?.status]);
 
@@ -300,6 +306,13 @@ export function StoreAccountSheet({
             )}
 
             {error && <p style={{ margin: '10px 0 0', fontSize: 12, color: '#b91c1c' }}>{error}</p>}
+
+            {quotes.length > 0 && (
+              <div style={{ marginTop: 20 }}>
+                <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>{getText('Mis cotizaciones', 'My quotes')}</p>
+                <StoreQuotesList quotes={quotes} language={language} getText={getText} country={country} ink={ink} muted={muted} border={border} accent={accent} />
+              </div>
+            )}
 
             {orders && orders.length > 0 && (
               <div style={{ marginTop: 20 }}>

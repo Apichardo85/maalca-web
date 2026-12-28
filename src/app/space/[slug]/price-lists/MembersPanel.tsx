@@ -48,6 +48,8 @@ interface Props {
   language: 'es' | 'en';
   onError: (msg: string) => void;
   onSuccess: (msg: string) => void;
+  /** Bandeja de Solicitudes: solo la lista (arranca en Pendientes), sin los ajustes del registro. */
+  inboxMode?: boolean;
 }
 
 const STATUS_STYLE: Record<StoreCustomerRow['status'], string> = {
@@ -56,14 +58,14 @@ const STATUS_STYLE: Record<StoreCustomerRow['status'], string> = {
   rejected: 'bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400',
 };
 
-export function MembersPanel({ slug, lists, initialMembers, initialSettings, getText, language, onError, onSuccess }: Props) {
+export function MembersPanel({ slug, lists, initialMembers, initialSettings, getText, language, onError, onSuccess, inboxMode = false }: Props) {
   const [members, setMembers] = useState(initialMembers);
   const [settings, setSettings] = useState<StoreSettings>(initialSettings ?? { signupMode: 'approval', defaultPriceListId: null, signupNote: null });
   const [savingSettings, setSavingSettings] = useState(false);
   // Solo se mandan los campos del registro si el dueño los tocó: guardar la nota no congela la regla de siempre.
   const [fieldsDirty, setFieldsDirty] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<'all' | StoreCustomerRow['status']>('all');
+  const [filter, setFilter] = useState<'all' | StoreCustomerRow['status']>(inboxMode ? 'pending' : 'all');
   // Lista elegida en el selector de cada solicitud pendiente antes de aprobar.
   const [pick, setPick] = useState<Record<string, string>>({});
 
@@ -162,7 +164,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
   const approvedWithoutPrice = members.some((m) => m.status === 'approved' && !m.priceListId);
 
   return (
-    <section className="mt-10">
+    <section className={inboxMode ? 'mt-4' : 'mt-10'}>
       <h2 className="text-lg font-bold text-text-primary">
         {getText('Miembros de la tienda', 'Store members')}
         {pendingCount > 0 && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">{pendingCount} {getText('por revisar', 'to review')}</span>}
@@ -174,6 +176,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
         )}
       </p>
 
+      {!inboxMode && (
       <div className="mt-4 rounded-xl border border-border bg-surface p-4 space-y-3">
         <p className="text-sm font-semibold text-text-primary">{getText('¿Cómo se registran?', 'How do they sign up?')}</p>
         <div className="flex flex-col gap-2 text-sm text-text-primary">
@@ -255,6 +258,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
           </p>
         )}
       </div>
+      )}
 
       {members.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
