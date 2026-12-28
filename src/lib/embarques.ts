@@ -153,3 +153,10 @@ export function formatWindow(start: string | null, end: string | null): string |
   };
   return start && end ? `${clock(start)} – ${clock(end)}` : start ? clock(start) : null;
 }
+
+/** Ajustes del registro de clientes de la tienda (store-settings). El PUT reemplaza los tres: se mandan siempre juntos. */
+export interface SignupSettings {
+  signupMode: 'approval' | 'open';
+  defaultPriceListId: string | null;
+  signupNote: string | null;
+}

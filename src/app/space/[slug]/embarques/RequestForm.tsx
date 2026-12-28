@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { moneyFormatter, readApiError } from '@/lib/receivables';
 import { CHANNEL_LABELS, fromTimeInput, toTimeInput, type CargoRate, type PickupChannel, type PickupRequest, type ServiceZone } from '@/lib/embarques';
@@ -77,14 +77,35 @@ export function RequestForm({ slug, currency, zones, rates, request, idRequired,
   /** Lo que se cotiza a mano: "otra cosa" y las tarifas con foto. */
   const isQuoted = (l: Line) => l.rate === OTHER || rateById.get(l.rate)?.unit === 'photo';
 
-  function priceOf(l: Line): number | null {
-    if (isQuoted(l)) return parseAmount(l.unitPrice);
-    const r = rateById.get(l.rate);
-    if (!r) return null;
-    return request?.isRegistered && r.registeredPrice != null ? r.registeredPrice : r.price;
-  }
-  const estimate = lines.reduce((sum, l) => sum + (priceOf(l) ?? 0) * (parseAmount(l.quantity) ?? 0), 0);
-  const toQuote = lines.some((l) => l.rate && priceOf(l) === null);
+  // Las tarifas las suma el API (el mismo cálculo del formulario público). Aquí solo se añade lo que el operador cotiza a
+  // mano, que el API no conoce hasta guardar. Si no responde, el estimado no se muestra y guardar funciona igual.
+  const [quote, setQuote] = useState<{ total: number; registeredTotal: number | null; isValid: boolean } | null>(null);
+  const priced = lines
+    .filter((l) => l.rate && !isQuoted(l) && (parseAmount(l.quantity) ?? 0) > 0)
+    .map((l) => ({ cargoRateId: l.rate, quantity: parseAmount(l.quantity) }));
+  const estimateBody = !pickedUp && priced.length > 0 ? JSON.stringify({ lines: priced, destinationZoneId: f.destinationZoneId || null }) : null;
+  useEffect(() => {
+    setQuote(null);
+    if (!estimateBody) return;
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/space/${slug}/embarques/estimate`, { ...jsonInit('POST', JSON.parse(estimateBody)), signal: abort.signal });
+        if (res.ok) setQuote(await res.json());
+      } catch {
+        /* sin estimado */
+      }
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [slug, estimateBody]);
+
+  const byHand = lines.filter(isQuoted).reduce((sum, l) => sum + (parseAmount(l.unitPrice) ?? 0) * (parseAmount(l.quantity) ?? 0), 0);
+  const ratesTotal = quote?.isValid ? ((request?.isRegistered ? quote.registeredTotal : null) ?? quote.total) : null;
+  const estimate = estimateBody === null ? byHand : ratesTotal === null ? null : ratesTotal + byHand;
+  const toQuote = lines.some((l) => isQuoted(l) && parseAmount(l.unitPrice) === null);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const setLine = (key: number, patch: Partial<Line>) => setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -250,10 +271,12 @@ export function RequestForm({ slug, currency, zones, rates, request, idRequired,
               <button type="button" onClick={() => setLines([...lines, { key: nextKey.current++, rate: '', quantity: '1', description: '', unitPrice: '' }])} className={outlineBtn}>
                 + {getText('Agregar línea', 'Add line')}
               </button>
-              <p className="text-sm">
-                {getText('Estimado', 'Estimate')}: <strong>{fmt.format(estimate)}</strong>
-                {toQuote && <span className="text-text-muted"> + {getText('por cotizar', 'to be quoted')}</span>}
-              </p>
+              {estimate !== null && (
+                <p className="text-sm">
+                  {getText('Estimado', 'Estimate')}: <strong>{fmt.format(estimate)}</strong>
+                  {toQuote && <span className="text-text-muted"> + {getText('por cotizar', 'to be quoted')}</span>}
+                </p>
+              )}
             </div>
           </div>
 

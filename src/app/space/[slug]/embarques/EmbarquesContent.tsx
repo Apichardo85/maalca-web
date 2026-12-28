@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { AdminRoute, DriverOption, Vehicle } from '@/lib/delivery';
-import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone } from '@/lib/embarques';
+import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone, SignupSettings } from '@/lib/embarques';
 import { RoutesTab } from '../reparto/RoutesTab';
 import { VehiclesTab } from '../reparto/VehiclesTab';
 import { RequestsTab } from './RequestsTab';
@@ -30,6 +30,7 @@ interface Props {
   initialZones: ServiceZone[];
   initialRates: CargoRate[];
   initialSettings: EmbarquesSettings | null;
+  initialSignup: SignupSettings | null;
   initialRoutes: AdminRoute[];
   vehicles: Vehicle[];
   drivers: DriverOption[];
@@ -48,6 +49,7 @@ export function EmbarquesContent(props: Props) {
   const [zones, setZones] = useState(props.initialZones);
   const [rates, setRates] = useState(props.initialRates);
   const [settings, setSettings] = useState(props.initialSettings);
+  const [signup, setSignup] = useState(props.initialSignup);
   const [vehicles, setVehicles] = useState(props.vehicles);
   const [routes, setRoutes] = useState(props.initialRoutes);
 
@@ -143,7 +145,7 @@ export function EmbarquesContent(props: Props) {
         )}
         {tab === 'settings' && (
           <>
-            <SettingsTab slug={slug} currency={currency} settings={settings} notify={notify} onSaved={setSettings} />
+            <SettingsTab slug={slug} currency={currency} settings={settings} signup={signup} notify={notify} onSaved={setSettings} onSignupSaved={setSignup} />
             <div className="mt-8 pb-20">
               <VehiclesTab slug={slug} vehicles={vehicles} drivers={drivers} notify={notify} onChange={() => load('vehicles?includeInactive=true', setVehicles)} hideCapacity />
             </div>

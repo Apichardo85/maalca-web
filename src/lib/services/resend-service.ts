@@ -1366,6 +1366,54 @@ export async function sendReservationStatusEmail(params: {
 }
 
 /**
+ * Embarques: la recogida tiene fecha, el chofer va en camino o ya recogió. El asunto y el texto los arma el API (son los
+ * mismos del push). Devuelve sent=false también cuando Resend rechaza el envío: su SDK no lanza, lo dice en `error`.
+ */
+export async function sendPickupStatusEmail(params: {
+  businessName: string
+  brand?: EmailBrand
+  customerEmail: string
+  subject: string
+  body: string
+  trackUrl: string
+  language?: 'es' | 'en'
+}): Promise<{ sent: boolean }> {
+  if (!resend) {
+    console.log('[Resend] Skipped pickup status email — RESEND_API_KEY not set')
+    return { sent: false }
+  }
+
+  const en = params.language === 'en'
+  const business = escapeHtml(params.businessName)
+  try {
+    const { error } = await resend.emails.send({
+      from: fromFor(params.brand),
+      to: params.customerEmail,
+      subject: params.subject,
+      html: renderCardEmail({
+        bodyHtml: `
+          <h2 style="font-size: 18px; margin: 0 0 4px 0;">${escapeHtml(params.subject)}</h2>
+          <p style="font-size: 14px; line-height: 1.6; color: #5a5a5a; margin: 0;">${escapeHtml(params.body)}</p>
+          ${emailCtaButton(en ? 'Track my pickup' : 'Ver mi seguimiento', escapeHtml(params.trackUrl), safeBrandColor(params.brand?.color))}
+        `,
+        brand: params.brand,
+        footerText: en
+          ? `Sent because you asked for updates on your pickup with ${business}.`
+          : `Enviado porque pediste avisos de tu recogida con ${business}.`,
+      }),
+    })
+    if (error) {
+      console.error('[Resend] Pickup status email rejected:', error.message)
+      return { sent: false }
+    }
+    return { sent: true }
+  } catch (err: unknown) {
+    console.error('[Resend] Pickup status email failed:', err instanceof Error ? err.message : String(err))
+    return { sent: false }
+  }
+}
+
+/**
  * El negocio confirmó o canceló la cita desde su panel: aviso al cliente con la marca del negocio.
  * Mismo diseño liviano que la confirmación de reserva de cita.
  */
@@ -1470,46 +1518,6 @@ export async function sendAppointmentStatusEmail(params: {
     return true
   } catch (err: unknown) {
     console.error('[Resend] Appointment status email failed:', err instanceof Error ? err.message : String(err))
-    return false
-  }
-}
-
-/** Embarques: aviso de la recogida a quien se suscribió en el seguimiento. El texto llega ya en su idioma. */
-export async function sendPickupStatusEmail(params: {
-  customerEmail: string
-  subject: string
-  body: string
-  trackUrl: string
-  businessName: string
-  logoUrl?: string | null
-  brandColor?: string | null
-  language?: 'es' | 'en'
-}): Promise<boolean> {
-  if (!resend) {
-    console.log('[Resend] Skipped pickup status email — RESEND_API_KEY not set')
-    return false
-  }
-  const brand: EmailBrand = { name: params.businessName, logoUrl: params.logoUrl ?? null, color: params.brandColor ?? null }
-  const color = safeBrandColor(params.brandColor)
-  const label = params.language === 'en' ? 'Track my shipment' : 'Ver mi envío'
-  try {
-    const { error } = await resend.emails.send({
-      from: fromFor(brand),
-      to: params.customerEmail,
-      subject: `${params.subject} — ${params.businessName}`,
-      html: renderPlainEmail(
-        `
-        <h1 style="font-size: 20px; margin: 0 0 8px;">${escapeHtml(params.subject)}</h1>
-        <p style="font-size: 15px; line-height: 1.6;">${escapeHtml(params.body)}</p>
-        <div style="text-align: center; margin: 20px 0;"><a href="${escapeHtml(params.trackUrl)}" style="display: inline-block; background: ${color}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px;">${label}</a></div>
-      `,
-        brand,
-      ),
-    })
-    if (error) console.error('[Resend] Pickup status email failed:', error.message)
-    return !error
-  } catch (err: unknown) {
-    console.error('[Resend] Pickup status email failed:', err instanceof Error ? err.message : String(err))
     return false
   }
 }

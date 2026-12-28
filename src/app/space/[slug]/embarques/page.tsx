@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getMaalcaApiToken } from '@/lib/api-auth';
 import type { AdminRoute, DriverOption, Vehicle } from '@/lib/delivery';
-import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone } from '@/lib/embarques';
+import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone, SignupSettings } from '@/lib/embarques';
 import { EmbarquesContent, type CustomerRow } from './EmbarquesContent';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
@@ -38,11 +38,12 @@ export default async function EmbarquesPage({ params }: { params: Promise<{ slug
     }
   };
 
-  const [requests, zones, rates, settings, routes, vehicles, team, customers] = await Promise.all([
+  const [requests, zones, rates, settings, signup, routes, vehicles, team, customers] = await Promise.all([
     get<PickupRequestList>('embarques/pickup-requests'),
     get<ServiceZone[]>('embarques/zones'),
     get<CargoRate[]>('embarques/cargo-rates'),
     get<EmbarquesSettings>('embarques/settings'),
+    get<SignupSettings>('store-settings'),
     get<AdminRoute[]>('routes'),
     get<Vehicle[]>('vehicles?includeInactive=true'),
     get<TeamRow[] | { data?: TeamRow[] }>('team'),
@@ -62,6 +63,7 @@ export default async function EmbarquesPage({ params }: { params: Promise<{ slug
       initialZones={zones ?? []}
       initialRates={rates ?? []}
       initialSettings={settings}
+      initialSignup={signup}
       initialRoutes={routes ?? []}
       vehicles={vehicles ?? []}
       drivers={drivers}
