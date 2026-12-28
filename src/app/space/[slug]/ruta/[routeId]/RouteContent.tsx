@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
-import { formatDate, moneyFormatter, readApiError } from '@/lib/receivables';
-import { mapsUrl, type DriverSheet, type DriverStop, type ProductLite, type Reconciliation, type StopStatus } from '@/lib/delivery';
+import { moneyFormatter, readApiError } from '@/lib/receivables';
+import { mapsUrl, type DriverSheet, type DriverStop, type PickupResult, type ProductLite, type Reconciliation, type StopStatus } from '@/lib/delivery';
 import type { BrandInfo } from '@/lib/pdf/document';
 import {
   applyQueueToSheet,
@@ -19,7 +19,10 @@ import {
   saveSheetSnapshot,
   type QueuedAction,
 } from '@/lib/offline-queue';
+import { formatDay, PAYMENT_LABELS, type CargoPaymentMethod } from '@/lib/embarques';
 import { DeliveryForm } from './DeliveryForm';
+import { PickupForm } from './PickupForm';
+import { PickupSummary } from './PickupSummary';
 
 interface Props {
   slug: string;
@@ -68,6 +71,9 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
   const base = `/api/space/${slug}/routes/${sheet.routeId}`;
   const editable = sheet.status === 'in_progress';
+  // Embarques: una ruta solo de recogidas no carga botellones ni tiene envases que cuadrar.
+  const hasPickups = sheet.stops.some((s) => s.stop.kind === 'pickup');
+  const onlyPickups = hasPickups && sheet.stops.every((s) => s.stop.kind === 'pickup');
   const statusLabel: Record<string, string> = {
     planned: getText('Planificada', 'Planned'),
     loading: getText('Cargando', 'Loading'),
@@ -94,6 +100,14 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
     const rows = [...sheet.stops]
       .sort((a, b) => a.stop.sortOrder - b.stop.sortOrder)
       .map((s, i) => {
+        const p = s.pickup;
+        if (p) {
+          const declared = p.lines.map((l) => `${l.quantity} ${l.description}`).join(', ');
+          const done = p.result;
+          const codes = done ? `${done.pieces.length} (${done.pieces.map((x) => x.code).join(', ')})` : s.stop.status === 'pending' ? '' : stopLabel[s.stop.status];
+          const paidBy = done ? `${esc(fmt.format(done.amountDue))}<br><small>${esc(PAYMENT_LABELS[done.paymentMethod as CargoPaymentMethod]?.[language] ?? '')}</small>` : '';
+          return `<tr><td>${i + 1}</td><td><b>${esc(s.stop.customerName)}</b> ${esc(p.displayCode)}<br><small>${esc([s.stop.customerAddress, s.stop.customerPhone].filter(Boolean).join(' · '))}</small></td><td>${esc(declared)}</td><td class="r">${esc(fmt.format(p.estimatedTotal))}${p.needsQuote ? ' +' : ''}</td>${onlyPickups ? '' : '<td>—</td>'}<td>${esc(codes)}</td><td>${paidBy}</td></tr>`;
+        }
         const env = s.containers.filter((c) => c.outstanding > 0).map((c) => `${c.outstanding} ${c.containerTypeName}`).join(', ');
         // Lo que ya se registró en el sistema sale escrito; lo pendiente queda en blanco para anotarlo a mano.
         const r = s.result;
@@ -109,7 +123,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
       .join('');
     const logo = brandInfo.logoUrl ? `<img src="${esc(brandInfo.logoUrl)}" style="height:44px;max-width:160px;object-fit:contain"/>` : '';
     w.document.write(
-      `<!doctype html><html><head><meta charset="utf-8"><title>${esc(sheet.name)}</title><style>body{font-family:sans-serif;margin:16px;color:#111}header{display:flex;align-items:center;gap:12px;border-bottom:3px solid ${color};padding-bottom:8px}h1{font-size:18px;margin:0;color:${color}}p{margin:2px 0;font-size:12px;color:#444}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th{background:${color};color:#fff;text-align:left;padding:6px}td{border:1px solid #bbb;padding:6px;height:34px;vertical-align:top}.r{text-align:right}small{color:#555}</style></head><body><header>${logo}<div><h1>${esc(brandInfo.name)}</h1><p>${esc(sheet.name)} · ${esc(formatDate(sheet.routeDate))}${sheet.vehiclePlate ? ` · ${esc(sheet.vehiclePlate)}` : ''}${sheet.loadedFull != null ? ` · ${getText('Cargado', 'Loaded')}: ${sheet.loadedFull}` : ''}</p></div></header><table><thead><tr><th>#</th><th>${getText('Cliente', 'Customer')}</th><th>${getText('Envases en cliente', 'Containers at customer')}</th><th>${getText('Saldo', 'Balance')}</th><th>${getText('Entregó', 'Delivered')}</th><th>${getText('Recogió', 'Collected')}</th><th>${getText('Cobró', 'Paid')}</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=function(){window.print()}</script></body></html>`,
+      `<!doctype html><html><head><meta charset="utf-8"><title>${esc(sheet.name)}</title><style>body{font-family:sans-serif;margin:16px;color:#111}header{display:flex;align-items:center;gap:12px;border-bottom:3px solid ${color};padding-bottom:8px}h1{font-size:18px;margin:0;color:${color}}p{margin:2px 0;font-size:12px;color:#444}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th{background:${color};color:#fff;text-align:left;padding:6px}td{border:1px solid #bbb;padding:6px;height:34px;vertical-align:top}.r{text-align:right}small{color:#555}</style></head><body><header>${logo}<div><h1>${esc(brandInfo.name)}</h1><p>${esc(sheet.name)} · ${esc(formatDay(sheet.routeDate, language))}${sheet.vehiclePlate ? ` · ${esc(sheet.vehiclePlate)}` : ''}${sheet.loadedFull != null ? ` · ${getText('Cargado', 'Loaded')}: ${sheet.loadedFull}` : ''}</p></div></header><table><thead><tr><th>#</th><th>${getText('Cliente', 'Customer')}</th><th>${onlyPickups ? getText('Declaró', 'Declared') : getText('Envases en cliente', 'Containers at customer')}</th><th>${onlyPickups ? getText('Estimado', 'Estimate') : getText('Saldo', 'Balance')}</th>${onlyPickups ? '' : `<th>${getText('Entregó', 'Delivered')}</th>`}<th>${getText('Recogió', 'Collected')}</th><th>${getText('Cobró', 'Paid')}</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=function(){window.print()}</script></body></html>`,
     );
     w.document.close();
   }
@@ -175,6 +189,10 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
       .register('/sw.js')
       .then(async () => {
         await navigator.serviceWorker.ready;
+        // En la primera visita queda activo un instante antes de controlar la página; hasta entonces no guarda nada.
+        if (!navigator.serviceWorker.controller) {
+          await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }));
+        }
         await fetch(window.location.pathname, { headers: { 'x-offline-prime': '1' }, credentials: 'same-origin' });
         for (const e of performance.getEntriesByType('resource')) if (e.name.includes('/_next/static/')) fetch(e.name).catch(() => {});
       })
@@ -274,6 +292,49 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
     }
   }
 
+  // "Voy en camino": va por la misma cola. El API manda un solo aviso por parada aunque llegue dos veces.
+  async function notifyEnRoute(stop: DriverStop) {
+    setBusy(true);
+    try {
+      const outcome = await postOrQueue(sheet.routeId, {
+        kind: 'notify',
+        stopId: stop.stop.id,
+        url: `${base}/stops/${stop.stop.id}/notify-en-route`,
+        body: {},
+        label: stop.stop.customerName,
+      });
+      if (outcome.queued) {
+        toast.success(getText('Sin señal: el aviso sale cuando vuelva.', 'No signal: the alert goes out when it returns.'));
+        return;
+      }
+      if (!outcome.res.ok) {
+        toast.error(await readApiError(outcome.res, getText('No se pudo avisar.', "Couldn't send the alert.")));
+        return;
+      }
+      const { queued }: { queued: number } = await outcome.res.json();
+      if (queued > 0) toast.success(getText('Aviso enviado.', 'Alert sent.'));
+      else toast.error(getText('Este cliente no activó los avisos. Llámalo.', "This customer didn't turn on alerts. Call them."));
+      await refresh();
+    } catch {
+      toast.error(getText('No se pudo guardar en este teléfono. Intenta de nuevo.', "Couldn't save it on this phone. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Lo que respondió el API se pinta ya: si la señal se va antes de refrescar, la parada no vuelve a salir como pendiente.
+  async function pickupDone(stopId: string, result: PickupResult | null) {
+    setDelivering(null);
+    if (!result) return; // en la cola: applyQueueToSheet la muestra
+    const next: DriverSheet = {
+      ...rawSheet,
+      stops: rawSheet.stops.map((s) => (s.stop.id === stopId && s.pickup ? { ...s, stop: { ...s.stop, status: 'visited' as const }, pickup: { ...s.pickup, result } } : s)),
+    };
+    saveSheetSnapshot(next.routeId, next);
+    setSheet(next);
+    await refresh();
+  }
+
   async function skip(stop: DriverStop, status: 'skipped' | 'failed') {
     // "No estaba" es un toque y listo; solo al omitir se pregunta el motivo.
     const notes = status === 'failed' ? null : window.prompt(getText('Motivo (opcional)', 'Reason (optional)')) ?? null;
@@ -298,6 +359,8 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
       }
       setOpenStop(null);
       await refresh();
+    } catch {
+      toast.error(getText('No se pudo guardar en este teléfono. Intenta de nuevo.', "Couldn't save it on this phone. Try again."));
     } finally {
       setBusy(false);
     }
@@ -336,7 +399,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
       {(!online || queue.length > 0) && (
         <div role="status" className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="font-semibold">
-            {!online ? getText('Sin conexión', 'Offline') : pendingSend.length > 0 ? getText('Entregas por enviar', 'Deliveries to send') : getText('Hay registros que revisar', 'Records to review')}
+            {!online ? getText('Sin conexión', 'Offline') : pendingSend.length > 0 ? (hasPickups ? getText('Registros por enviar', 'Records to send') : getText('Entregas por enviar', 'Deliveries to send')) : getText('Hay registros que revisar', 'Records to review')}
             {pendingSend.length > 0 && ` · ${pendingSend.length} ${getText('por enviar', 'to send')}`}
           </p>
           {!online && <p className="mt-0.5">{getText('Sigue registrando: se guarda en el teléfono y se envía sola cuando vuelva la señal.', 'Keep recording: it is saved on the phone and sent when the signal returns.')}</p>}
@@ -373,7 +436,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
         </button>
       </div>
       <p className="text-sm text-gray-500 dark:text-neutral-400">
-        {formatDate(sheet.routeDate)} · {statusLabel[sheet.status] ?? sheet.status}
+        {formatDay(sheet.routeDate, language)} · {statusLabel[sheet.status] ?? sheet.status}
         {sheet.vehiclePlate ? ` · ${sheet.vehiclePlate}` : ''} · {done}/{sheet.stops.length}
       </p>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
@@ -390,6 +453,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
       {(sheet.status === 'planned' || sheet.status === 'loading') && (
         <div className="mt-4 rounded-xl border border-gray-200 dark:border-neutral-800 p-3">
+          {!onlyPickups && (<>
           <label className="text-sm font-semibold">{getText('Botellones llenos cargados en el camión', 'Full bottles loaded on the truck')}</label>
           <input type="number" inputMode="numeric" min="0" value={loadedFull} onChange={(e) => setLoadedFull(e.target.value)} className="mt-2 w-full rounded-xl border-2 border-gray-400 bg-transparent px-3 py-3 text-center text-3xl font-bold dark:border-neutral-600" />
           <div className="mt-2 grid grid-cols-4 gap-2">
@@ -404,7 +468,8 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
               {getText(`Igual que la última vez: ${lastLoaded}`, `Same as last time: ${lastLoaded}`)}
             </button>
           )}
-          <button type="button" onClick={startRoute} disabled={busy} className={`${primary} mt-3 w-full`} style={brand}>
+          </>)}
+          <button type="button" onClick={startRoute} disabled={busy} className={`${primary} ${onlyPickups ? '' : 'mt-3'} w-full`} style={brand}>
             {getText('Iniciar ruta', 'Start route')}
           </button>
         </div>
@@ -416,7 +481,8 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
           const isDelivering = delivering === s.stop.id;
           return (
             <li key={s.stop.id} className="rounded-xl border border-gray-200 dark:border-neutral-800 p-3">
-              <button type="button" onClick={() => setOpenStop(open ? null : s.stop.id)} className="flex w-full items-start justify-between gap-2 text-left">
+              {/* Con el formulario abierto no se pliega: un toque aquí borraría lo contado. Se sale con Cancelar. */}
+              <button type="button" aria-expanded={open} onClick={() => { if (!isDelivering) setOpenStop(open ? null : s.stop.id); }} className="flex w-full items-start justify-between gap-2 text-left">
                 <div className="min-w-0">
                   <p className="break-words text-base font-semibold">
                     {s.stop.sortOrder}. {s.stop.customerName}
@@ -451,20 +517,27 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
               {s.stop.kind === 'pickup' && (
                 <p className="mt-2 text-xs font-semibold text-gray-500 dark:text-neutral-400">
-                  {getText('Recogida', 'Pickup')} #{s.stop.pickupCode}
+                  {getText('Recogida', 'Pickup')} {s.pickup?.displayCode ?? `#${s.stop.pickupCode}`}
                 </p>
               )}
 
-              {editable && s.stop.status === 'pending' && s.stop.kind !== 'pickup' && !open && (
+              {editable && s.pickup && s.stop.status === 'pending' && !isDelivering && (
+                <button type="button" onClick={() => notifyEnRoute(s)} disabled={busy || s.pickup.enRouteNotified} className={`${btn} mt-2 w-full py-3`}>
+                  {s.pickup.enRouteNotified ? `✓ ${getText('Avisado: vas en camino', 'Notified: on your way')}` : getText('Avisar: voy en camino', "Notify: I'm on my way")}
+                </button>
+              )}
+
+              {editable && s.stop.status === 'pending' && !open && (
                 <button type="button" onClick={() => { setOpenStop(s.stop.id); setDelivering(s.stop.id); }} className={`${primary} mt-2 w-full py-4 text-lg`} style={brand}>
-                  {getText('Registrar entrega', 'Record delivery')}
+                  {s.stop.kind === 'pickup' ? getText('Registrar recogida', 'Record pickup') : getText('Registrar entrega', 'Record delivery')}
                 </button>
               )}
 
               {open && (
                 <div className="mt-3 space-y-3 text-sm">
                   <div className="flex flex-wrap gap-2">
-                    {s.stop.customerPhone && (
+                    {/* Cerrada la recogida, el teléfono llega enmascarado: ya no hay a quién llamar desde aquí. */}
+                    {s.stop.customerPhone && (s.stop.kind !== 'pickup' || s.stop.status === 'pending') && (
                       <a href={`tel:${s.stop.customerPhone}`} className={btn}>
                         {getText('Llamar', 'Call')}
                       </a>
@@ -480,6 +553,10 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                       </button>
                     )}
                   </div>
+
+                  {s.pickup && !isDelivering && (s.pickup.result || s.stop.status === 'pending') && (
+                    <PickupSummary pickup={s.pickup} businessName={brandInfo.name} routeDate={sheet.routeDate} currency={currency} onError={toast.error} />
+                  )}
 
                   {s.containers.length > 0 && (
                     <p>
@@ -522,12 +599,9 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
                   {editable && s.stop.status === 'pending' && !isDelivering && (
                     <div className="flex gap-2">
-                      {/* Una recogida no se registra con el formulario de entrega (envases y ventas): lleva el suyo. */}
-                      {s.stop.kind !== 'pickup' && (
-                        <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`} style={brand}>
-                          {getText('Registrar entrega', 'Record delivery')}
-                        </button>
-                      )}
+                      <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`} style={brand}>
+                        {s.stop.kind === 'pickup' ? getText('Registrar recogida', 'Record pickup') : getText('Registrar entrega', 'Record delivery')}
+                      </button>
                       <button type="button" onClick={() => skip(s, 'skipped')} disabled={busy} className={btn}>
                         {getText('Omitir', 'Skip')}
                       </button>
@@ -537,7 +611,23 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                     </div>
                   )}
 
-                  {isDelivering && (
+                  {/* Una recogida no se registra con el formulario de entrega (envases y ventas): lleva el suyo. */}
+                  {isDelivering && s.pickup && sheet.cargo && (
+                    <PickupForm
+                      slug={slug}
+                      routeId={sheet.routeId}
+                      stopId={s.stop.id}
+                      customerName={s.stop.customerName}
+                      pickup={s.pickup}
+                      code={s.stop.pickupCode ?? 0}
+                      cargo={sheet.cargo}
+                      currency={currency}
+                      notify={{ success: toast.success, error: toast.error }}
+                      onCancel={() => setDelivering(null)}
+                      onDone={(result) => pickupDone(s.stop.id, result)}
+                    />
+                  )}
+                  {isDelivering && s.stop.kind !== 'pickup' && (
                     <DeliveryForm
                       slug={slug}
                       routeId={sheet.routeId}
@@ -572,9 +662,11 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
           <h2 className="text-base font-bold">{getText('Cuadre de la ruta', 'Route reconciliation')}</h2>
           <dl className="mt-3 grid grid-cols-2 gap-y-1.5">
             {recon.loadedFull !== null && (<><dt>{getText('Cargados', 'Loaded')}</dt><dd className="text-right">{recon.loadedFull}</dd></>)}
+            {!onlyPickups && (<>
             <dt>{getText('Entregados', 'Delivered')}</dt><dd className="text-right">{recon.deliveredFull}</dd>
             <dt>{getText('Vacíos recogidos', 'Empties back')}</dt><dd className="text-right">{recon.returnedEmpty}</dd>
             <dt>{getText('Dañados', 'Damaged')}</dt><dd className="text-right">{recon.damaged}</dd>
+            </>)}
             {recon.fullRemaining !== null && (<><dt className="font-semibold">{getText('Llenos que vuelven a planta', 'Full returning to plant')}</dt><dd className="text-right font-semibold">{recon.fullRemaining}</dd></>)}
             <dt>{getText('Ventas', 'Sales')}</dt><dd className="text-right">{fmt.format(recon.salesTotal)}</dd>
             <dt>{getText('Cobrado en efectivo', 'Cash collected')}</dt><dd className="text-right">{fmt.format(recon.collectedCash)}</dd>

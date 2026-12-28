@@ -23,10 +23,11 @@ export function SupportButton({ slug }: { slug: string }) {
 
   return (
     <>
+      {/* Con una barra de guardar fija abajo (hoja del chofer) se oculta: tapaba el botón de registrar. */}
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-brand-primary px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-brand-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 print:hidden"
+        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-brand-primary px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-brand-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 print:hidden [body:has([data-bottom-bar])_&]:hidden"
         aria-haspopup="dialog"
       >
         <span aria-hidden="true">💬</span>

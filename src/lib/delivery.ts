@@ -1,4 +1,5 @@
 // Reparto (PWA del conductor): tipos que reflejan RouteDtos.cs / ContainerDtos.cs de maalca-api.
+import type { CargoPaymentMethod, CargoRate, PickupLine } from '@/lib/embarques';
 import type { AgreedPrice, OpenInvoice } from '@/lib/receivables';
 
 export type RouteStatus = 'planned' | 'loading' | 'in_progress' | 'completed' | 'cancelled';
@@ -65,6 +66,46 @@ export interface StopResult {
   paymentMethod: string | null;
 }
 
+/** Lo registrado en una recogida. amountDue = total + recargo por pagar en destino. */
+export interface PickupResult {
+  displayCode: string;
+  total: number;
+  surcharge: number;
+  amountDue: number;
+  estimatedTotal: number;
+  difference: number;
+  paymentMethod: string | null;
+  paymentAmount: number;
+  /** Zelle o Cash App que el negocio todavía no confirma. */
+  paymentPending: boolean;
+  paymentReference: string | null;
+  pieces: { code: string; description: string }[];
+}
+
+export interface DriverPickup {
+  pickupRequestId: string;
+  displayCode: string;
+  lines: PickupLine[];
+  estimatedTotal: number;
+  needsQuote: boolean;
+  recipientName: string;
+  destinationZoneId: string | null;
+  destinationZone: string | null;
+  isRegistered: boolean;
+  photoPath: string | null;
+  enRouteNotified: boolean;
+  result: PickupResult | null;
+}
+
+/** Tarifario y formas de cobro: vienen en la hoja para que la recogida funcione sin señal. */
+export interface DriverCargo {
+  rates: CargoRate[];
+  paymentMethods: CargoPaymentMethod[];
+  payAtDestinationSurcharge: number;
+  zelleContact: string | null;
+  cashAppTag: string | null;
+}
+
 export interface DriverStop {
   stop: RouteStop;
   containers: ContainerBalanceItem[];
@@ -79,6 +120,8 @@ export interface DriverStop {
   creditDays: number | null;
   agreedPrices: AgreedPrice[] | null;
   result?: StopResult | null;
+  /** Solo en paradas de recogida (Embarques). */
+  pickup?: DriverPickup | null;
 }
 
 export interface ContainerTypeLite {
@@ -97,6 +140,7 @@ export interface DriverSheet {
   stops: DriverStop[];
   containerTypes: ContainerTypeLite[];
   generatedAt: string;
+  cargo?: DriverCargo | null;
 }
 
 export interface Reconciliation {

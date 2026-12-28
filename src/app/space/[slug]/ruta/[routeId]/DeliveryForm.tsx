@@ -39,7 +39,7 @@ interface ItemRow {
 // Pensado para el camión: sol, calor y manos sucias. Botones grandes, números grandes y atajos con las cantidades de siempre.
 const QUICK = [1, 2, 3, 5, 10];
 
-function Stepper({ label, value, onChange, presets }: { label?: string; value: number; onChange: (n: number) => void; presets?: number[] }) {
+export function Stepper({ label, value, onChange, presets }: { label?: string; value: number; onChange: (n: number) => void; presets?: number[] }) {
   return (
     <div className="flex flex-col items-end">
       {label && <span className="mb-1 self-start text-sm font-semibold text-gray-700 dark:text-neutral-200">{label}</span>}
@@ -350,7 +350,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
       </details>
 
       {/* Los botones se quedan pegados abajo: con la lista larga o el teléfono al sol no hay que buscarlos. */}
-      <div className="sticky bottom-0 -mx-3 -mb-3 flex gap-2 rounded-b-xl border-t border-gray-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-950">
+      <div data-bottom-bar className="sticky bottom-0 -mx-3 -mb-3 flex gap-2 rounded-b-xl border-t border-gray-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-950">
         <button type="button" onClick={onCancel} disabled={saving} className={`${bigBtn} flex-1`}>
           {getText('Cancelar', 'Cancel')}
         </button>
