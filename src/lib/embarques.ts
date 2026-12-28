@@ -144,3 +144,12 @@ export function formatDay(iso: string, language: 'es' | 'en'): string {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(language === 'en' ? 'en-US' : 'es', { weekday: 'short', day: 'numeric', month: 'short' });
 }
+
+/** "09:00:00" + "14:00:00" → "9:00 AM – 2:00 PM". Null si no hay ventana. */
+export function formatWindow(start: string | null, end: string | null): string | null {
+  const clock = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  };
+  return start && end ? `${clock(start)} – ${clock(end)}` : start ? clock(start) : null;
+}

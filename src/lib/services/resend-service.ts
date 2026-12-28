@@ -1474,6 +1474,46 @@ export async function sendAppointmentStatusEmail(params: {
   }
 }
 
+/** Embarques: aviso de la recogida a quien se suscribió en el seguimiento. El texto llega ya en su idioma. */
+export async function sendPickupStatusEmail(params: {
+  customerEmail: string
+  subject: string
+  body: string
+  trackUrl: string
+  businessName: string
+  logoUrl?: string | null
+  brandColor?: string | null
+  language?: 'es' | 'en'
+}): Promise<boolean> {
+  if (!resend) {
+    console.log('[Resend] Skipped pickup status email — RESEND_API_KEY not set')
+    return false
+  }
+  const brand: EmailBrand = { name: params.businessName, logoUrl: params.logoUrl ?? null, color: params.brandColor ?? null }
+  const color = safeBrandColor(params.brandColor)
+  const label = params.language === 'en' ? 'Track my shipment' : 'Ver mi envío'
+  try {
+    const { error } = await resend.emails.send({
+      from: fromFor(brand),
+      to: params.customerEmail,
+      subject: `${params.subject} — ${params.businessName}`,
+      html: renderPlainEmail(
+        `
+        <h1 style="font-size: 20px; margin: 0 0 8px;">${escapeHtml(params.subject)}</h1>
+        <p style="font-size: 15px; line-height: 1.6;">${escapeHtml(params.body)}</p>
+        <div style="text-align: center; margin: 20px 0;"><a href="${escapeHtml(params.trackUrl)}" style="display: inline-block; background: ${color}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px;">${label}</a></div>
+      `,
+        brand,
+      ),
+    })
+    if (error) console.error('[Resend] Pickup status email failed:', error.message)
+    return !error
+  } catch (err: unknown) {
+    console.error('[Resend] Pickup status email failed:', err instanceof Error ? err.message : String(err))
+    return false
+  }
+}
+
 /**
  * Inscripciones de Comunidad (voluntarios y eventos con cupo, ver CommunitySignup.cs en maalca-api).
  * Dos correos independientes y best-effort: (1) aviso al negocio con los datos y botón al panel de

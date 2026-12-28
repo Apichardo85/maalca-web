@@ -8,6 +8,7 @@ import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { AdminRoute, DriverOption, Vehicle } from '@/lib/delivery';
 import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone } from '@/lib/embarques';
 import { RoutesTab } from '../reparto/RoutesTab';
+import { VehiclesTab } from '../reparto/VehiclesTab';
 import { RequestsTab } from './RequestsTab';
 import { RatesTab } from './RatesTab';
 import { SettingsTab } from './SettingsTab';
@@ -38,7 +39,7 @@ interface Props {
 type Tab = 'requests' | 'routes' | 'rates' | 'settings';
 
 export function EmbarquesContent(props: Props) {
-  const { slug, currency, businessName, logoUrl, initialRequests, vehicles, drivers, customers } = props;
+  const { slug, currency, businessName, logoUrl, initialRequests, drivers, customers } = props;
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const toast = useToast();
@@ -47,6 +48,7 @@ export function EmbarquesContent(props: Props) {
   const [zones, setZones] = useState(props.initialZones);
   const [rates, setRates] = useState(props.initialRates);
   const [settings, setSettings] = useState(props.initialSettings);
+  const [vehicles, setVehicles] = useState(props.vehicles);
   const [routes, setRoutes] = useState(props.initialRoutes);
 
   async function load<T>(path: string, set: (v: T) => void) {
@@ -139,7 +141,14 @@ export function EmbarquesContent(props: Props) {
             onRatesChange={() => load('embarques/cargo-rates', setRates)}
           />
         )}
-        {tab === 'settings' && <SettingsTab slug={slug} currency={currency} settings={settings} notify={notify} onSaved={setSettings} />}
+        {tab === 'settings' && (
+          <>
+            <SettingsTab slug={slug} currency={currency} settings={settings} notify={notify} onSaved={setSettings} />
+            <div className="mt-8 pb-20">
+              <VehiclesTab slug={slug} vehicles={vehicles} drivers={drivers} notify={notify} onChange={() => load('vehicles?includeInactive=true', setVehicles)} hideCapacity />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

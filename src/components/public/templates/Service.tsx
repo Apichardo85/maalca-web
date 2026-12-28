@@ -8,7 +8,7 @@
 // pricing, expandable) as the signature element — deliberately distinct from
 // the circular numbered badges used for the Process/"Cómo trabajamos" flow,
 // so the two numbering systems never read as the same thing.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { OpenStatusBar } from '@/components/public/OpenStatusBar';
 import { getOpenStatus, todayKeyInTimezone, type OpenStatus } from '@/lib/business-hours';
 import localFont from 'next/font/local';
@@ -97,7 +97,14 @@ function ChevronIcon({ open }: { open: boolean }) {
   );
 }
 
-export function ServiceTemplate({ business, items, capabilities }: PublicTemplateProps) {
+interface ServiceTemplateProps extends PublicTemplateProps {
+  /** Línea sobre la descripción; por defecto "Servicios profesionales". */
+  eyebrow?: string;
+  /** Bloque propio de otra plantilla (Embarque), justo debajo de la descripción. */
+  lead?: ReactNode;
+}
+
+export function ServiceTemplate({ business, items, capabilities, eyebrow, lead }: ServiceTemplateProps) {
   const accentHex = business.primary_color ?? '#045AFE';
   // Brand color as a CSS var (dark mode lightens it); the hex is the fallback. Components that
   // concatenate alpha onto the color (gallery, booking) still receive the plain hex.
@@ -306,7 +313,7 @@ export function ServiceTemplate({ business, items, capabilities }: PublicTemplat
             className={`${plexMono.className} text-xs font-medium uppercase tracking-[0.18em]`}
             style={{ color: STONE }}
           >
-            {getText('Servicios profesionales', 'Professional services')}
+            {eyebrow ?? getText('Servicios profesionales', 'Professional services')}
           </p>
           {(language === 'en' && business.descriptionEn ? business.descriptionEn : business.description) && (
             // El dueño escribe esto con el RichTextEditor (Diseño → Configuración) y llega como
@@ -325,6 +332,8 @@ export function ServiceTemplate({ business, items, capabilities }: PublicTemplat
               }}
             />
           )}
+
+          {lead}
 
           <ProcessSection steps={business.processSteps} visible={business.sectionVisibility?.processSteps !== false} accent={accent} displayClassName={fraunces.className} getText={getText} />
 

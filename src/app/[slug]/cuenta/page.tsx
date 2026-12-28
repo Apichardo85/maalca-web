@@ -15,6 +15,7 @@ interface CatalogHead {
   affiliate: {
     slug: string;
     name: string;
+    businessType?: string;
     logoUrl?: string | null;
     primaryColor?: string | null;
     secondaryColor?: string | null;
@@ -56,6 +57,7 @@ export default async function CuentaPage({ params }: PageProps) {
         color={affiliate.primaryColor ?? null}
         barColor={affiliate.secondaryColor ?? null}
         currency={affiliate.currency ?? 'USD'}
+        shipping={affiliate.businessType?.toLowerCase() === 'embarque'}
       />
     </>
   );

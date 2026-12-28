@@ -11,6 +11,8 @@ interface Props {
   drivers: DriverOption[];
   onChange: () => Promise<void>;
   notify: { success: (m: string) => void; error: (m: string) => void };
+  /** Embarques: sin la capacidad en botellones, que es del reparto de agua. */
+  hideCapacity?: boolean;
 }
 
 interface Form {
@@ -24,7 +26,7 @@ interface Form {
 
 const EMPTY: Form = { id: null, plate: '', name: '', capacity: '', driverId: '', isActive: true };
 
-export function VehiclesTab({ slug, vehicles, drivers, onChange, notify }: Props) {
+export function VehiclesTab({ slug, vehicles, drivers, onChange, notify, hideCapacity = false }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const [form, setForm] = useState<Form | null>(null);
@@ -79,7 +81,7 @@ export function VehiclesTab({ slug, vehicles, drivers, onChange, notify }: Props
           <div className="grid gap-2 sm:grid-cols-2">
             <input className={input} placeholder={getText('Placa', 'Plate')} value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
             <input className={input} placeholder={getText('Nombre (opcional)', 'Name (optional)')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <input className={input} type="number" inputMode="numeric" min="0" placeholder={getText('Capacidad (botellones)', 'Capacity (bottles)')} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
+            {!hideCapacity && <input className={input} type="number" inputMode="numeric" min="0" placeholder={getText('Capacidad (botellones)', 'Capacity (bottles)')} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />}
             <select className={input} value={form.driverId} onChange={(e) => setForm({ ...form, driverId: e.target.value })}>
               <option value="">{getText('Sin conductor fijo', 'No fixed driver')}</option>
               {drivers.map((d) => (
@@ -117,7 +119,7 @@ export function VehiclesTab({ slug, vehicles, drivers, onChange, notify }: Props
                   {!v.isActive && <span className="ml-2 text-xs text-gray-500 dark:text-neutral-400">({getText('inactivo', 'inactive')})</span>}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-neutral-400">
-                  {v.driverName ?? getText('Sin conductor fijo', 'No fixed driver')} · {v.capacityContainers} {getText('botellones', 'bottles')}
+                  {v.driverName ?? getText('Sin conductor fijo', 'No fixed driver')}{!hideCapacity && <> · {v.capacityContainers} {getText('botellones', 'bottles')}</>}
                 </p>
               </div>
               <button

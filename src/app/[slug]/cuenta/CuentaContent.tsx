@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useStoreAccount, type StoreOrderSummary } from '@/lib/store-account';
 import { StoreAccountSheet } from '@/components/public/StoreAccountSheet';
+import { usePickupClaims } from '@/components/public/pickup/usePickupClaims';
 import { PortalSections } from './PortalSections';
 
 interface Props {
@@ -18,6 +19,8 @@ interface Props {
   color: string | null;
   barColor: string | null;
   currency: string;
+  /** Compañía de envíos: no hay catálogo que comprar; se piden recogidas. */
+  shipping?: boolean;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -52,12 +55,14 @@ function stepIndex(o: StoreOrderSummary): number {
 
 type Filter = 'active' | 'done' | 'all';
 
-export function CuentaContent({ slug, name, logoUrl, color, barColor, currency }: Props) {
+export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, shipping = false }: Props) {
   const router = useRouter();
   const { language } = useSimpleLanguage();
   const t = (es: string, en: string) => (language === 'es' ? es : en);
   const account = useStoreAccount(slug, true);
   const { me, token, loading } = account;
+  // Envíos que pidió desde este navegador antes de tener la cuenta aprobada.
+  const claimed = usePickupClaims(slug, account);
   const [orders, setOrders] = useState<StoreOrderSummary[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [editing, setEditing] = useState(false);
@@ -91,7 +96,7 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency }
           <span className="truncate font-semibold">{name}</span>
         </Link>
         <Link href={`/${slug}`} className="shrink-0 text-sm text-white/80 underline">
-          {t('← Volver a la tienda', '← Back to the store')}
+          {shipping ? t('← Volver', '← Back') : t('← Volver a la tienda', '← Back to the store')}
         </Link>
       </div>
     </header>
@@ -180,6 +185,19 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency }
           </dl>
         </section>
 
+        {claimed.length > 0 && (
+          <section role="status" className="rounded-2xl border border-border bg-surface p-5 text-sm">
+            <p className="font-semibold">{t('Guardamos en tu cuenta:', 'Added to your account:')}</p>
+            <ul className="mt-2 space-y-1">
+              {claimed.map((c) => (
+                <li key={c.trackingToken}>
+                  <Link href={`/t/${c.trackingToken}`} className="underline">{c.displayCode}</Link> · {fmt.format(c.estimatedTotal)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Portal de reparto: contrato, saldo, envases, entregas y próxima visita (solo si hay ficha de cliente) */}
         <PortalSections account={account} t={t} language={language} accent={accent} currency={currency} />
 
@@ -209,8 +227,8 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency }
           ) : orders.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center">
               <p className="text-text-secondary">{t('Aún no tienes pedidos con esta cuenta.', "You don't have orders on this account yet.")}</p>
-              <Link href={`/${slug}`} className="mt-4 inline-block rounded-full px-5 py-2 text-sm font-semibold text-white" style={{ background: accent }}>
-                {t('Ver el catálogo', 'Shop the catalog')}
+              <Link href={shipping ? `/${slug}/recogida` : `/${slug}`} className="mt-4 inline-block rounded-full px-5 py-2 text-sm font-semibold text-white" style={{ background: accent }}>
+                {shipping ? t('Solicitar recogida', 'Request a pickup') : t('Ver el catálogo', 'Shop the catalog')}
               </Link>
             </div>
           ) : shown.length === 0 ? (

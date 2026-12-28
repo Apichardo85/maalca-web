@@ -12,6 +12,7 @@ import { alignCatalogToTemplates, normalizeBaseLanguage } from '@/lib/catalog-la
 import { tidyItemNames } from '@/lib/display-name';
 import { getLiterary, getPublicWorks, getReaderClub } from '@/lib/creator';
 import { normalizeSaleMode } from '@/lib/commerce';
+import { getPickupForm } from '@/lib/pickup-public';
 
 interface PublicActivity {
   id: string;
@@ -313,6 +314,10 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
     ? await Promise.all([getPublicWorks(slug).then((w) => w ?? []), getReaderClub(slug), getLiterary(slug)])
     : [null, null, null];
 
+  const pickup = affiliate.businessType.toLowerCase() === 'embarque'
+    ? await getPickupForm(slug, undefined, { next: { revalidate: 60, tags: [`affiliate:${slug}`] } })
+    : null;
+
   const donationsSummary = affiliate.businessType.toLowerCase() === 'community'
     ? await getDonationsSummary(slug)
     : null;
@@ -386,6 +391,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
           works,
           readerClub,
           literary,
+          pickup,
           spanishFlag: affiliate.spanishFlag ?? null,
           ordersEnabled: affiliate.ordersEnabled !== false,
           store_layout: affiliate.storeLayout === 'marketplace' ? 'marketplace' : 'boutique',

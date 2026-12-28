@@ -96,7 +96,7 @@ function LoginForm() {
 
           <p className="text-xs text-center text-gray-400 dark:text-neutral-500 mt-5">
             {t("login.terms.prefix")}{" "}
-            <a href="/terminos" className="underline hover:text-gray-600 dark:hover:text-neutral-300">{t("login.terms.link")}</a>
+            <Link href="/terminos" className="underline hover:text-gray-600 dark:hover:text-neutral-300">{t("login.terms.link")}</Link>
             {" "}{t("login.terms.suffix")}
           </p>
         </div>

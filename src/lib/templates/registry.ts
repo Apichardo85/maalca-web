@@ -6,6 +6,7 @@ import type { PlanCapabilities } from '@/lib/capabilities';
 import type { ProductDocument, RetailAttributes, StoreSaleMode } from '@/lib/commerce';
 import type { PublicCanal } from '@/lib/public-contact';
 import type { MealPeriod, WeekDay, MenuItemFlags } from '@/lib/types';
+import type { PickupFormData } from '@/lib/pickup-public';
 import type { PublicLiterary, PublicReaderClub, PublicWorkSummary } from '@/lib/creator';
 
 export type BusinessType = 'restaurant' | 'barber' | 'service' | 'retail' | 'community' | 'dealer' | 'creator' | 'publisher' | 'embarque';
@@ -246,6 +247,8 @@ export interface PublicTemplateProps {
     /** Creator y Publisher -- página literaria (foto, texto, fragmento; en un sello, manifiesto, colecciones
      *  y autores). null = sin datos: la plantilla omite esas secciones. */
     literary?: PublicLiterary | null;
+    /** Solo Embarque -- rutas abiertas, tarifario y zonas. null = módulo apagado: la plantilla omite la recogida. */
+    pickup?: PickupFormData | null;
     programs?: Array<{
       id: string;
       title: string;
@@ -321,8 +324,8 @@ export const TEMPLATES: Record<BusinessType, ComponentType<PublicTemplateProps>>
   // Sello editorial: su propia plantilla (Caslon, colecciones, catálogo de sus autores; cada obra se lee en la
   // página de su autor).
   publisher: dynamic(() => import('@/components/public/templates/Imprint').then((m) => m.ImprintTemplate)),
-  // Envíos (embarques): provisional sobre la de Servicios hasta que exista su plantilla propia.
-  embarque: dynamic(() => import('@/components/public/templates/Service').then((m) => m.ServiceTemplate)),
+  // Envíos (embarques): la de Servicios con "Solicitar recogida" al frente, próximas rutas y tarifas.
+  embarque: dynamic(() => import('@/components/public/templates/Embarque').then((m) => m.EmbarqueTemplate)),
 };
 
 export const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
