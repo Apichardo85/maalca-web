@@ -32,7 +32,7 @@ import { formatPrice } from '@/lib/currency';
 import { categoryLabel } from '@/lib/category-label';
 import { matchesCatalogQuery } from '@/lib/catalog-search';
 import { brandPaletteCss, deriveBrandPalette, deriveDarkBrandPalette } from '@/lib/brand-palette';
-import { useDeepLinkedItemId } from '@/lib/use-deep-linked-item';
+import { canRouteItems, itemIdFromPath, useDeepLinkedItemId } from '@/lib/use-deep-linked-item';
 import { sanitizeRichText } from '@/lib/sanitize-html';
 import {
   addStep, addWouldExceed, CHOKING_WARNINGS, nextTier, qtyRuleError, qtyRulesLabel, qtyStep, removeStep, unitPriceFor,
@@ -185,12 +185,20 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
   const go = useCallback((v: View) => {
     setView(v);
     try {
-      window.history.pushState({ ...(window.history.state ?? {}), stView: v }, '');
+      // Cada producto con su dirección (/{slug}/p/{id}): se comparte, se recarga y Atrás vuelve a la vista anterior.
+      const url = canRouteItems(business.slug)
+        ? (v.kind === 'product' ? `/${business.slug}/p/${encodeURIComponent(v.id)}` : `/${business.slug}`)
+        : undefined;
+      window.history.pushState({ stView: v }, '', url);
     } catch { /* sandbox sin historial: igual cambia de vista */ }
     document.getElementById('top')?.scrollIntoView({ block: 'start' });
-  }, []);
+  }, [business.slug]);
   useEffect(() => {
-    const onPop = (e: PopStateEvent) => setView((e.state?.stView as View | undefined) ?? { kind: 'home' });
+    const onPop = (e: PopStateEvent) => {
+      // Sin vista guardada es la entrada con la que llegó: el producto del enlace compartido, o la portada.
+      const linked = itemIdFromPath(window.location.pathname);
+      setView((e.state?.stView as View | undefined) ?? (linked ? { kind: 'product', id: linked } : { kind: 'home' }));
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -1430,6 +1438,24 @@ function ProductView(props: CardProps & {
   const tiers = [...(rules?.volumeTiers ?? [])].sort((a, b) => a.minQty - b.minQty).filter((t) => t.price < base);
   const description = language === 'en' && item.descriptionEn ? item.descriptionEn : item.description;
   const title = grouped && item.retail?.variantGroup ? item.retail.variantGroup : (language === 'en' && item.nameEn ? item.nameEn : item.name);
+  // Comparte el tamaño elegido, no solo el producto base. Menú nativo si existe; si no, copia el enlace.
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = `https://maalca.com/${business.slug}/p/${item.id}`;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, text: title, url });
+        return;
+      }
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* sin portapapeles: no hay nada más que hacer */ }
+  };
   const choking = rules?.chokingWarning ? CHOKING_WARNINGS[rules.chokingWarning] : null;
   const clampQty = (n: number) => Math.max(addStep(0, rules), Math.min(Math.max(maxQty, 0), Math.round(n / step) * step || step));
   const add = () => {
@@ -1486,6 +1512,9 @@ function ProductView(props: CardProps & {
             </button>
           )}
           <h1 style={{ margin: 0, fontSize: 'clamp(22px, 2.4cqi, 28px)', lineHeight: 1.25, fontWeight: 600, color: INK }}>{title}</h1>
+          <button type="button" onClick={share} style={{ ...linkBtn, padding: 0, minHeight: 44, alignSelf: 'flex-start' }}>
+            {copied ? `✓ ${getText('Enlace copiado', 'Link copied')}` : `🔗 ${getText('Compartir', 'Share')}`}
+          </button>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {item.featured && <Badge bg="var(--st-accent-soft)" fg={ACCENT_TEXT}>{getText('Destacado', 'Featured')}</Badge>}
             {rules?.hazmat && <Badge bg={PLACEHOLDER} fg={INK}>{getText('Solo envío terrestre', 'Ground shipping only')}</Badge>}

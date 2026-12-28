@@ -6,6 +6,7 @@
 // usa ctaLabel/onCta en vez del control de cantidad).
 
 import { useEffect, useState } from 'react';
+import { useItemRoute } from '@/lib/use-deep-linked-item';
 
 interface Props {
   open: boolean;
@@ -20,7 +21,8 @@ interface Props {
   /** Precio "antes" ya formateado (oferta): se muestra tachado junto al precio actual. */
   compareAtLabel?: string | null;
   category?: string | null;
-  /** Enlace absoluto del item para compartir (WhatsApp, etc.). Con él aparece el botón "Compartir". */
+  /** Enlace absoluto del item (/{slug}/p/{id}). Con él aparece "Compartir" y, mientras el detalle está abierto,
+   *  la dirección del navegador es la suya (Atrás lo cierra). */
   shareUrl?: string;
   /** Etiquetas ya listas para mostrar (⭐ Destacado, 🌱 Vegetariano…). */
   tags?: string[];
@@ -78,6 +80,7 @@ export function ItemDetailSheet({
   const gallery = images && images.length > 1 ? images : null;
   const [slide, setSlide] = useState(0);
   const [copied, setCopied] = useState(false);
+  const keepPlace = useItemRoute(open, shareUrl, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -271,7 +274,7 @@ export function ItemDetailSheet({
           ) : onCta ? (
             <button
               type="button"
-              onClick={onCta}
+              onClick={() => { keepPlace(); onCta(); }}
               style={{ background: accent, color: onAccent, border: 'none', borderRadius: 12, padding: '12px 22px', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
             >
               {ctaLabel ?? t('Reservar', 'Book')}

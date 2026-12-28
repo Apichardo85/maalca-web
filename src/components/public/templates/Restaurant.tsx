@@ -853,6 +853,7 @@ export function RestaurantTemplate({
                 compareAtLabel={isOnSale(hl) ? formatPrice(hl.compareAtPrice as number, business.currency, business.country) : null}
                 imageUrl={hl.imageUrl ?? hl.image_url}
                 images={hl.images}
+                shareUrl={`https://maalca.com/${business.slug}/p/${hl.id}`}
                 category={categoryLabel(hl.category, language, business.categoryTranslations)}
                 tags={txt.tags}
                 availabilityLabel={txt.availability}

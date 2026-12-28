@@ -8,8 +8,7 @@ import type { PublicCanal } from '@/lib/public-contact';
 import { PageViewTracker } from '@/components/public/PageViewTracker';
 import { stripRichTextToPlain } from '@/lib/sanitize-html';
 import { RestaurantJsonLd } from '@/components/seo/JsonLd';
-import { alignCatalogToTemplates, normalizeBaseLanguage } from '@/lib/catalog-language';
-import { tidyItemNames } from '@/lib/display-name';
+import { prepareTemplateItems } from '@/lib/display-name';
 import { getLiterary, getPublicWorks, getReaderClub } from '@/lib/creator';
 import { normalizeSaleMode } from '@/lib/commerce';
 import { getPickupForm } from '@/lib/pickup-public';
@@ -266,18 +265,7 @@ export default async function PublicAffiliatePage({ params }: PageProps) {
 
   const { affiliate, categories = [], items, capabilities } = data;
 
-  const alignedItems = alignCatalogToTemplates(
-    items.map((item) => ({
-      ...item,
-      image_url: item.image_url ?? (item as typeof item & { imageUrl?: string | null }).imageUrl ?? null,
-      // El API manda isDemo (camelCase); las plantillas que esconden los de ejemplo (Creator) leen is_demo.
-      is_demo: item.is_demo ?? (item as typeof item & { isDemo?: boolean }).isDemo ?? false,
-    })),
-    normalizeBaseLanguage(affiliate.language),
-  );
-  // Tiendas: los nombres importados vienen a mano (MAYÚSCULAS, minúsculas, mezclados). Solo se muestran parejos;
-  // lo guardado y lo que ve el dueño en su panel no cambia.
-  const mappedItems = affiliate.businessType.toLowerCase() === 'retail' ? tidyItemNames(alignedItems) : alignedItems;
+  const mappedItems = prepareTemplateItems(items, affiliate.businessType, affiliate.language);
 
   const Template = TEMPLATES[affiliate.businessType.toLowerCase() as BusinessType];
   if (!Template) notFound();

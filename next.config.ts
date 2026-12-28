@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
       // permanente a propósito: mientras se separa el espacio de los inquilinos (Fase 3) puede
       // volver a hacer falta. Solo la ruta exacta; /space/maalca (el panel) no se toca.
       { source: '/maalca', destination: '/agendar', permanent: false },
+      // /{slug}?p={id} es otra forma de escribir /{slug}/p/{id}, que es la dirección del producto (con su foto y nombre al
+      // compartir). Se resuelve aquí y no en la página: leer la query allí la volvería dinámica y perdería la caché.
+      {
+        source: '/:slug',
+        has: [{ type: 'query', key: 'p', value: '(?<itemId>[0-9a-fA-F-]{36})' }],
+        destination: '/:slug/p/:itemId',
+        permanent: false,
+      },
     ];
   },
   eslint: {

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getMaalcaApiToken } from '@/lib/api-auth';
+import { prepareTemplateItems } from '@/lib/display-name';
 import { DesignEditor } from './DesignEditor';
 import type { ProcessStepDto, FaqEntryDto, HorarioDayDto, SectionVisibilityDto, CausaDto, CommunityImpactDto, MealPeriodHoursDto, CategoryTranslationsDto } from './types';
 import { EMPTY_COMMUNITY_IMPACT } from './types';
@@ -147,7 +148,12 @@ export default async function DesignPage({
         for (const k of Object.keys(categoryTranslations)) names.add(k);
         categoryNames = Array.from(names).sort((a, b) => a.localeCompare(b));
       }
-      previewItems = sampleForPreview((c.items ?? []) as PublicTemplateProps['items']);
+      // Misma preparación que la página en vivo (nombres parejos, idioma): la previa muestra lo que se publica.
+      previewItems = prepareTemplateItems(
+        sampleForPreview((c.items ?? []) as PublicTemplateProps['items']),
+        biz.businessType as string,
+        c.affiliate?.language,
+      );
       previewCapabilities = (c.capabilities ?? null) as Record<string, unknown> | null;
     }
   } catch {

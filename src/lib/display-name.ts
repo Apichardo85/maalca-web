@@ -6,6 +6,7 @@
  * dueño siguen mostrando lo que escribió): Title Case parejo, conservando siglas, unidades y
  * marcas escritas con mayúscula interna (iPhone). No corrige ortografía.
  */
+import { alignCatalogToTemplates, normalizeBaseLanguage } from './catalog-language';
 
 // Palabras cortas que van en minúscula (salvo si son la primera). "in"/"on"/"to" no están a propósito: "All In".
 const SMALL = new Set(['of', 'and', 'the', 'by', 'for', 'with', 'de', 'del', 'la', 'el', 'y', 'con', 'para']);
@@ -84,4 +85,28 @@ export function tidyItemNames<T extends HasNames>(items: T[]): T[] {
       ? { ...it.retail, variantGroup: formatDisplayName(it.retail.variantGroup) }
       : it.retail,
   }));
+}
+
+interface CatalogItemLike extends HasNames {
+  description?: string | null;
+  descriptionEn?: string | null;
+  image_url?: string | null;
+  is_demo?: boolean;
+}
+
+/**
+ * Items del API listos para una plantilla pública. La usan la página en vivo y las dos vistas previas (Diseño y
+ * /preview): si cada una los prepara por su cuenta, el dueño ve en la previa nombres distintos a los publicados.
+ */
+export function prepareTemplateItems<T extends CatalogItemLike>(items: T[], businessType: string, language: string | null | undefined): T[] {
+  const mapped = items.map((item) => ({
+    ...item,
+    // El API manda camelCase; las plantillas leen snake_case (is_demo: las que esconden los de ejemplo, como Creator).
+    image_url: item.image_url ?? (item as T & { imageUrl?: string | null }).imageUrl ?? null,
+    is_demo: item.is_demo ?? (item as T & { isDemo?: boolean }).isDemo ?? false,
+  }));
+  const aligned = alignCatalogToTemplates(mapped, normalizeBaseLanguage(language));
+  // Tiendas: los nombres importados vienen a mano (MAYÚSCULAS, minúsculas, mezclados). Solo se muestran parejos;
+  // lo guardado y lo que ve el dueño en su catálogo no cambia.
+  return businessType.toLowerCase() === 'retail' ? tidyItemNames(aligned) : aligned;
 }
