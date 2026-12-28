@@ -114,7 +114,11 @@ export function WhatsAppCart({
   // Toast fires whenever an item is added (count increases)
   useEffect(() => {
     if (cartCount > prevCountRef.current) {
-      showToast(getText('✓ Agregado al carrito', '✓ Added to cart'))
+      showToast(
+        saleMode === 'quote'
+          ? getText('✓ Agregado a la cotización', '✓ Added to the quote')
+          : getText('✓ Agregado al carrito', '✓ Added to cart'),
+      )
     }
     prevCountRef.current = cartCount
     // eslint-disable-next-line react-hooks/exhaustive-deps
