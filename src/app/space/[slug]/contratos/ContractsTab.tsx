@@ -48,7 +48,8 @@ const emptyForm = (): FormState => ({
 
 /** Lo que el cliente pidió al registrarse en la tienda; el contrato sale prellenado y la fábrica pone precios y condiciones. */
 export interface ContractPrefill {
-  email: string;
+  /** Ficha del cliente (Customer.Id) del miembro aprobado: el formulario lo carga por llave, nunca por correo. */
+  customerId: string;
   deliveryFrequency: DeliveryFrequency | null;
   wantsCredit: boolean;
 }
@@ -75,7 +76,7 @@ export function ContractsTab({
 
   useEffect(() => {
     if (!prefill) return;
-    const customer = customers.find((c) => c.email?.toLowerCase() === prefill.email.toLowerCase());
+    const customer = customers.find((c) => c.id === prefill.customerId);
     if (!customer) {
       toast.error(getText('No encontré la ficha de ese cliente en Clientes. Elígelo a mano.', "Couldn't find that customer's record. Pick them by hand."));
       setForm(emptyForm());

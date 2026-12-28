@@ -30,10 +30,10 @@ export function ContratosContent({ slug, currency, brand, customers, initialCont
   const [prefill, setPrefill] = useState<ContractPrefill | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get('nuevo') !== '1' || !q.get('email')) return;
+    if (q.get('nuevo') !== '1' || !q.get('cliente')) return;
     const freq = q.get('freq');
     setPrefill({
-      email: q.get('email')!,
+      customerId: q.get('cliente')!,
       deliveryFrequency: freq === 'daily' || freq === 'weekly' || freq === 'on_demand' ? freq : null,
       wantsCredit: q.get('credito') === '1',
     });

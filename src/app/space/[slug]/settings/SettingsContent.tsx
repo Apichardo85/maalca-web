@@ -20,12 +20,14 @@ interface Props {
   trialDaysRemaining: number | null;
   currency: 'USD' | 'DOP';
   businessLanguage?: 'es' | 'en';
+  /** 'business' = la primera visita a la página pública abre en el idioma del negocio, no en el del navegador. */
+  languagePolicy?: 'business' | 'visitor';
   businessType?: string | null;
   zoomLink?: string | null;
   showReceivablesSettings?: boolean;
 }
 
-export function SettingsContent({ slug, plan, trialDaysRemaining, currency: initialCurrency, businessLanguage: initialBizLanguage = 'es', businessType, zoomLink: initialZoomLink, showReceivablesSettings = false }: Props) {
+export function SettingsContent({ slug, plan, trialDaysRemaining, currency: initialCurrency, businessLanguage: initialBizLanguage = 'es', languagePolicy: initialLanguagePolicy = 'visitor', businessType, zoomLink: initialZoomLink, showReceivablesSettings = false }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const toast = useToast();
@@ -219,6 +221,27 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
   const billedInPesos = currency === 'DOP';
   const [bizLanguage, setBizLanguage] = useState<'es' | 'en'>(initialBizLanguage);
   const [bizLanguageSaving, setBizLanguageSaving] = useState(false);
+  const [languagePolicy, setLanguagePolicy] = useState<'business' | 'visitor'>(initialLanguagePolicy);
+
+  async function handleLanguagePolicyChange(next: 'business' | 'visitor') {
+    const prev = languagePolicy;
+    setLanguagePolicy(next);
+    setBizLanguageSaving(true);
+    try {
+      const res = await fetch(`/api/space/${slug}/settings`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ languagePolicy: next }),
+      });
+      if (!res.ok) throw new Error();
+      toast.success(getText('Listo. Tu página abre así desde ahora.', 'Done. Your page opens this way from now on.'));
+    } catch {
+      setLanguagePolicy(prev);
+      toast.error(getText('No pudimos guardar el cambio.', "Couldn't save the change."));
+    } finally {
+      setBizLanguageSaving(false);
+    }
+  }
 
   async function handleBizLanguageChange(next: 'es' | 'en') {
     const prev = bizLanguage;
@@ -428,6 +451,27 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
               <option value="es">Español</option>
               <option value="en">English</option>
             </select>
+            <label className="mt-4 flex items-start gap-2 text-sm text-gray-700 dark:text-neutral-200">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-neutral-600"
+                checked={languagePolicy === 'business'}
+                disabled={bizLanguageSaving}
+                onChange={(e) => handleLanguagePolicyChange(e.target.checked ? 'business' : 'visitor')}
+              />
+              <span>
+                {getText(
+                  `Abrir siempre en ${bizLanguage === 'en' ? 'inglés' : 'español'}, aunque el teléfono del visitante esté en otro idioma`,
+                  `Always open in ${bizLanguage === 'en' ? 'English' : 'Spanish'}, even if the visitor's phone is set to another language`,
+                )}
+                <span className="mt-0.5 block text-xs text-gray-500 dark:text-neutral-400">
+                  {getText(
+                    'El visitante puede cambiarlo con ES / EN y su elección se recuerda en tu página. Sin marcar, la página abre en el idioma del teléfono del visitante.',
+                    "The visitor can switch with ES / EN and their choice is remembered on your page. Unchecked, the page opens in the visitor's phone language.",
+                  )}
+                </span>
+              </span>
+            </label>
           </div>
 
           {/* Moneda — visible en todos los planes, independiente de Stripe Connect */}

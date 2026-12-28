@@ -35,6 +35,7 @@ export default async function SettingsPage({
       trialDaysRemaining={business.trialDaysRemaining ?? null}
       currency={business.currency ?? 'USD'}
       businessLanguage={business.language === 'en' ? 'en' : 'es'}
+      languagePolicy={business.languagePolicy === 'business' ? 'business' : 'visitor'}
       businessType={business.businessType ?? null}
       zoomLink={business.zoomLink ?? null}
       showReceivablesSettings={(business.modulosActivos ?? []).some((m: string) => m === 'contracts' || m === 'routes')}

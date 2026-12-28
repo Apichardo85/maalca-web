@@ -1,17 +1,23 @@
 'use client'
 
+import { useSimpleLanguage } from '@/hooks/useSimpleLanguage'
+
 interface CartFabProps {
   cartCount: number
   onClick: () => void
 }
 
 export function CartFab({ cartCount, onClick }: CartFabProps) {
+  const { language } = useSimpleLanguage()
   if (cartCount === 0) return null
+  const label = language === 'en'
+    ? `View order: ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`
+    : `Ver pedido: ${cartCount} ${cartCount === 1 ? 'artículo' : 'artículos'}`
 
   return (
     <button
       onClick={onClick}
-      aria-label={`Ver orden: ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
+      aria-label={label}
       style={{
         position: 'fixed',
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)',

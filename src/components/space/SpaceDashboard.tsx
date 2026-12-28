@@ -14,7 +14,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { CreatingSpaceAnimation } from './CreatingSpaceAnimation';
 import { UpgradeModal } from './UpgradeModal';
 import { KpiTile, type SpaceKpis } from './KpiTile';
-import { MODULE_CATALOG } from '@/lib/module-catalog';
+import { MODULE_CATALOG, moduleDescription } from '@/lib/module-catalog';
 import { isPaidPlan } from '@/lib/plan-limits';
 
 interface Business {
@@ -620,7 +620,7 @@ export function SpaceDashboard({
                     ? publicUrl.replace(/^https?:\/\//, '')
                     : m.token === 'metrics' && kpis.visitas.disponible
                       ? getText(`${kpis.visitas.valor} visitas`, `${kpis.visitas.valor} visits`)
-                      : getText(m.descEs, m.descEn);
+                      : moduleDescription(m, business.business_type, language === 'en' ? 'en' : 'es');
               return (
                 <ModuleCard
                   key={m.token}

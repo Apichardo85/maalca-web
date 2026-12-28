@@ -242,9 +242,9 @@ export function RetailTemplate({
     ...(shipMethods.length > 0
       ? [freeOver ? getText(`📦 Envío gratis desde ${formatPrice(freeOver, business.currency, business.country)}`, `📦 Free shipping over ${formatPrice(freeOver, business.currency, business.country)}`) : getText('📦 Envío a domicilio', '📦 Home delivery')]
       : []),
-    ...(business.ordersEnabled !== false && items.length > 0 ? [getText('🛍️ Recoge en tienda', '🛍️ Store pickup')] : []),
+    ...(business.ordersEnabled !== false && items.length > 0 && saleMode !== 'quote' ? [getText('🛍️ Recoge en tienda', '🛍️ Store pickup')] : []),
     ...(capabilities.onlinePayments && capabilities.stripeReady !== false ? [getText('🔒 Pago seguro con tarjeta', '🔒 Secure card payment')] : []),
-    ...(storeAccounts ? [getText('🏷️ Precios para miembros y mayoristas', '🏷️ Member & wholesale pricing')] : []),
+    ...(storeAccounts && (capabilities.memberBenefit ?? 'prices') === 'prices' ? [getText('🏷️ Precios para miembros y mayoristas', '🏷️ Member & wholesale pricing')] : []),
   ];
   const seenGroups = new Set<string>();
   const visibleItems = sortedItems.filter((i) => {

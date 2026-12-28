@@ -26,6 +26,9 @@ export interface CustomerRow {
   lastVisit: string | null;
   totalVisits: number;
   createdAt: string;
+  /** Ficha que podría ser la misma persona o empresa (mismo teléfono o correo); el dueño las une o descarta el aviso. */
+  possibleDuplicateOfId?: string | null;
+  possibleDuplicateOfName?: string | null;
 }
 
 interface HistoryAppointment {
@@ -174,6 +177,39 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
 
   async function refetch() {
     await load(page, search);
+  }
+
+  // Posibles duplicados (C8): una cotización o cuenta nueva con el teléfono o correo de una ficha existente crea su
+  // propia ficha con aviso, en vez de fundirse sola. Aquí el dueño decide: unir (todo pasa a la ficha existente) o no.
+  const duplicates = customers.filter((c) => c.possibleDuplicateOfId);
+  const [dupBusyId, setDupBusyId] = useState<string | null>(null);
+
+  async function resolveDuplicate(c: CustomerRow, action: 'merge' | 'dismiss') {
+    if (action === 'merge' && !window.confirm(getText(
+      `¿Unir "${c.name}" con "${c.possibleDuplicateOfName ?? ''}"? Sus pedidos, cotizaciones, citas y facturas pasan a "${c.possibleDuplicateOfName ?? ''}" y esta ficha se elimina.`,
+      `Merge "${c.name}" into "${c.possibleDuplicateOfName ?? ''}"? Its orders, quotes, appointments and invoices move to "${c.possibleDuplicateOfName ?? ''}" and this record is removed.`,
+    ))) return;
+    setDupBusyId(c.id);
+    try {
+      const res = action === 'merge'
+        ? await fetch(`/api/space/${slug}/customers/${c.id}/merge`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ targetId: c.possibleDuplicateOfId }),
+          })
+        : await fetch(`/api/space/${slug}/customers/${c.id}/not-duplicate`, { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        toast.error(data?.error?.message ?? getText('No se pudo guardar. Intenta de nuevo.', "Couldn't save. Try again."));
+        return;
+      }
+      toast.success(action === 'merge'
+        ? getText(`Listo: todo quedó en "${c.possibleDuplicateOfName ?? ''}".`, `Done: everything is now under "${c.possibleDuplicateOfName ?? ''}".`)
+        : getText('Listo: quedan como dos clientes distintos.', 'Done: they stay as two different customers.'));
+      await refetch();
+    } finally {
+      setDupBusyId(null);
+    }
   }
 
   useEffect(() => {
@@ -405,6 +441,50 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
         placeholder={getText('Buscar por nombre, teléfono o email...', 'Search by name, phone, or email...')}
         className="mb-4 w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm focus:border-brand-primary focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
       />
+
+      {duplicates.length > 0 && (
+        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-500/40 dark:bg-amber-500/10">
+          <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+            {duplicates.length === 1
+              ? getText('1 cliente podría estar repetido', '1 customer might be a duplicate')
+              : getText(`${duplicates.length} clientes podrían estar repetidos`, `${duplicates.length} customers might be duplicates`)}
+          </p>
+          <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+            {getText(
+              'Llegaron con el teléfono o el correo de otra ficha. Únelas si son la misma persona o empresa.',
+              'They came in with the phone or email of another record. Merge them if they are the same person or business.',
+            )}
+          </p>
+          <ul className="mt-3 space-y-2">
+            {duplicates.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm dark:bg-neutral-900">
+                <span className="mr-auto min-w-0">
+                  <span className="font-medium text-gray-900 dark:text-white">{c.name}</span>
+                  <span className="text-gray-500 dark:text-neutral-400">
+                    {' · '}{getText('posible duplicado de', 'possible duplicate of')} <strong>{c.possibleDuplicateOfName ?? getText('otra ficha', 'another record')}</strong>
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  disabled={dupBusyId === c.id}
+                  onClick={() => resolveDuplicate(c, 'merge')}
+                  className="min-h-9 rounded-lg bg-brand-primary px-3 text-xs font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-60"
+                >
+                  {getText(`Unir con ${c.possibleDuplicateOfName ?? 'la ficha'}`, `Merge into ${c.possibleDuplicateOfName ?? 'the record'}`)}
+                </button>
+                <button
+                  type="button"
+                  disabled={dupBusyId === c.id}
+                  onClick={() => resolveDuplicate(c, 'dismiss')}
+                  className="min-h-9 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                >
+                  {getText('No es la misma', 'Not the same')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center dark:border-neutral-700 dark:bg-neutral-900/50">

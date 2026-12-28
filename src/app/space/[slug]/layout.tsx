@@ -82,8 +82,16 @@ export default async function SpaceSlugLayout({
   const highestPlan = affiliates.some((a) => isPaidPlan(a.plan)) ? 'entrepreneur' : 'free';
   const canCreateMore = canAddBusiness(highestPlan, affiliates.length);
 
+  // El panel abre en el idioma principal del negocio cuando el usuario nunca eligió uno (C7 del plan de Brechen):
+  // el idioma del navegador ya no decide; lo que el dueño eligió antes sigue mandando.
+  const panelLang = business.language === 'en' ? 'en' : 'es';
+  const langScript =
+    `window.__MAALCA_LANG_SCOPE__=${JSON.stringify(`space:${slug}`).replace(/</g, '\\u003c')};` +
+    `window.__MAALCA_LANG_POLICY__='panel';window.__MAALCA_DEFAULT_LANG__='${panelLang}';`;
+
   return (
     <NotificationsProvider slug={slug}>
+    <script dangerouslySetInnerHTML={{ __html: langScript }} />
     <div className="flex min-h-screen bg-background" style={spaceBrandVars(business.primaryColor)}>
       <SpaceSidebar
         slug={slug}

@@ -5,7 +5,10 @@ import { OrdersContent, type OrderRow } from './OrdersContent';
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
 interface SpaceResponse {
-  business: { id: string; plan: 'free' | 'entrepreneur' | 'enterprise'; name?: string; timezone?: string | null };
+  business: {
+    id: string; plan: 'free' | 'entrepreneur' | 'enterprise'; name?: string; timezone?: string | null;
+    country?: string | null; storeSaleMode?: string | null; businessType?: string | null;
+  };
   isImpersonation?: boolean;
 }
 
@@ -64,5 +67,5 @@ export default async function OrdersPage({
     // null — la tarjeta muestra "sin configurar"
   }
 
-  return <OrdersContent taxSettings={taxSettings} slug={slug} businessName={space.business.name} timezone={space.business.timezone ?? undefined} plan={space.business.plan} initialOrders={orders} canHardDelete={space.isImpersonation === true} pickupRules={pickupRules} />;
+  return <OrdersContent country={space.business.country ?? null} storeSaleMode={space.business.storeSaleMode ?? null} taxSettings={taxSettings} slug={slug} businessName={space.business.name} timezone={space.business.timezone ?? undefined} plan={space.business.plan} initialOrders={orders} canHardDelete={space.isImpersonation === true} pickupRules={pickupRules} />;
 }

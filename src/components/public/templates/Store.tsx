@@ -428,7 +428,8 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
           icon: 'truck' as const,
         }]
       : []),
-    ...(business.ordersEnabled !== false && items.length > 0
+    // En modo Cotizar no hay checkout: la entrega se acuerda en la propuesta, así que no se promete recogida.
+    ...(business.ordersEnabled !== false && items.length > 0 && saleMode !== 'quote'
       ? [{ title: getText('Recoge en tienda', 'Store pickup'), text: business.address ?? getText('Sin costo de envío.', 'No shipping cost.'), icon: 'store' as const }]
       : []),
     ...(capabilities.salesTaxRate
@@ -541,12 +542,14 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              aria-label={getText(`Carrito, ${cartCount} artículos`, `Cart, ${cartCount} items`)}
+              aria-label={saleMode === 'quote'
+                ? getText(`Cotización, ${cartCount} ${cartCount === 1 ? 'artículo' : 'artículos'}`, `Quote, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`)
+                : getText(`Carrito, ${cartCount} ${cartCount === 1 ? 'artículo' : 'artículos'}`, `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`)}
               style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 4, background: 'none', border: 0, color: ON_BAR, padding: '4px 8px', minHeight: 44, cursor: 'pointer' }}
             >
               <Icon name="cart" size={28} />
               <span style={{ position: 'absolute', top: 0, left: 22, minWidth: 18, fontSize: 13, fontWeight: 800, color: DETAIL, textAlign: 'center' }}>{cartCount}</span>
-              <strong className="hidden @2xl:inline" style={{ fontSize: 13 }}>{getText('Carrito', 'Cart')}</strong>
+              <strong className="hidden @2xl:inline" style={{ fontSize: 13 }}>{saleMode === 'quote' ? getText('Cotización', 'Quote') : getText('Carrito', 'Cart')}</strong>
             </button>
           </div>
         </div>
@@ -600,7 +603,11 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
                   <img src={business.logo_url} alt="" style={{ height: 88, width: 'auto', maxWidth: 240, borderRadius: 12, objectFit: 'contain', backgroundColor: '#ffffff', padding: 6, alignSelf: 'flex-start' }} />
                 )}
                 <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', color: DETAIL }}>
-                  {storeAccounts ? getText('Al detalle y al por mayor', 'Retail & wholesale') : getText('Tienda en línea', 'Online store')}
+                  {storeAccounts && memberBenefit === 'prices'
+                    ? getText('Al detalle y al por mayor', 'Retail & wholesale')
+                    : saleMode === 'quote'
+                      ? getText('Cotiza en línea', 'Request a quote online')
+                      : getText('Tienda en línea', 'Online store')}
                 </span>
                 <h1 style={{ margin: 0, fontSize: 'clamp(28px, 4.2cqi, 46px)', lineHeight: 1.08, fontWeight: 700, letterSpacing: '-0.02em' }}>
                   {business.name}
@@ -656,8 +663,12 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
                     <p style={pMuted}>
                       {memberBenefit === 'prices'
                         ? getText(
-                            'Clientes aprobados ven su precio en cada producto, compran por caja y repiten pedidos en un clic.',
-                            'Approved customers see their price on every product, buy by the case and reorder in one click.',
+                            saleMode === 'quote'
+                              ? 'Clientes aprobados ven su precio en cada producto y repiten sus cotizaciones en un clic.'
+                              : 'Clientes aprobados ven su precio en cada producto y repiten pedidos en un clic.',
+                            saleMode === 'quote'
+                              ? 'Approved customers see their price on every product and repeat their quotes in one click.'
+                              : 'Approved customers see their price on every product and reorder in one click.',
                           )
                         : getText(
                             'Guarda tus cotizaciones, sigue tus pedidos y repítelos en un clic.',
@@ -1069,7 +1080,7 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
         <BottomTab icon="home" label={getText('Inicio', 'Home')} active={view.kind === 'home'} onClick={() => go({ kind: 'home' })} />
         <BottomTab icon="grid" label={getText('Catálogo', 'Catalog')} active={view.kind === 'results'} onClick={() => openResults()} />
         <BottomTab icon="repeat" label={getText('Pedidos', 'Orders')} onClick={() => (storeAccounts ? setAccountOpen(true) : document.getElementById('info')?.scrollIntoView({ behavior: 'smooth' }))} />
-        <BottomTab icon="cart" label={getText('Carrito', 'Cart')} badge={cartCount} onClick={() => setCartOpen(true)} />
+        <BottomTab icon="cart" label={saleMode === 'quote' ? getText('Cotización', 'Quote') : getText('Carrito', 'Cart')} badge={cartCount} onClick={() => setCartOpen(true)} />
       </nav>
       <div className="@3xl:hidden" aria-hidden style={{ height: 'calc(64px + env(safe-area-inset-bottom, 0px))' }} />
     </div>

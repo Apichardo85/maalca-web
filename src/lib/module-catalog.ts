@@ -35,7 +35,7 @@ export const MODULE_CATALOG: readonly ModuleDef[] = [
   { token: 'works', icon: '📖', es: 'Obras', en: 'Works', descEs: 'Tus libros, capítulos y lo que se puede leer gratis en tu página.', descEn: 'Your books, chapters and what can be read free on your page.', businessTypes: ['creator', 'publisher'], minTier: 'Starter' },
   { token: 'readers', icon: '✉️', es: 'Lectores', en: 'Readers', descEs: 'Quién te lee: cartas por correo, membresía mensual y tu lista de lectores.', descEn: 'Who reads you: letters by email, monthly membership and your reader list.', businessTypes: ['creator', 'publisher'], minTier: 'Starter' },
   { token: 'page', icon: '🌐', es: 'Página', en: 'Page', descEs: 'Tu página pública en maalca.com.', descEn: 'Your public page on maalca.com.', minTier: 'Starter' },
-  { token: 'orders', icon: '🧾', es: 'Pedidos', en: 'Orders', descEs: 'Pedidos online con cobro real por Stripe.', descEn: 'Online orders with real Stripe checkout.', excludeBusinessTypes: ['dealer', 'embarque'], minTier: 'Growth' },
+  { token: 'orders', icon: '🧾', es: 'Pedidos', en: 'Orders', descEs: 'Los pedidos de tu página y de tu punto de venta, con su estado.', descEn: 'Orders from your page and your point of sale, with their status.', excludeBusinessTypes: ['dealer', 'embarque'], minTier: 'Growth' },
   { token: 'kitchen', icon: '🍳', es: 'Cocina', en: 'Kitchen', descEs: 'Kanban en tiempo real para preparar pedidos.', descEn: 'Real-time kanban to prepare orders.', businessTypes: ['restaurant'], minTier: 'Growth' },
   { token: 'station', icon: '🔔', es: 'Estación', en: 'Station', descEs: 'Pantalla de pedidos que suena hasta que alguien acepta.', descEn: 'Order screen that rings until someone accepts.', businessTypes: ['restaurant'], minTier: 'Growth' },
   { token: 'pos', icon: '🧮', es: 'Punto de venta', en: 'Point of sale', descEs: 'Cobra en el local — efectivo, tarjeta o QR.', descEn: 'Charge in-store — cash, card, or QR.', businessTypes: ['restaurant', 'retail'], minTier: 'Growth' },
@@ -52,7 +52,7 @@ export const MODULE_CATALOG: readonly ModuleDef[] = [
   { token: 'pricelists', icon: '🏷️', es: 'Listas de precio', en: 'Price lists', descEs: 'Precios para miembros y mayoristas: descuento general o precio fijo por producto.', descEn: 'Member and wholesale pricing: overall discount or fixed price per product.', businessTypes: ['retail'], minTier: 'Professional' },
   { token: 'inventory', icon: '📋', es: 'Inventario', en: 'Inventory', descEs: 'Stock de insumos con alerta de mínimo y registro de entradas/salidas.', descEn: 'Supply stock with low-stock alerts and in/out tracking.', businessTypes: ['restaurant', 'retail', 'community'], minTier: 'Growth' },
   { token: 'proposals', icon: '✍️', es: 'Propuestas', en: 'Proposals', descEs: 'Envía propuestas y deja que el cliente firme y acepte en línea.', descEn: 'Send proposals and let clients sign and accept online.', excludeBusinessTypes: ['community'], minTier: 'Professional' },
-  { token: 'staff', icon: '👥', es: 'Equipo', en: 'Team', descEs: 'Tu equipo de trabajo — meseros, barberos, etc.', descEn: 'Your operating staff — waiters, barbers, etc.', minTier: 'Growth' },
+  { token: 'staff', icon: '👥', es: 'Equipo', en: 'Team', descEs: 'Quién trabaja contigo y qué puede ver en el panel.', descEn: 'Who works with you and what they can see in the dashboard.', minTier: 'Growth' },
   { token: 'workforce', icon: '⏱️', es: 'Ponche y nómina', en: 'Time clock & payroll', descEs: 'Reloj de entrada/salida por PIN, reporte de nómina y tareas asignadas.', descEn: 'PIN clock-in/out, payroll report, and assigned tasks.', minTier: 'Professional' },
   { token: 'modifiers', icon: '🧂', es: 'Guarniciones', en: 'Modifiers', descEs: 'Grupos reusables de acompañantes/extras con su precio real, para agregar a tus platos.', descEn: 'Reusable groups of sides/extras with their real price, to attach to your dishes.', businessTypes: ['restaurant'], minTier: 'Growth' },
   { token: 'appointments', icon: '📅', es: 'Agenda', en: 'Agenda', descEs: 'Citas agendadas, asignadas a tu personal.', descEn: 'Booked appointments, assigned to your staff.', excludeBusinessTypes: ['retail', 'creator', 'publisher', 'restaurant', 'community', 'dealer', 'embarque'], minTier: 'Growth' },
@@ -60,6 +60,32 @@ export const MODULE_CATALOG: readonly ModuleDef[] = [
   { token: 'embarques', icon: '🚢', es: 'Embarques', en: 'Cargo pickups', descEs: 'Solicitudes de recogida, rutas, tarifario y seguimiento de cada envío.', descEn: 'Pickup requests, routes, rates and tracking for every shipment.', businessTypes: ['embarque'], minTier: 'Starter' },
   { token: 'metrics', icon: '📊', es: 'Estadísticas', en: 'Stats', descEs: 'Visitas y actividad de tu página.', descEn: 'Visits and activity on your page.', minTier: 'Starter' },
 ] as const;
+
+/**
+ * Descripción de un módulo con las palabras del tipo de negocio (C7 del plan de Brechen): una distribuidora no debe leer
+ * "meseros, barberos". Sin texto propio para ese tipo, la descripción neutra del catálogo.
+ */
+const DESC_BY_TYPE: Partial<Record<string, Partial<Record<string, { es: string; en: string }>>>> = {
+  staff: {
+    restaurant: { es: 'Tu equipo: meseros, cocina y caja, y qué puede ver cada uno.', en: 'Your team: servers, kitchen and cashier, and what each one can see.' },
+    barber: { es: 'Tus barberos y quién atiende la fila y la agenda.', en: 'Your barbers and who handles the queue and the agenda.' },
+    retail: { es: 'Tu equipo: ventas, almacén y choferes, y qué puede ver cada uno.', en: 'Your team: sales, warehouse and drivers, and what each one can see.' },
+    service: { es: 'Tu equipo y a quién se le asignan las citas.', en: 'Your team and who gets each appointment.' },
+    professional: { es: 'Tu equipo y a quién se le asignan las citas.', en: 'Your team and who gets each appointment.' },
+  },
+  orders: {
+    restaurant: { es: 'Pedidos para recoger, a domicilio y de las mesas, con su estado.', en: 'Pickup, delivery and table orders, with their status.' },
+    retail: { es: 'Pedidos de tu tienda, del punto de venta y de las cotizaciones aceptadas.', en: 'Orders from your store, your point of sale and accepted quotes.' },
+  },
+  pricelists: {
+    retail: { es: 'Precios para tus clientes mayoristas y miembros: descuento general o precio por producto.', en: 'Prices for your wholesale customers and members: overall discount or price per product.' },
+  },
+};
+
+export function moduleDescription(mod: Pick<ModuleDef, 'token' | 'descEs' | 'descEn'>, businessType: string | null | undefined, language: 'es' | 'en'): string {
+  const own = businessType ? DESC_BY_TYPE[mod.token]?.[businessType.toLowerCase()] : undefined;
+  return language === 'en' ? own?.en ?? mod.descEn : own?.es ?? mod.descEs;
+}
 
 export function isModuleRelevant(mod: ModuleDef, businessType: string): boolean {
   if (mod.businessTypes && !mod.businessTypes.includes(businessType)) return false;

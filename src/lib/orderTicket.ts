@@ -57,6 +57,10 @@ export interface OrderRow {
   labelCost?: number | null;
   trackingUrl?: string | null;
   shippedAt?: string | null;
+  // Canal: Online | Table | Pos | Quote… "Quote" = salió de una cotización aceptada (proposalId/proposalTitle).
+  channel?: string | null;
+  proposalId?: string | null;
+  proposalTitle?: string | null;
 }
 
 /** Fusiona una actualización en tiempo real conservando el historial del cliente que ya se tenía. */
@@ -67,6 +71,8 @@ export function mergeOrderUpdate(prev: OrderRow | undefined, next: OrderRow): Or
     ...next,
     customerVisits: next.customerVisits ?? prev.customerVisits,
     customerNoShows: next.customerNoShows ?? prev.customerNoShows,
+    // El evento en tiempo real no trae el título de la propuesta de origen.
+    proposalTitle: next.proposalTitle ?? prev.proposalTitle,
   };
 }
 

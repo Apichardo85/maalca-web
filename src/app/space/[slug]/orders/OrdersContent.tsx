@@ -13,6 +13,7 @@ import { CustomerTrustBadge, canMarkNoShow } from '@/components/space/CustomerTr
 import { PickupRulesCard, type PickupRules } from './PickupRulesCard';
 import { TaxSettingsCard, type TaxSettings } from './TaxSettingsCard';
 import { CARRIERS, carrierLabel } from '@/lib/commerce';
+import { isValidPhone } from '@/lib/store-account';
 import { Pagination } from '@/components/ui/Pagination';
 
 const PAGE_SIZE = 24;
@@ -36,6 +37,10 @@ interface Props {
   pickupRules?: PickupRules | null;
   /** Impuesto de venta del negocio (null = no se pudo cargar; la tarjeta muestra "sin configurar"). */
   taxSettings?: TaxSettings | null;
+  /** País del negocio: la tarjeta de sales tax por estado es de EE. UU. Null = API anterior (se muestra como antes). */
+  country?: string | null;
+  /** Modo de venta de la tienda: en "quote" (solo cotización) no hay pedidos para recoger ni sus reglas. */
+  storeSaleMode?: string | null;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -56,7 +61,7 @@ const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   Canceled: { es: 'Cancelado', en: 'Canceled' },
 };
 
-export function OrdersContent({ slug, businessName, timezone, plan, initialOrders, canHardDelete, pickupRules = null, taxSettings = null }: Props) {
+export function OrdersContent({ slug, businessName, timezone, plan, initialOrders, canHardDelete, pickupRules = null, taxSettings = null, country = null, storeSaleMode = null }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const [orders, setOrders] = useState(initialOrders);
@@ -294,8 +299,10 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
           </p>
         )}
 
-        {isPaidPlan(plan) && <PickupRulesCard slug={slug} initial={pickupRules} getText={getText} toast={toast} />}
-        {isPaidPlan(plan) && <TaxSettingsCard slug={slug} initial={taxSettings} getText={getText} toast={toast} />}
+        {/* Reglas de "pagar al recoger": no aplican a una tienda que solo cotiza. Sales tax por estado: solo EE. UU.
+            (en RD el impuesto de documentos es el ITBIS de Facturación). Sin país (API anterior) se ve como antes. */}
+        {isPaidPlan(plan) && storeSaleMode !== 'quote' && <PickupRulesCard slug={slug} initial={pickupRules} getText={getText} toast={toast} />}
+        {isPaidPlan(plan) && (!country || country.toUpperCase() === 'US') && <TaxSettingsCard slug={slug} initial={taxSettings} getText={getText} toast={toast} />}
 
         {orders.length === 0 ? (
           // Sin esta explicación, un negocio que vende en ruta ve la pantalla vacía y cree que algo se rompió:
@@ -376,7 +383,15 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           : getText('Cliente sin nombre', 'Unnamed customer'))}
                     </p>
                     {order.customerPhone && (
-                      <a href={`tel:${order.customerPhone}`} className="block truncate text-xs text-gray-500 hover:text-brand-primary dark:text-neutral-400">📞 {order.customerPhone}</a>
+                      // Enlace para llamar solo con un número válido (7 a 15 dígitos); si no, el texto tal cual.
+                      isValidPhone(order.customerPhone)
+                        ? <a href={`tel:${order.customerPhone.replace(/[^\d+]/g, '')}`} className="block truncate text-xs text-gray-500 hover:text-brand-primary dark:text-neutral-400">📞 {order.customerPhone}</a>
+                        : <p className="truncate text-xs text-gray-500 dark:text-neutral-400">📞 {order.customerPhone}</p>
+                    )}
+                    {order.channel === 'Quote' && (
+                      <Link href={`/space/${slug}/proposals`} className="mt-1 block truncate text-xs font-semibold text-brand-primary hover:underline">
+                        ✍️ {getText('Desde la propuesta', 'From the proposal')}{order.proposalTitle ? ` · ${order.proposalTitle}` : ''}
+                      </Link>
                     )}
                     <div className="mt-1"><CustomerTrustBadge order={order} getText={getText} /></div>
                     {order.customerEmail && (
@@ -736,6 +751,8 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                   )}
                   {order.status === 'Pending' && (
                     <div className="flex w-full flex-wrap items-center justify-end gap-2">
+                      {/* "Listo en" es de pedidos para recoger o de mesa; un pedido de cotización o con envío no lo usa. */}
+                      {order.channel !== 'Quote' && order.fulfillmentType !== 'shipping' && (
                       <div className="mr-auto flex items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400">
                         <span>⏱️ {getText('Listo en', 'Ready in')}</span>
                         {[10, 15, 20, 30].map((m) => (
@@ -749,6 +766,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           </button>
                         ))}
                       </div>
+                      )}
                       <button
                         onClick={() => updateStatus(order.id, 'Canceled')}
                         disabled={updatingId === order.id}
@@ -757,7 +775,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                         {getText('Cancelar', 'Cancel')}
                       </button>
                       <button
-                        onClick={() => updateStatus(order.id, 'Paid', acceptEta)}
+                        onClick={() => updateStatus(order.id, 'Paid', order.channel !== 'Quote' && order.fulfillmentType !== 'shipping' ? acceptEta : undefined)}
                         disabled={updatingId === order.id}
                         className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50"
                       >

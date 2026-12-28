@@ -3,7 +3,7 @@
 // Miembros de la tienda: las personas que iniciaron sesión en /{slug} y pidieron membresía. El dueño aprueba o
 // rechaza y asigna la lista de precios de cada uno. Arriba, cómo se registran: con aprobación (por defecto) o
 // abierto, entrando directo con una lista por defecto.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { PriceListRow } from './PriceListsContent';
 import type { SignupFieldState, StoreSignupFields } from '@/lib/store-account';
 
@@ -27,6 +27,8 @@ export interface StoreCustomerRow {
   gpsLng?: number | null;
   deliveryFrequency?: string | null;
   wantsCredit?: boolean;
+  /** Ficha en Clientes (Customer.Id) a la que quedó enlazada la cuenta al aprobarla. */
+  customerId?: string | null;
 }
 
 export interface StoreSettings {
@@ -68,6 +70,8 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
   const [filter, setFilter] = useState<'all' | StoreCustomerRow['status']>(inboxMode ? 'pending' : 'all');
   // Lista elegida en el selector de cada solicitud pendiente antes de aprobar.
   const [pick, setPick] = useState<Record<string, string>>({});
+  // Al aprobar: ficha de Clientes existente a la que se enlaza la cuenta (llave). Sin elegir, se crea una ficha nueva.
+  const [linkTo, setLinkTo] = useState<Record<string, { id: string; name: string } | null>>({});
 
   const pendingCount = members.filter((m) => m.status === 'pending').length;
   const shown = useMemo(() => members.filter((m) => filter === 'all' || m.status === filter), [members, filter]);
@@ -306,6 +310,16 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLE[m.status]}`}>{STATUS_LABEL[m.status]}</span>
               </div>
 
+              {m.status !== 'approved' && (
+                <CustomerLinkPicker
+                  slug={slug}
+                  linked={linkTo[m.id] ?? null}
+                  onChange={(c) => setLinkTo((p) => ({ ...p, [m.id]: c }))}
+                  getText={getText}
+                  disabled={busyId === m.id}
+                />
+              )}
+
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <select
                   className={selectCls}
@@ -327,16 +341,23 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
                     disabled={busyId === m.id}
                     onClick={() => {
                       const listId = m.status === 'pending' ? (pick[m.id] ?? m.priceListId ?? lists[0]?.id ?? '') : (m.priceListId ?? '');
-                      patch(m.id, listId ? { status: 'approved', priceListId: listId } : { status: 'approved' }, getText(`${m.name} aprobado.`, `${m.name} approved.`));
+                      const linked = linkTo[m.id];
+                      patch(
+                        m.id,
+                        { status: 'approved', ...(listId ? { priceListId: listId } : {}), ...(linked ? { linkCustomerId: linked.id } : {}) },
+                        linked
+                          ? getText(`${m.name} aprobado y enlazado con ${linked.name}.`, `${m.name} approved and linked to ${linked.name}.`)
+                          : getText(`${m.name} aprobado.`, `${m.name} approved.`),
+                      );
                     }}
                     className="min-h-10 rounded-full bg-brand-primary px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
                   >
                     ✓ {getText('Aprobar', 'Approve')}
                   </button>
                 )}
-                {m.status === 'approved' && (m.address || m.deliveryFrequency || m.wantsCredit) && (
+                {m.status === 'approved' && m.customerId && (m.address || m.deliveryFrequency || m.wantsCredit) && (
                   <a
-                    href={`/space/${slug}/contratos?nuevo=1&email=${encodeURIComponent(m.email)}${m.deliveryFrequency ? `&freq=${m.deliveryFrequency}` : ''}${m.wantsCredit ? '&credito=1' : ''}`}
+                    href={`/space/${slug}/contratos?nuevo=1&cliente=${encodeURIComponent(m.customerId)}${m.deliveryFrequency ? `&freq=${m.deliveryFrequency}` : ''}${m.wantsCredit ? '&credito=1' : ''}`}
                     className="inline-flex min-h-10 items-center rounded-full border border-brand-primary px-4 text-xs font-semibold text-brand-primary hover:bg-brand-primary/10"
                   >
                     {getText('Crear contrato', 'Create contract')}
@@ -366,5 +387,110 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
         </ul>
       )}
     </section>
+  );
+}
+
+/**
+ * Al aprobar a un miembro: "Crear ficha nueva" (por defecto) o "Enlazar con cliente existente", buscando en Clientes.
+ * El enlace es por llave (Customer.Id); la API ya no lo deduce por correo (C8 del plan de Brechen).
+ */
+function CustomerLinkPicker({
+  slug,
+  linked,
+  onChange,
+  getText,
+  disabled,
+}: {
+  slug: string;
+  linked: { id: string; name: string } | null;
+  onChange: (c: { id: string; name: string } | null) => void;
+  getText: (es: string, en: string) => string;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<{ id: string; name: string; email: string | null; phone: string | null }[]>([]);
+
+  useEffect(() => {
+    if (!open || q.trim().length < 2) {
+      setResults([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const qs = new URLSearchParams({ page: '1', limit: '8', search: q.trim() });
+        const res = await fetch(`/api/space/${slug}/customers?${qs}`, { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) return;
+        const json = await res.json();
+        setResults(json?.data ?? []);
+      } catch {
+        // Búsqueda cancelada o sin red: se queda la lista anterior.
+      }
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [open, q, slug]);
+
+  if (linked) {
+    return (
+      <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+        <span>
+          {getText('Se enlazará con la ficha', 'Will be linked to the record')} <strong className="text-text-primary">{linked.name}</strong>
+        </span>
+        <button type="button" disabled={disabled} onClick={() => onChange(null)} className="underline hover:text-text-primary">
+          {getText('Crear ficha nueva', 'Create a new record')}
+        </button>
+      </p>
+    );
+  }
+
+  if (!open) {
+    return (
+      <p className="mt-3 text-xs text-text-muted">
+        {getText('Al aprobar se crea su ficha en Clientes.', 'Approving creates their record in Customers.')}{' '}
+        <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="font-medium text-brand-primary underline">
+          {getText('Enlazar con cliente existente', 'Link to an existing customer')}
+        </button>
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-border p-2">
+      <div className="flex items-center gap-2">
+        <input
+          autoFocus
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={getText('Busca por nombre, teléfono o correo', 'Search by name, phone or email')}
+          className="min-h-9 w-full rounded-md border border-border bg-surface px-2 text-sm text-text-primary"
+        />
+        <button type="button" onClick={() => { setOpen(false); setQ(''); }} className="shrink-0 text-xs text-text-muted underline">
+          {getText('Cancelar', 'Cancel')}
+        </button>
+      </div>
+      {q.trim().length >= 2 && results.length === 0 && (
+        <p className="mt-2 text-xs text-text-muted">{getText('Sin coincidencias.', 'No matches.')}</p>
+      )}
+      {results.length > 0 && (
+        <ul className="mt-2 divide-y divide-border">
+          {results.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => { onChange({ id: c.id, name: c.name }); setOpen(false); setQ(''); }}
+                className="flex w-full min-h-9 flex-col items-start px-1 py-1.5 text-left text-sm hover:bg-surface-muted"
+              >
+                <span className="font-medium text-text-primary">{c.name}</span>
+                <span className="text-xs text-text-muted">{[c.phone, c.email].filter(Boolean).join(' · ') || '—'}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { UpgradeModal } from '@/components/space/UpgradeModal';
-import { MODULE_CATALOG as ALL_MODULES, isModuleRelevant as isRelevant, type ModuleDef } from '@/lib/module-catalog';
+import { MODULE_CATALOG as ALL_MODULES, isModuleRelevant as isRelevant, moduleDescription, type ModuleDef } from '@/lib/module-catalog';
 import { isPaidPlan } from '@/lib/plan-limits';
 
 interface Props {
@@ -227,7 +227,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                   {getText(mod.es, mod.en)}
                 </p>
                 <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
-                  {getText(mod.descEs, mod.descEn)}
+                  {moduleDescription(mod, businessType, language === 'en' ? 'en' : 'es')}
                 </p>
               </div>
             ))}
@@ -268,7 +268,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                         </span>
                       </div>
                       <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-neutral-200">{getText(mod.es, mod.en)}</p>
-                      <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">{getText(mod.descEs, mod.descEn)}</p>
+                      <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">{moduleDescription(mod, businessType, language === 'en' ? 'en' : 'es')}</p>
                       <button
                         type="button"
                         onClick={() => setShowUpgrade(true)}
@@ -289,7 +289,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                       {getText(mod.es, mod.en)}
                     </p>
                     <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
-                      {getText(mod.descEs, mod.descEn)}
+                      {moduleDescription(mod, businessType, language === 'en' ? 'en' : 'es')}
                     </p>
                     <button
                       type="button"

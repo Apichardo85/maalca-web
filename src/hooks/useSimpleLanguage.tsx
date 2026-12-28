@@ -3236,15 +3236,36 @@ export function applySiteOverrides(entries: { key: string; es?: string | null; e
 export function getBaseTranslation(lang: Language, key: string): string {
   return translations[lang][key as keyof typeof translations[typeof lang]] ?? key;
 }
+/**
+ * Política de idioma del negocio en esta página (C7 del plan de Brechen), la pone el layout del servidor:
+ *  - window.__MAALCA_LANG_SCOPE__: slug del negocio; la elección del visitante también se guarda por negocio.
+ *  - window.__MAALCA_LANG_POLICY__ = 'business': la primera visita abre en el idioma del negocio aunque el
+ *    navegador o la elección hecha en OTRO negocio digan otro; manda solo lo que el visitante eligió aquí.
+ *  - 'panel' (panel del dueño): lo elegido aquí > lo elegido antes en MaalCa > el idioma del negocio (no el del navegador).
+ */
+type LangWindow = { __MAALCA_DEFAULT_LANG__?: string; __MAALCA_LANG_POLICY__?: string; __MAALCA_LANG_SCOPE__?: string };
+function langWindow(): LangWindow | undefined {
+  return typeof window !== 'undefined' ? (window as unknown as LangWindow) : undefined;
+}
+function scopedLanguageKey(): string | null {
+  const scope = langWindow()?.__MAALCA_LANG_SCOPE__;
+  return scope ? `maalca-language:${scope}` : null;
+}
 function setGlobalLanguage(lang: Language) {
   globalLanguage = lang;
   if (typeof window !== 'undefined') {
     localStorage.setItem('maalca-language', lang);
+    const scoped = scopedLanguageKey();
+    if (scoped) localStorage.setItem(scoped, lang);
   }
   listeners.forEach(listener => listener(lang));
 }
 function detectBrowserLanguage(): Language {
   if (typeof navigator === 'undefined') return 'es';
+  const w = langWindow();
+  if ((w?.__MAALCA_LANG_POLICY__ === 'business' || w?.__MAALCA_LANG_POLICY__ === 'panel') && (w.__MAALCA_DEFAULT_LANG__ === 'en' || w.__MAALCA_DEFAULT_LANG__ === 'es')) {
+    return w.__MAALCA_DEFAULT_LANG__;
+  }
   // El idioma que pide el visitante manda si lo tenemos (es/en): entrar desde un dispositivo
   // en inglés sirve la página en inglés, aunque sea la vitrina de un negocio en español.
   const candidates = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
@@ -3254,14 +3275,20 @@ function detectBrowserLanguage(): Language {
     if (lang.startsWith('es')) return 'es';
   }
   // El navegador no pide es/en: caemos al idioma por defecto del negocio (su vitrina) si lo hay.
-  const bizLang = (typeof window !== 'undefined' ? (window as unknown as { __MAALCA_DEFAULT_LANG__?: string }).__MAALCA_DEFAULT_LANG__ : undefined);
+  const bizLang = langWindow()?.__MAALCA_DEFAULT_LANG__;
   if (bizLang === 'en' || bizLang === 'es') return bizLang;
   return 'es';
 }
 function getGlobalLanguage(): Language {
   if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('maalca-language') as Language | null;
-    if (saved) return saved;
+    const scoped = scopedLanguageKey();
+    const own = scoped ? (localStorage.getItem(scoped) as Language | null) : null;
+    if (own === 'es' || own === 'en') return own;
+    // Con la política "idioma del negocio" no cuenta lo elegido en otro negocio: solo lo elegido aquí.
+    if (langWindow()?.__MAALCA_LANG_POLICY__ !== 'business') {
+      const saved = localStorage.getItem('maalca-language') as Language | null;
+      if (saved === 'es' || saved === 'en') return saved;
+    }
     return detectBrowserLanguage();
   }
   return globalLanguage;
