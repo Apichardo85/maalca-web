@@ -215,6 +215,7 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
   doc.setTextColor(30, 30, 30);
   const nameLines = doc.splitTextToSize(config.brand.name, right - textX - 200) as string[];
   doc.text(nameLines, textX, y + 20);
+  const leftWidth = Math.max(...nameLines.map((l) => doc.getTextWidth(l)));
   let brandY = y + 20 + nameLines.length * 16;
   if (config.brand.details?.length) {
     doc.setFont('helvetica', 'normal');
@@ -228,13 +229,24 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
     doc.setFont('helvetica', 'bold');
   }
 
+  // Título a 20 pt en una línea, como siempre. Si no cabe junto al nombre del negocio (ej. "Solicitud de cotización ·
+  // {empresa}") se reduce y se parte dentro de los 200 pt que la columna izquierda deja libres; antes se encimaban.
   doc.setFontSize(20);
   doc.setTextColor(ar, ag, ab);
-  doc.text(config.documentTitle, right, y + 18, { align: 'right' });
+  const titleFits = doc.getTextWidth(config.documentTitle) <= right - (textX + leftWidth) - 16;
+  let titleExtra = 0;
+  if (titleFits) {
+    doc.text(config.documentTitle, right, y + 18, { align: 'right' });
+  } else {
+    doc.setFontSize(14);
+    const titleLines = doc.splitTextToSize(config.documentTitle, 188) as string[];
+    doc.text(titleLines, right, y + 18, { align: 'right' });
+    titleExtra = (titleLines.length - 1) * 16;
+  }
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(100, 100, 100);
-  let metaY = y + 36;
+  let metaY = y + 36 + titleExtra;
   for (const line of config.metaLines ?? []) {
     doc.text(line, right, metaY, { align: 'right' });
     metaY += 14;
