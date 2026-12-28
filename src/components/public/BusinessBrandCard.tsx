@@ -30,6 +30,7 @@ const TYPE_LABELS_EN: Record<BusinessType, string> = {
   dealer: "Car dealer",
   creator: "Author",
   publisher: "Publisher",
+  embarque: "Shipping company",
 };
 
 /** #RGB / #RRGGBB → {r,g,b}. Devuelve null si no es un hex usable. */

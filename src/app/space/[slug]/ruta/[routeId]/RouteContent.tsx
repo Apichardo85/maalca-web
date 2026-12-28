@@ -449,7 +449,13 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                   </p>
                 ))}
 
-              {editable && s.stop.status === 'pending' && !open && (
+              {s.stop.kind === 'pickup' && (
+                <p className="mt-2 text-xs font-semibold text-gray-500 dark:text-neutral-400">
+                  {getText('Recogida', 'Pickup')} #{s.stop.pickupCode}
+                </p>
+              )}
+
+              {editable && s.stop.status === 'pending' && s.stop.kind !== 'pickup' && !open && (
                 <button type="button" onClick={() => { setOpenStop(s.stop.id); setDelivering(s.stop.id); }} className={`${primary} mt-2 w-full py-4 text-lg`} style={brand}>
                   {getText('Registrar entrega', 'Record delivery')}
                 </button>
@@ -516,9 +522,12 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
                   {editable && s.stop.status === 'pending' && !isDelivering && (
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`} style={brand}>
-                        {getText('Registrar entrega', 'Record delivery')}
-                      </button>
+                      {/* Una recogida no se registra con el formulario de entrega (envases y ventas): lleva el suyo. */}
+                      {s.stop.kind !== 'pickup' && (
+                        <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`} style={brand}>
+                          {getText('Registrar entrega', 'Record delivery')}
+                        </button>
+                      )}
                       <button type="button" onClick={() => skip(s, 'skipped')} disabled={busy} className={btn}>
                         {getText('Omitir', 'Skip')}
                       </button>
@@ -570,6 +579,16 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
             <dt>{getText('Ventas', 'Sales')}</dt><dd className="text-right">{fmt.format(recon.salesTotal)}</dd>
             <dt>{getText('Cobrado en efectivo', 'Cash collected')}</dt><dd className="text-right">{fmt.format(recon.collectedCash)}</dd>
             <dt>{getText('Cobrado por transferencia', 'Transfers collected')}</dt><dd className="text-right">{fmt.format(recon.collectedTransfer)}</dd>
+            {((recon.packagesDeclared ?? 0) > 0 || (recon.packagesCollected ?? 0) > 0) && (
+              <>
+                <dt>{getText('Bultos declarados', 'Packages declared')}</dt><dd className="text-right">{recon.packagesDeclared}</dd>
+                <dt>{getText('Bultos recogidos', 'Packages picked up')}</dt><dd className="text-right">{recon.packagesCollected}</dd>
+                <dt>{getText('Zelle confirmado', 'Zelle confirmed')}</dt><dd className="text-right">{fmt.format(recon.collectedZelle ?? 0)}</dd>
+                <dt>{getText('Cash App confirmado', 'Cash App confirmed')}</dt><dd className="text-right">{fmt.format(recon.collectedCashApp ?? 0)}</dd>
+                <dt>{getText('Se cobra en RD', 'To collect in DR')}</dt><dd className="text-right">{fmt.format(recon.collectedAtDestination ?? 0)}</dd>
+                <dt>{getText('Por confirmar', 'To confirm')}</dt><dd className="text-right">{fmt.format(recon.amountToConfirm ?? 0)}</dd>
+              </>
+            )}
           </dl>
         </section>
       )}

@@ -7,6 +7,9 @@ import { useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, readApiError } from '@/lib/receivables';
 import type { AdminRoute, DriverOption, Reconciliation, RouteStop, Vehicle } from '@/lib/delivery';
+import type { ServiceZone } from '@/lib/embarques';
+import { AnnouncementPanel } from '../embarques/AnnouncementPanel';
+import { PickupPayments } from '../embarques/PickupPayments';
 
 interface Customer {
   id: string;
@@ -24,6 +27,8 @@ interface Props {
   customers: Customer[];
   onChange: () => Promise<void>;
   notify: { success: (m: string) => void; error: (m: string) => void };
+  /** Módulo Embarques: la ruta puede no tener clientes (sus paradas salen de solicitudes) y se comparte por enlace. */
+  cargo?: { pickupZones: ServiceZone[]; businessName: string; logoUrl: string | null };
 }
 
 interface Form {
@@ -33,6 +38,7 @@ interface Form {
   vehicleId: string;
   driverId: string;
   stops: string[]; // customerIds en orden de visita
+  pickups: number; // recogidas de embarques que ya tiene: el API las conserva al guardar
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -54,7 +60,7 @@ const STOP_CHIP: Record<string, string> = {
   failed: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300',
 };
 
-export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, customers, onChange, notify }: Props) {
+export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, customers, onChange, notify, cargo }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const [form, setForm] = useState<Form | null>(null);
@@ -130,7 +136,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
       notify.error(getText('Ponle un nombre a la ruta.', 'Give the route a name.'));
       return;
     }
-    if (form.stops.length === 0) {
+    if (form.stops.length === 0 && form.pickups === 0 && !cargo) {
       notify.error(getText('Agrega al menos una parada.', 'Add at least one stop.'));
       return;
     }
@@ -225,13 +231,16 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
       date: r.routeDate.slice(0, 10),
       vehicleId: r.vehicleId ?? '',
       driverId: r.driverId ?? '',
-      stops: [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).map((s) => s.customerId),
+      stops: sortedCustomerIds(full),
+      pickups: full.stops.filter((s) => s.kind === 'pickup').length,
     });
     setQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const sortedCustomerIds = (full: AdminRoute) => [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).map((s) => s.customerId);
+  // Las recogidas no tienen cliente y el API las conserva solas: aquí solo van los clientes.
+  const sortedCustomerIds = (full: AdminRoute) =>
+    [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).flatMap((s) => (s.customerId ? [s.customerId] : []));
 
   // Cambia chofer y/o camión de una ruta que todavía no salió, directo desde la tarjeta. Las paradas se conservan.
   async function quickAssign(r: AdminRoute, patch: { driverId?: string | null; vehicleId?: string | null }) {
@@ -297,13 +306,39 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
   }
 
   function addressOf(s: RouteStop): string | null {
-    return s.customerAddress || byId.get(s.customerId)?.address || null;
+    return s.customerAddress || (s.customerId && byId.get(s.customerId)?.address) || null;
   }
 
   function mapsUrl(s: RouteStop): string | null {
     if (s.customerLat != null && s.customerLng != null) return `https://www.google.com/maps/dir/?api=1&destination=${s.customerLat},${s.customerLng}`;
     const a = addressOf(s);
     return a ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}` : null;
+  }
+
+  const hasPickups = (rc: Reconciliation) => !!cargo || (rc.packagesDeclared ?? 0) > 0 || (rc.pickupPayments?.length ?? 0) > 0;
+
+  // Cierre de una ruta con recogidas: declarado contra recogido y lo cobrado por forma de pago. Si además repartió
+  // envases, sus cifras van después.
+  function cargoFigures(rc: Reconciliation): [string, string | number][] {
+    const delivered = rc.loadedFull !== null || rc.deliveredFull > 0 || rc.returnedEmpty > 0 || rc.damaged > 0;
+    return [
+      [getText('Bultos declarados', 'Packages declared'), rc.packagesDeclared ?? 0],
+      [getText('Bultos recogidos', 'Packages picked up'), rc.packagesCollected ?? 0],
+      [getText('Cobrado en efectivo', 'Cash collected'), money(rc.collectedCash)],
+      [getText('Cobrado por transferencia', 'Transfers collected'), money(rc.collectedTransfer)],
+      [getText('Zelle confirmado', 'Zelle confirmed'), money(rc.collectedZelle ?? 0)],
+      [getText('Cash App confirmado', 'Cash App confirmed'), money(rc.collectedCashApp ?? 0)],
+      [getText('Se cobra en RD', 'To collect in DR'), money(rc.collectedAtDestination ?? 0)],
+      [getText('Por confirmar', 'To confirm'), money(rc.amountToConfirm ?? 0)],
+      ...(delivered
+        ? ([
+            [getText('Cargados', 'Loaded'), rc.loadedFull ?? '—'],
+            [getText('Entregados', 'Delivered'), rc.deliveredFull],
+            [getText('Vacíos recogidos', 'Empties back'), rc.returnedEmpty],
+            [getText('Dañados', 'Damaged'), rc.damaged],
+          ] as [string, string | number][])
+        : []),
+    ];
   }
 
   function renderRoute(r: AdminRoute) {
@@ -376,7 +411,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
           <div className="space-y-4 border-t border-gray-200 p-4 dark:border-neutral-800">
             <div className="flex flex-wrap gap-2">
               <a href={`/space/${slug}/ruta/${r.id}`} className={outlineBtn}>
-                {getText('Abrir hoja de reparto', 'Open delivery sheet')}
+                {cargo ? getText('Abrir hoja del chofer', 'Open driver sheet') : getText('Abrir hoja de reparto', 'Open delivery sheet')}
               </a>
               {r.status !== 'cancelled' && (
                 <button
@@ -412,6 +447,11 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               </p>
             )}
 
+            {/* Al salir la ruta el enlace deja de recibir: ya no hay nada que compartir. */}
+            {cargo && canEdit(r.status) && (
+              <AnnouncementPanel slug={slug} route={r} zones={cargo.pickupZones} businessName={cargo.businessName} logoUrl={cargo.logoUrl} notify={notify} />
+            )}
+
             {/* Cuadre: solo cuando la ruta ya salió */}
             {(r.status === 'in_progress' || r.status === 'completed') && (
               <div>
@@ -421,8 +461,9 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                 ) : rc === 'error' ? (
                   <p className="mt-1 text-xs text-red-600">{getText('No se pudo cargar el cuadre.', "Couldn't load the reconciliation.")}</p>
                 ) : (
+                  <>
                   <dl className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                    {[
+                    {(hasPickups(rc) ? cargoFigures(rc) : [
                       [getText('Cargados', 'Loaded'), rc.loadedFull ?? '—'],
                       [getText('Entregados', 'Delivered'), rc.deliveredFull],
                       [getText('Vacíos recogidos', 'Empties back'), rc.returnedEmpty],
@@ -431,13 +472,22 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                       [getText('Cobrado en efectivo', 'Cash collected'), money(rc.collectedCash)],
                       [getText('Cobrado por transferencia', 'Transfers collected'), money(rc.collectedTransfer)],
                       [getText('Dañados', 'Damaged'), rc.damaged],
-                    ].map(([label, value]) => (
+                    ]).map(([label, value]) => (
                       <div key={String(label)} className="rounded-xl bg-gray-50 p-2 dark:bg-neutral-900">
                         <dt className="text-[11px] text-gray-500 dark:text-neutral-400">{label}</dt>
                         <dd className="mt-0.5 text-sm font-bold">{value}</dd>
                       </div>
                     ))}
                   </dl>
+                  <PickupPayments
+                    slug={slug}
+                    routeId={r.id}
+                    payments={rc.pickupPayments ?? []}
+                    money={money}
+                    notify={notify}
+                    onChange={(next) => setRecon((prev) => ({ ...prev, [r.id]: next }))}
+                  />
+                  </>
                 )}
               </div>
             )}
@@ -467,6 +517,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="break-words text-sm font-medium">{s.customerName}</p>
                             <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STOP_CHIP[s.status] ?? STOP_CHIP.pending}`}>{stopLabel[s.status] ?? s.status}</span>
+                            {s.kind === 'pickup' && <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">{getText('Recogida', 'Pickup')} #{s.pickupCode}</span>}
                           </div>
                           {addr ? (
                             <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-neutral-400">
@@ -512,7 +563,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
         <button
           type="button"
           onClick={() => {
-            setForm({ id: null, name: '', date: today(), vehicleId: '', driverId: '', stops: [] });
+            setForm({ id: null, name: '', date: today(), vehicleId: '', driverId: '', stops: [], pickups: 0 });
             setQuery('');
           }}
           className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-white"
@@ -556,8 +607,14 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
 
           <div>
             <p className="text-sm font-semibold">
-              {getText('Paradas', 'Stops')} ({form.stops.length})
+              {cargo ? getText('Entregas a clientes', 'Customer deliveries') : getText('Paradas', 'Stops')} ({form.stops.length})
             </p>
+            {(cargo || form.pickups > 0) && (
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
+                {form.pickups > 0 && `${getText(`${form.pickups} recogidas ya están en la ruta y se conservan.`, `${form.pickups} pickups are already on the route and will be kept.`)} `}
+                {getText('Las recogidas se agregan desde Solicitudes. Los clientes son opcionales.', 'Pickups are added from Requests. Customers are optional.')}
+              </p>
+            )}
             <ol className="mt-2 space-y-1">
               {form.stops.map((id, i) => {
                 const c = byId.get(id);

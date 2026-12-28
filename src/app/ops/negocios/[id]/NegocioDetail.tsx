@@ -348,6 +348,7 @@ export function NegocioDetail({
                 <option value="Dealer">Dealer (Autoventa)</option>
                 <option value="Creator">Creator (Autor)</option>
                 <option value="Publisher">Publisher (Sello editorial)</option>
+                <option value="Embarque">Embarque (Envíos)</option>
               </select>
             ) : (
               <span>{a.businessType}</span>

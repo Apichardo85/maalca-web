@@ -8,7 +8,7 @@ import type { PublicCanal } from '@/lib/public-contact';
 import type { MealPeriod, WeekDay, MenuItemFlags } from '@/lib/types';
 import type { PublicLiterary, PublicReaderClub, PublicWorkSummary } from '@/lib/creator';
 
-export type BusinessType = 'restaurant' | 'barber' | 'service' | 'retail' | 'community' | 'dealer' | 'creator' | 'publisher';
+export type BusinessType = 'restaurant' | 'barber' | 'service' | 'retail' | 'community' | 'dealer' | 'creator' | 'publisher' | 'embarque';
 
 export interface Category {
   id: string;
@@ -321,6 +321,8 @@ export const TEMPLATES: Record<BusinessType, ComponentType<PublicTemplateProps>>
   // Sello editorial: su propia plantilla (Caslon, colecciones, catálogo de sus autores; cada obra se lee en la
   // página de su autor).
   publisher: dynamic(() => import('@/components/public/templates/Imprint').then((m) => m.ImprintTemplate)),
+  // Envíos (embarques): provisional sobre la de Servicios hasta que exista su plantilla propia.
+  embarque: dynamic(() => import('@/components/public/templates/Service').then((m) => m.ServiceTemplate)),
 };
 
 export const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
@@ -332,6 +334,7 @@ export const BUSINESS_TYPE_LABELS: Record<BusinessType, string> = {
   dealer: 'Autoventa',
   creator: 'Autor',
   publisher: 'Sello editorial',
+  embarque: 'Envíos',
 };
 
 /** Igual que BUSINESS_TYPE_LABELS, en inglés: el panel de un negocio con idioma inglés mostraba
@@ -345,6 +348,7 @@ export const BUSINESS_TYPE_LABELS_EN: Record<BusinessType, string> = {
   dealer: 'Car dealer',
   creator: 'Author',
   publisher: 'Publisher',
+  embarque: 'Shipping company',
 };
 
 /** Same emoji as the onboarding business-type selector (BUSINESS_TYPES in
@@ -359,6 +363,7 @@ export const BUSINESS_TYPE_ICONS: Record<BusinessType, string> = {
   dealer: '🚗',
   creator: '✒️',
   publisher: '📚',
+  embarque: '🚢',
 };
 
 /** Label for the /space nav item that leads to the catalog editor — the generic
@@ -372,6 +377,7 @@ export const CATALOG_NAV_LABELS: Record<BusinessType, { es: string; en: string }
   dealer: { es: 'Vehículos', en: 'Vehicles' },
   creator: { es: 'Libros y servicios', en: 'Books & services' },
   publisher: { es: 'Libros y servicios', en: 'Books & services' },
+  embarque: { es: 'Servicios', en: 'Services' },
 };
 
 // RESUELTO (backlog 2026-09-26): "Programas" para Community ya no es el catalogo

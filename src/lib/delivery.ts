@@ -18,7 +18,8 @@ export interface RouteSummary {
 
 export interface RouteStop {
   id: string;
-  customerId: string;
+  /** Null en una recogida de embarques: ahí customerName, teléfono y dirección son los de quien envía. */
+  customerId: string | null;
   customerName: string;
   customerPhone: string | null;
   customerAddress: string | null;
@@ -31,6 +32,9 @@ export interface RouteStop {
   departedAt?: string | null;
   customerLat?: number | null;
   customerLng?: number | null;
+  kind?: 'delivery' | 'pickup';
+  pickupRequestId?: string | null;
+  pickupCode?: number | null;
 }
 
 export interface ContainerBalanceItem {
@@ -111,6 +115,27 @@ export interface Reconciliation {
   salesTotal: number;
   collectedCash: number;
   collectedTransfer: number;
+  // Embarques: en una ruta de reparto llegan en 0 y con la lista vacía.
+  collectedAtDestination?: number;
+  /** Zelle y Cash App cuentan como cobrados solo cuando el negocio los confirma. */
+  collectedZelle?: number;
+  collectedCashApp?: number;
+  paymentsToConfirm?: number;
+  amountToConfirm?: number;
+  packagesDeclared?: number;
+  packagesCollected?: number;
+  pickupPayments?: PickupPayment[] | null;
+}
+
+export interface PickupPayment {
+  stopId: string;
+  displayCode: string;
+  senderName: string;
+  method: string;
+  amount: number;
+  reference: string | null;
+  proofPath: string | null;
+  confirmedAt: string | null;
 }
 
 export interface ProductLite {

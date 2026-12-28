@@ -17,7 +17,8 @@ export default async function RutaPage({ params }: { params: Promise<{ slug: str
   if (!spaceRes.ok) throw new Error(`Failed to load space: ${spaceRes.status}`);
 
   const space = await spaceRes.json();
-  if (!space.business.modulosActivos.includes('routes')) redirect(`/space/${slug}`);
+  const modules: string[] = space.business.modulosActivos;
+  if (!modules.includes('routes') && !modules.includes('embarques')) redirect(`/space/${slug}`);
 
   let routes: RouteSummary[] = [];
   try {

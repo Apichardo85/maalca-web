@@ -164,7 +164,9 @@ export function SpaceSidebar({
     ...(activeModules && !activeModules.includes('routes')
       ? [{ label: getText('Operación hoy', "Today's operation"), icon: '📈', href: `/space/${slug}/tablero`, token: 'orders' }]
       : []),
-    { label: getText('Mis rutas', 'My routes'), icon: '🚚', href: `/space/${slug}/ruta`, token: 'routes' },
+    { label: getText('Embarques', 'Cargo pickups'), icon: '🚢', href: `/space/${slug}/embarques`, token: 'embarques' },
+    // La hoja del chofer es la misma con reparto o con embarques; un solo enlace aunque tenga los dos módulos.
+    { label: getText('Mis rutas', 'My routes'), icon: '🚚', href: `/space/${slug}/ruta`, token: activeModules?.includes('routes') === false ? 'embarques' : 'routes' },
     { label: getText('Reparto (admin)', 'Delivery (admin)'), icon: '📦', href: `/space/${slug}/reparto`, token: 'routes' },
     { label: getText('Gastos y utilidad', 'Expenses & profit'), icon: '💸', href: `/space/${slug}/gastos`, token: 'expenses' },
     { label: getText('Factura electrónica', 'E-invoicing'), icon: '🧾', href: `/space/${slug}/fiscal`, token: 'fiscal' },
