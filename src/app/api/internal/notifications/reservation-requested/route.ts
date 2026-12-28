@@ -10,6 +10,7 @@ import { sendReservationRequestedEmail } from '@/lib/services/resend-service';
 interface ReservationRequestedBody {
   businessName: string;
   businessEmail?: string | null;
+  ownerEmail?: string | null;
   slug?: string | null;
   logoUrl?: string | null;
   brandColor?: string | null;
@@ -44,13 +45,14 @@ export async function POST(request: NextRequest) {
   if (!body.businessName || !body.customerName || !body.date || !body.time) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
-  if (!body.businessEmail && !body.customerEmail) {
+  if (!body.businessEmail && !body.ownerEmail && !body.customerEmail) {
     return NextResponse.json({ error: 'No recipients' }, { status: 400 });
   }
 
   const sent = await sendReservationRequestedEmail({
     businessName: body.businessName,
     businessEmail: body.businessEmail ?? null,
+    ownerEmail: body.ownerEmail ?? null,
     slug: body.slug ?? null,
     brand: { name: body.businessName, logoUrl: body.logoUrl ?? null, color: body.brandColor ?? null },
     customerName: body.customerName,

@@ -5,6 +5,7 @@
 // abierto, entrando directo con una lista por defecto.
 import { useMemo, useState } from 'react';
 import type { PriceListRow } from './PriceListsContent';
+import type { SignupFieldState, StoreSignupFields } from '@/lib/store-account';
 
 export interface StoreCustomerRow {
   id: string;
@@ -32,6 +33,10 @@ export interface StoreSettings {
   signupMode: 'approval' | 'open';
   defaultPriceListId: string | null;
   signupNote: string | null;
+  /** Qué pide el registro (lo guardado o la regla de siempre). Ausente en un API anterior. */
+  fields?: StoreSignupFields | null;
+  /** false = el negocio nunca lo configuró y rige la regla de siempre. */
+  fieldsCustom?: boolean;
 }
 
 interface Props {
@@ -55,6 +60,8 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
   const [members, setMembers] = useState(initialMembers);
   const [settings, setSettings] = useState<StoreSettings>(initialSettings ?? { signupMode: 'approval', defaultPriceListId: null, signupNote: null });
   const [savingSettings, setSavingSettings] = useState(false);
+  // Solo se mandan los campos del registro si el dueño los tocó: guardar la nota no congela la regla de siempre.
+  const [fieldsDirty, setFieldsDirty] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | StoreCustomerRow['status']>('all');
   // Lista elegida en el selector de cada solicitud pendiente antes de aprobar.
@@ -114,7 +121,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
       const res = await fetch(`/api/space/${slug}/store-settings`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, fields: fieldsDirty ? settings.fields : null }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data) {
@@ -122,6 +129,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
         return;
       }
       setSettings(data);
+      setFieldsDirty(false);
       onSuccess(getText('Registro guardado.', 'Sign-up settings saved.'));
     } catch {
       onError(getText('No se pudo guardar.', "Couldn't save."));
@@ -131,6 +139,27 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
   }
 
   const selectCls = 'min-h-10 rounded-lg border border-border bg-surface px-2 text-sm text-text-primary';
+
+  // Qué pide el registro: una fila por campo con Obligatorio / Opcional / No pedir. El nombre siempre se pide.
+  const FIELD_ROWS: { key: keyof StoreSignupFields; label: string; hint?: string; noRequired?: boolean }[] = [
+    { key: 'businessName', label: getText('Empresa o negocio', 'Company or business') },
+    { key: 'phone', label: getText('Teléfono', 'Phone') },
+    { key: 'taxId', label: getText('RNC, cédula o Tax ID', 'RNC, cédula or Tax ID'), hint: getText('Puedes pedirlo después, al facturar.', 'You can ask for it later, when invoicing.') },
+    { key: 'address', label: getText('Dirección de entrega o ubicación', 'Delivery address or location'), hint: getText('Puedes pedirla en el primer pedido con entrega.', 'You can ask for it on the first delivery order.') },
+    { key: 'deliveryFrequency', label: getText('Frecuencia de entrega', 'Delivery frequency') },
+    { key: 'credit', label: getText('Solicitar crédito', 'Request credit'), noRequired: true },
+    { key: 'message', label: getText('Mensaje para el negocio', 'Message to the business') },
+  ];
+  const STATE_LABEL: Record<SignupFieldState, string> = {
+    required: getText('Obligatorio', 'Required'),
+    optional: getText('Opcional', 'Optional'),
+    off: getText('No pedir', "Don't ask"),
+  };
+  const setField = (key: keyof StoreSignupFields, value: SignupFieldState) => {
+    setFieldsDirty(true);
+    setSettings((prev) => (prev.fields ? { ...prev, fields: { ...prev.fields, [key]: value } } : prev));
+  };
+  const approvedWithoutPrice = members.some((m) => m.status === 'approved' && !m.priceListId);
 
   return (
     <section className="mt-10">
@@ -178,9 +207,53 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
             className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted"
           />
         </div>
+        {settings.fields && (
+          <div>
+            <p className="text-sm font-semibold text-text-primary">{getText('Qué pide el registro', 'What sign-up asks for')}</p>
+            <p className="mt-0.5 text-xs text-text-muted">
+              {getText(
+                'El nombre siempre se pide, y con Google ya viene lleno. Cada campo de más es un cliente menos que termina el registro: pide aquí solo lo que necesitas para aprobar.',
+                'Name is always asked, and with Google it is already filled. Every extra field is one less customer who finishes signing up: ask only what you need to approve.',
+              )}
+              {!settings.fieldsCustom && ' ' + getText('Hoy rige la configuración de siempre de tu tipo de negocio.', 'Today the default for your business type applies.')}
+            </p>
+            <div className="mt-2 divide-y divide-border rounded-lg border border-border">
+              {FIELD_ROWS.map((row) => (
+                <div key={row.key} className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="text-sm text-text-primary">
+                    {row.label}
+                    {row.hint && <span className="block text-xs text-text-muted">{row.hint}</span>}
+                  </span>
+                  <div role="radiogroup" aria-label={row.label} className="flex gap-1">
+                    {(['required', 'optional', 'off'] as SignupFieldState[]).filter((st) => !(row.noRequired && st === 'required')).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        role="radio"
+                        aria-checked={settings.fields![row.key] === st}
+                        onClick={() => setField(row.key, st)}
+                        className={`min-h-9 rounded-full border px-3 text-xs font-medium ${settings.fields![row.key] === st ? 'border-brand-primary bg-brand-primary text-white' : 'border-border text-text-primary'}`}
+                      >
+                        {STATE_LABEL[st]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <button type="button" onClick={saveSettings} disabled={savingSettings} className="min-h-10 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50">
           {savingSettings ? getText('Guardando…', 'Saving…') : getText('Guardar registro', 'Save sign-up')}
         </button>
+        {approvedWithoutPrice && (
+          <p className="text-xs text-amber-700 dark:text-amber-300">
+            {getText(
+              'Tienes miembros aprobados sin lista de precios: ven el precio público o, en modo Cotizar, ninguno. Asígnales una lista para que la membresía les dé algo.',
+              'You have approved members without a price list: they see the public price or, in quote mode, none. Assign them a list so membership gives them something.',
+            )}
+          </p>
+        )}
       </div>
 
       {members.length > 0 && (

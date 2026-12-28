@@ -1,9 +1,43 @@
 import { Resend } from 'resend'
+import { headers } from 'next/headers'
 import { renderCardEmail, renderPlainEmail, emailCtaButton, safeBrandColor, MAALCA_BRAND_COLOR, type EmailBrand } from '@/lib/email/layout'
 import { buildAppointmentIcs, googleCalendarUrl } from '@/lib/calendar-invite'
 
-const resend = process.env.RESEND_API_KEY
+const resendClient = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
+  : null
+
+type SendOptions = Parameters<Resend['emails']['send']>[0]
+
+/**
+ * Modo prueba del negocio, en un solo punto: el API agrega X-Test-Recipient (el correo de avisos del dueño) a las
+ * llamadas internas de un negocio con modo prueba activo. Solo cuenta si la misma petición trae el secreto interno,
+ * así nadie puede desviar un correo desde una ruta pública. Fuera de una petición (cron, scripts) no aplica.
+ */
+async function testRecipient(): Promise<string | null> {
+  try {
+    const h = await headers()
+    const to = h.get('x-test-recipient')?.trim()
+    const secret = process.env.INTERNAL_NOTIFICATIONS_SECRET
+    if (!to || !secret || h.get('x-internal-secret') !== secret) return null
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) ? to : null
+  } catch {
+    return null
+  }
+}
+
+async function applyTestMode(options: SendOptions): Promise<SendOptions> {
+  const to = await testRecipient()
+  if (!to) return options
+  return { ...options, to, cc: undefined, bcc: undefined, subject: `[Prueba] ${options.subject}` } as SendOptions
+}
+
+// Todo correo de este archivo sale por aquí: mismo cliente de Resend, con el modo prueba aplicado antes de enviar.
+const resend = resendClient
+  ? {
+      emails: { send: async (options: SendOptions) => resendClient.emails.send(await applyTestMode(options)) },
+      contacts: resendClient.contacts,
+    }
   : null
 
 const AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID || ''
@@ -1140,6 +1174,8 @@ function escapeHtml(value: string): string {
 export async function sendReservationRequestedEmail(params: {
   businessName: string
   businessEmail?: string | null
+  /** A quién va el aviso al dueño (su correo de avisos). Ausente = businessEmail, como antes. */
+  ownerEmail?: string | null
   slug?: string | null
   customerName: string
   customerPhone: string
@@ -1178,7 +1214,8 @@ export async function sendReservationRequestedEmail(params: {
   const name = escapeHtml(params.customerName)
   const business = escapeHtml(params.businessName)
 
-  if (params.businessEmail) {
+  const ownerTo = params.ownerEmail || params.businessEmail
+  if (ownerTo) {
     const bodyHtml = `
       <h2 style="font-size: 18px; margin: 0 0 4px 0;">${en ? 'New pending reservation' : 'Nueva reserva pendiente'}</h2>
       <p style="font-size: 13px; color: #a3a3a3; margin: 0 0 20px 0;">${en ? 'It came in from your public page. Confirm or cancel it from your dashboard.' : 'Entró desde tu página pública. Confírmala o cancélala desde tu panel.'}</p>
@@ -1195,7 +1232,7 @@ export async function sendReservationRequestedEmail(params: {
     try {
       await resend.emails.send({
         from: fromFor(params.brand),
-        to: params.businessEmail,
+        to: ownerTo,
         subject: en ? `New reservation: ${params.customerName} · party of ${params.partySize} · ${when}` : `Nueva reserva: ${params.customerName} · ${params.partySize} personas · ${when}`,
         html: renderCardEmail({
           bodyHtml,
@@ -1448,6 +1485,8 @@ interface CommunitySignupEmailParams {
   language: 'es' | 'en'
   businessName: string
   businessEmail?: string | null
+  /** A quién va el aviso al dueño (su correo de avisos). Ausente = businessEmail, como antes. */
+  ownerEmail?: string | null
   businessPhone?: string | null
   slug?: string | null
   brand?: EmailBrand
@@ -1508,7 +1547,8 @@ export async function sendCommunitySignupEmail(
   const business = escapeHtml(params.businessName)
   const target = escapeHtml(params.targetTitle)
 
-  if (params.businessEmail) {
+  const ownerTo = params.ownerEmail || params.businessEmail
+  if (ownerTo) {
     // El aviso al negocio va en español (el panel y el dueño lo usan así); el idioma de la persona
     // solo cambia el correo que recibe ella.
     const bodyHtml = `
@@ -1529,7 +1569,7 @@ export async function sendCommunitySignupEmail(
       await resend.emails.send({
         from: fromFor(params.brand),
         replyTo: params.email || undefined,
-        to: params.businessEmail,
+        to: ownerTo,
         subject: isEvent
           ? `Nueva inscripción: ${params.name} · ${params.targetTitle}`
           : `Nuevo voluntario: ${params.name} · ${params.targetTitle}`,

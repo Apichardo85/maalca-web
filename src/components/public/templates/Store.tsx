@@ -130,6 +130,10 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
   const { memberPrices } = account;
   const approved = account.me?.status === 'approved';
   const memberListName = approved ? account.me?.priceListName ?? null : null;
+  // Qué gana hoy un miembro (API): "prices" = ve su precio; "history" = guarda cotizaciones y pedidos, sin precio propio.
+  // Ausente (API anterior) = la promesa de siempre.
+  const memberBenefit = capabilities.memberBenefit ?? 'prices';
+  const firstName = (account.me?.name ?? account.fullName ?? '').split(' ')[0];
   const [accountOpen, setAccountOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -228,6 +232,9 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
   );
   const memberPriceOf = (id: string) => memberPrices.get(id);
   const priceOf = (i: Item) => memberPriceOf(i.id) ?? i.price ?? 0;
+  // "Precio bajo consulta" (y el modo Cotizar, donde el API marca todo así) es para el público: un miembro con precio
+  // de lista mayor que 0 lo ve. El API solo manda precios de miembro cuando el negocio lo permite.
+  const hiddenFor = (i: Item) => (memberPriceOf(i.id) ?? 0) <= 0 && isPriceHidden(i.retail, saleMode, showPrices);
   const qtyInCart = (id: string) => cart.find((e) => e.item.id === id)?.qty ?? 0;
 
   // ── Filtros (resultados) ──
@@ -373,14 +380,14 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
 
   // Productos comprados antes (únicos, los más recientes primero) para la fila "Comprar de nuevo".
   const buyAgain = useMemo(() => {
-    const out: { item: Item; qty: number }[] = [];
+    const out: { item: Item; qty: number; lastPrice: number }[] = [];
     const ids = new Set<string>();
     for (const o of orders)
       for (const l of o.items ?? []) {
         const it = itemById.get(l.itemId);
         if (it && !ids.has(it.id)) {
           ids.add(it.id);
-          out.push({ item: it, qty: l.qty });
+          out.push({ item: it, qty: l.qty, lastPrice: l.unitPrice });
         }
       }
     return out.slice(0, 10);
@@ -443,7 +450,7 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
     priceOf, memberPriceOf, qtyInCart, addItem, removeItem, money, getText, language,
     groupMembers, memberListName,
     onOpen: (i: Item) => go({ kind: 'product', id: i.id }),
-    priceHidden: (i: Item) => isPriceHidden(i.retail, saleMode, showPrices),
+    priceHidden: hiddenFor,
     // Bajo consulta en una tienda que no cotiza: no se agrega al carrito (el API lo rechazaría).
     canAdd: (i: Item) => !(i.retail?.priceOnRequest && saleMode === 'buy'),
     quoteMode: saleMode === 'quote',
@@ -524,9 +531,9 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
                 style={{ background: 'none', border: 0, color: ON_BAR, textAlign: 'left', lineHeight: 1.15, padding: '4px 8px', minHeight: 44, cursor: 'pointer' }}
               >
                 <span style={{ display: 'block', fontSize: 11, color: ON_BAR_MUTED }}>
-                  {account.me?.name ? getText(`Hola, ${account.me.name.split(' ')[0]}`, `Hi, ${account.me.name.split(' ')[0]}`) : getText('Hola, identifícate', 'Hello, sign in')}
+                  {firstName ? getText(`Hola, ${firstName}`, `Hi, ${firstName}`) : account.token ? getText('Hola', 'Hello') : getText('Hola, identifícate', 'Hello, sign in')}
                 </span>
-                <strong style={{ fontSize: 13 }}>{memberListName ?? getText('Cuenta y pedidos', 'Account & orders')}</strong>
+                <strong style={{ fontSize: 13 }}>{account.token ? getText('Mi cuenta', 'My account') : getText('Cuenta y pedidos', 'Account & orders')}</strong>
               </button>
             )}
             <SimpleLanguageToggle variant="dark" spanishFlag={business.spanishFlag} />
@@ -615,14 +622,16 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
               <aside style={{ flex: '1 1 280px', minWidth: 0, ...card, padding: 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {memberListName ? (
                   <>
-                    <h2 style={h2}>{account.me?.name ? getText(`Hola, ${account.me.name.split(' ')[0]}`, `Hi, ${account.me.name.split(' ')[0]}`) : getText('Tu cuenta', 'Your account')}</h2>
+                    <h2 style={h2}>{firstName ? getText(`Hola, ${firstName}`, `Hi, ${firstName}`) : getText('Tu cuenta', 'Your account')}</h2>
                     <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, backgroundColor: SAVE_BG, color: SAVE, fontSize: 13, fontWeight: 700, padding: '5px 10px', borderRadius: 9999 }}>
-                      <Icon name="check" size={14} /> {memberListName}
+                      <Icon name="check" size={14} /> {getText('Cliente aprobado', 'Approved customer')}
                     </span>
                     <p style={pMuted}>
-                      {account.me?.minOrderAmount
-                        ? getText(`Tu precio ya aparece en todo el catálogo. Pedido mínimo: ${money(account.me.minOrderAmount)}.`, `Your price shows across the catalog. Minimum order: ${money(account.me.minOrderAmount)}.`)
-                        : getText('Tu precio ya aparece en todo el catálogo.', 'Your price shows across the catalog.')}
+                      {memberBenefit !== 'prices'
+                        ? getText('Tus cotizaciones y pedidos quedan guardados en tu cuenta.', 'Your quotes and orders are saved in your account.')
+                        : account.me?.minOrderAmount
+                          ? getText(`Tu precio ya aparece en todo el catálogo. Pedido mínimo: ${money(account.me.minOrderAmount)}.`, `Your price shows across the catalog. Minimum order: ${money(account.me.minOrderAmount)}.`)
+                          : getText('Tu precio ya aparece en todo el catálogo.', 'Your price shows across the catalog.')}
                     </p>
                     {orders[0] && (
                       <button type="button" onClick={() => repeatOrder(orders[0])} style={{ ...pillBtn(BAR, ON_BAR), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
@@ -639,12 +648,21 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
                   </>
                 ) : (
                   <>
-                    <h2 style={h2}>{getText('Inicia sesión para ver tu precio', 'Sign in to see your price')}</h2>
+                    <h2 style={h2}>
+                      {memberBenefit === 'prices'
+                        ? getText('Inicia sesión para ver tu precio', 'Sign in to see your price')
+                        : getText('Crea tu cuenta de cliente', 'Create your customer account')}
+                    </h2>
                     <p style={pMuted}>
-                      {getText(
-                        'Clientes aprobados ven su precio en cada producto, compran por caja y repiten pedidos en un clic.',
-                        'Approved customers see their price on every product, buy by the case and reorder in one click.',
-                      )}
+                      {memberBenefit === 'prices'
+                        ? getText(
+                            'Clientes aprobados ven su precio en cada producto, compran por caja y repiten pedidos en un clic.',
+                            'Approved customers see their price on every product, buy by the case and reorder in one click.',
+                          )
+                        : getText(
+                            'Guarda tus cotizaciones, sigue tus pedidos y repítelos en un clic.',
+                            'Save your quotes, track your orders and reorder in one click.',
+                          )}
                     </p>
                     <button type="button" onClick={() => setAccountOpen(true)} style={pillBtn(ACCENT, ON_ACCENT)}>
                       {account.token ? getText('Solicitar cuenta mayorista', 'Request a wholesale account') : getText('Iniciar sesión', 'Sign in')}
@@ -686,24 +704,31 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
           {buyAgain.length > 0 && (
             <Shelf title={getText('Comprar de nuevo', 'Buy again')} action={{ label: getText('Ver pedidos', 'View orders'), onClick: () => { window.location.href = `/${business.slug}/cuenta`; } }}>
               <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
-                {buyAgain.slice(0, 8).map(({ item: i, qty }) => (
+                {buyAgain.slice(0, 8).map(({ item: i, qty, lastPrice }) => (
                   <div key={i.id} style={{ border: `1px solid ${BORDER}`, borderRadius: 10, padding: 10, display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
                     <button type="button" onClick={() => go({ kind: 'product', id: i.id })} aria-label={i.name} style={{ width: 60, flex: 'none', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}>
                       <Thumb item={i} radius={6} compact />
                     </button>
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 13 }}>
                       <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cartItemOf(i).name}</strong>
-                      <span style={{ color: MUTED }}>{getText(`Última vez: ${qty} u.`, `Last time: ${qty} units`)} · {money(priceOf(i))}</span>
+                      <span style={{ color: MUTED }}>
+                        {getText(`Última vez: ${qty} ${qty === 1 ? 'unidad' : 'unidades'}`, `Last time: ${qty} ${qty === 1 ? 'unit' : 'units'}`)}
+                        {/* Sin precio publicado (modo Cotizar o "bajo consulta") no se inventa uno: se muestra el que pagó, o nada. */}
+                        {(() => {
+                          const shown = !hiddenFor(i) && priceOf(i) > 0 ? priceOf(i) : saleMode === 'quote' ? 0 : lastPrice;
+                          return shown > 0 ? ` · ${money(shown)}` : '';
+                        })()}
+                      </span>
                       <button
                         type="button"
                         disabled={stockLeft(i) === 0 || i.price == null}
                         onClick={() => {
                           addItem(i, Math.max(qty, addStep(0, i.retail)));
-                          setNotice(getText('Agregado al carrito.', 'Added to cart.'));
+                          setNotice(saleMode === 'quote' ? getText('Agregado a la cotización.', 'Added to the quote.') : getText('Agregado al carrito.', 'Added to cart.'));
                         }}
                         style={{ alignSelf: 'flex-start', background: SURFACE, color: INK, border: `1px solid ${INK}`, borderRadius: 9999, fontSize: 12, fontWeight: 700, padding: '0 12px', minHeight: 32, cursor: 'pointer' }}
                       >
-                        {stockLeft(i) === 0 ? getText('Agotado', 'Sold out') : getText(`Agregar ${qty}`, `Add ${qty}`)}
+                        {stockLeft(i) === 0 ? getText('Agotado', 'Sold out') : saleMode === 'quote' ? getText('Agregar a la cotización', 'Add to quote') : getText(`Agregar ${qty}`, `Add ${qty}`)}
                       </button>
                     </span>
                   </div>

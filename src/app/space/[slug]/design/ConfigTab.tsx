@@ -357,12 +357,12 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
               />
               <span>
                 <span className="block text-sm font-medium text-gray-900 dark:text-white">
-                  {getText('Mostrar precios de referencia', 'Show reference prices')}
+                  {getText('Mostrar a miembros aprobados su precio de lista', 'Show approved members their list price')}
                 </span>
                 <span className="mt-0.5 block text-xs text-gray-500 dark:text-neutral-400">
                   {getText(
-                    'Apágalo si tus precios dependen del cliente o la licitación: el catálogo mostrará "Precio bajo consulta" y los precios van en tu respuesta.',
-                    'Turn it off if prices depend on the customer or tender: the catalog will show "Price on request" and prices go in your reply.',
+                    'En modo Cotizar el público nunca ve precios: ve "Precio bajo consulta". Encendido, un miembro aprobado ve el precio de su lista mientras arma la cotización. Apágalo si cada precio sale de una negociación o licitación.',
+                    'In quote mode the public never sees prices: it sees "Price on request". On, an approved member sees their list price while building the quote. Turn it off if every price comes from a negotiation or tender.',
                   )}
                 </span>
               </span>

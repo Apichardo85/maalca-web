@@ -8,6 +8,7 @@ import { SpaceMobileNav } from '@/components/space/SpaceMobileNav';
 import { SupportModeBanner } from '@/components/space/SupportModeBanner';
 import { SupportButton } from '@/components/space/support/SupportButton';
 import { PastDueBanner } from '@/components/space/billing/PastDueBanner';
+import { TestModeBanner } from '@/components/space/TestModeBanner';
 import { NotificationsProvider } from '@/components/space/NotificationsProvider';
 import { isPaidPlan } from '@/lib/plan-limits';
 import { canOpenPage, homePage, pageOfPath } from '@/lib/access-profiles';
@@ -108,6 +109,7 @@ export default async function SpaceSlugLayout({
         {business.planStatus === 'PastDue' && (
           <PastDueBanner slug={slug} canManage={role !== 'Staff'} />
         )}
+        {!profile && <TestModeBanner slug={slug} />}
         <SpaceMobileNav
           slug={slug}
           businessName={business.name}

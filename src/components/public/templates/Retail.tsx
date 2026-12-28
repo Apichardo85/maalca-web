@@ -976,7 +976,7 @@ function ProductCard({
   const removeThis = () => removeFromCart(item.id, removeStep(cartQty, rules));
   const rulesLabel = qtyRulesLabel(rules, getText);
   // Precio bajo consulta (por producto) o tienda en modo cotización sin precios: no se muestra ningún precio.
-  const priceHidden = isPriceHidden(rules, saleMode, showPrices);
+  const priceHidden = (memberPrice ?? 0) <= 0 && isPriceHidden(rules, saleMode, showPrices);
   // Bajo consulta en una tienda que no cotiza: no se puede agregar (el API lo rechazaría); queda el contacto directo.
   const canAdd = !(rules?.priceOnRequest && saleMode === 'buy');
   // Precio por cantidad: el mejor escalón que mejora su precio ("Desde 12 u.: $22.50 c/u"). El carrito lo aplica solo.

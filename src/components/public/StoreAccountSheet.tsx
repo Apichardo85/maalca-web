@@ -3,7 +3,7 @@
 // Hoja "Mi cuenta" de la tienda pública: iniciar sesión (Google o enlace por correo), pedir membresía (miembro /
 // mayorista), ver el estado de la solicitud y "Mis pedidos". Los colores llegan de la plantilla (marca del negocio).
 import { useEffect, useState } from 'react';
-import type { StoreOrderSummary, UseStoreAccount } from '@/lib/store-account';
+import { isValidPhone, isValidTaxId, legacySignupFields, taxIdLabel, type StoreOrderSummary, type UseStoreAccount } from '@/lib/store-account';
 
 interface Props {
   open: boolean;
@@ -19,7 +19,7 @@ interface Props {
   surface: string;
   border: string;
   currency?: string;
-  /** Negocio con reparto: el registro pide dirección, ubicación y frecuencia de entrega. */
+  /** Negocio con reparto. Solo cuenta si el API no manda me.signupFields (API anterior): entonces aplica la regla de siempre. */
   deliveryRoutes?: boolean;
   /** "Repetir pedido": la plantilla vuelve a cargar sus líneas en el carrito. Ausente = sin el botón. */
   onReorder?: (order: StoreOrderSummary) => void;
@@ -38,6 +38,11 @@ export function StoreAccountSheet({
   open, onClose, account, businessName, getText, language, accent, onAccent, ink, muted, surface, border, currency = 'USD', deliveryRoutes = false, onReorder,
 }: Props) {
   const { me, token, email } = account;
+  // Qué pide el registro: lo que configuró el dueño (o la regla de siempre si no lo configuró).
+  const fields = me?.signupFields ?? legacySignupFields(deliveryRoutes);
+  const asksDelivery = fields.address !== 'off' || fields.deliveryFrequency !== 'off' || fields.credit !== 'off';
+  const opt = (state: string, es: string, en: string) =>
+    state === 'optional' ? getText(`${es} (opcional)`, `${en} (optional)`) : getText(es, en);
   const [mail, setMail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +74,12 @@ export function StoreAccountSheet({
     );
   }
   const [orders, setOrders] = useState<StoreOrderSummary[] | null>(null);
+  // Con Google el nombre ya viene en la sesión: se prellena (sigue editable) para no pedirlo dos veces.
+  useEffect(() => {
+    if (account.fullName && (me?.status === 'none' || me?.status === 'rejected')) {
+      setForm((f) => (f.name ? f : { ...f, name: account.fullName! }));
+    }
+  }, [account.fullName, me?.status]);
   const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
 
   useEffect(() => {
@@ -115,25 +126,53 @@ export function StoreAccountSheet({
       setError(getText('Escribe tu nombre.', 'Enter your name.'));
       return;
     }
-    if (deliveryRoutes && !delivery.address.trim() && !delivery.gps) {
+    if (fields.businessName === 'required' && !form.businessName.trim()) {
+      setError(getText('Escribe el nombre de tu negocio.', 'Enter your business name.'));
+      return;
+    }
+    if (fields.phone === 'required' && !form.phone.trim()) {
+      setError(getText('Escribe tu teléfono.', 'Enter your phone.'));
+      return;
+    }
+    if (form.phone.trim() && !isValidPhone(form.phone)) {
+      setError(getText('Escribe un teléfono válido, con su código de área.', 'Enter a valid phone number, with area code.'));
+      return;
+    }
+    if (fields.taxId === 'required' && !form.taxId.trim()) {
+      setError(getText(`Escribe tu ${taxIdLabel(me?.country, getText)}.`, `Enter your ${taxIdLabel(me?.country, getText)}.`));
+      return;
+    }
+    if (form.taxId.trim() && !isValidTaxId(form.taxId, me?.country)) {
+      setError(getText('El RNC tiene 9 dígitos y la cédula 11.', 'RNC has 9 digits and cédula 11.'));
+      return;
+    }
+    if (fields.address === 'required' && !delivery.address.trim() && !delivery.gps) {
       setError(getText('Escribe tu dirección de entrega o usa tu ubicación.', 'Enter your delivery address or use your location.'));
+      return;
+    }
+    if (fields.deliveryFrequency === 'required' && !delivery.frequency) {
+      setError(getText('Elige cada cuánto necesitas entregas.', 'Choose how often you need deliveries.'));
+      return;
+    }
+    if (fields.message === 'required' && !form.message.trim()) {
+      setError(getText('Escribe un mensaje para el negocio.', 'Write a message to the business.'));
       return;
     }
     setBusy(true);
     setError(null);
     const err = await account.join({
       name: form.name.trim(),
-      phone: form.phone.trim() || undefined,
-      businessName: form.businessName.trim() || undefined,
-      taxId: form.taxId.trim() || undefined,
-      message: form.message.trim() || undefined,
-      ...(deliveryRoutes
+      phone: fields.phone !== 'off' ? form.phone.trim() || undefined : undefined,
+      businessName: fields.businessName !== 'off' ? form.businessName.trim() || undefined : undefined,
+      taxId: fields.taxId !== 'off' ? form.taxId.trim() || undefined : undefined,
+      message: fields.message !== 'off' ? form.message.trim() || undefined : undefined,
+      ...(asksDelivery
         ? {
-            address: delivery.address.trim() || undefined,
-            gpsLat: delivery.gps?.lat,
-            gpsLng: delivery.gps?.lng,
-            deliveryFrequency: delivery.frequency || undefined,
-            wantsCredit: delivery.credit,
+            address: fields.address !== 'off' ? delivery.address.trim() || undefined : undefined,
+            gpsLat: fields.address !== 'off' ? delivery.gps?.lat : undefined,
+            gpsLng: fields.address !== 'off' ? delivery.gps?.lng : undefined,
+            deliveryFrequency: fields.deliveryFrequency !== 'off' ? delivery.frequency || undefined : undefined,
+            wantsCredit: fields.credit !== 'off' ? delivery.credit : false,
           }
         : {}),
     });
@@ -185,6 +224,14 @@ export function StoreAccountSheet({
         ) : (
           <>
             <p style={{ margin: '0 0 12px', fontSize: 13, color: muted }}>{email}</p>
+            {me.isStaff && (
+              <p role="note" style={{ margin: '0 0 12px', fontSize: 13, lineHeight: 1.5, background: 'rgba(245,158,11,0.12)', padding: '10px 12px', borderRadius: 10 }}>
+                {getText(
+                  'Entraste con la cuenta del dueño o del personal de este espacio. Para probar sin escribirle a nadie, enciende el modo prueba en Facturación > Avisos del panel.',
+                  "You signed in with this space's owner or staff account. To test without emailing anyone, turn on test mode in Billing > Notifications in your dashboard.",
+                )}
+              </p>
+            )}
 
             {me.status === 'none' || me.status === 'rejected' ? (
               <>
@@ -197,12 +244,18 @@ export function StoreAccountSheet({
                 </p>
                 {me.signupNote && <p style={{ margin: '0 0 10px', fontSize: 12, color: muted, whiteSpace: 'pre-line' }}>{me.signupNote}</p>}
                 <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={120} autoComplete="name" placeholder={getText('Tu nombre', 'Your name')} style={input} />
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={30} autoComplete="tel" placeholder={getText('Teléfono (opcional)', 'Phone (optional)')} style={input} />
-                <input value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} maxLength={160} placeholder={getText('Negocio (si compras para revender)', 'Business (if you buy to resell)')} style={input} />
-                <input value={form.taxId} onChange={(e) => setForm({ ...form, taxId: e.target.value })} maxLength={40} placeholder={getText('Tax ID / certificado de reventa (opcional)', 'Tax ID / resale certificate (optional)')} style={input} />
-                {deliveryRoutes && (
+                {fields.businessName !== 'off' && (
+                  <input value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} maxLength={160} autoComplete="organization" placeholder={fields.businessName === 'required' ? getText('Empresa o institución', 'Company or institution') : getText('Negocio (si compras para revender)', 'Business (if you buy to resell)')} style={input} />
+                )}
+                {fields.phone !== 'off' && (
+                  <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={30} type="tel" autoComplete="tel" placeholder={opt(fields.phone, 'Teléfono', 'Phone')} style={input} />
+                )}
+                {fields.taxId !== 'off' && (
+                  <input value={form.taxId} onChange={(e) => setForm({ ...form, taxId: e.target.value })} maxLength={40} placeholder={fields.taxId === 'optional' ? getText(`${taxIdLabel(me.country, getText)} (opcional)`, `${taxIdLabel(me.country, getText)} (optional)`) : taxIdLabel(me.country, getText)} style={input} />
+                )}
+                {fields.address !== 'off' && (
                   <>
-                    <input value={delivery.address} onChange={(e) => setDelivery({ ...delivery, address: e.target.value })} maxLength={250} autoComplete="street-address" placeholder={getText('Dirección de entrega', 'Delivery address')} style={input} />
+                    <input value={delivery.address} onChange={(e) => setDelivery({ ...delivery, address: e.target.value })} maxLength={250} autoComplete="street-address" placeholder={opt(fields.address, 'Dirección de entrega', 'Delivery address')} style={input} />
                     <button type="button" onClick={locateMe} disabled={locating} style={{ ...input, textAlign: 'left', cursor: 'pointer', color: delivery.gps ? accent : ink }}>
                       {delivery.gps
                         ? getText('✓ Ubicación guardada (toca para actualizarla)', '✓ Location saved (tap to update)')
@@ -210,19 +263,25 @@ export function StoreAccountSheet({
                           ? getText('Buscando tu ubicación…', 'Finding your location…')
                           : getText('📍 Usar mi ubicación actual', '📍 Use my current location')}
                     </button>
-                    <select value={delivery.frequency} onChange={(e) => setDelivery({ ...delivery, frequency: e.target.value as typeof delivery.frequency })} style={input}>
-                      <option value="">{getText('¿Cada cuánto necesitas entregas?', 'How often do you need deliveries?')}</option>
-                      <option value="daily">{getText('Todos los días', 'Every day')}</option>
-                      <option value="weekly">{getText('Cada semana', 'Every week')}</option>
-                      <option value="on_demand">{getText('Cuando lo pida', 'On demand')}</option>
-                    </select>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginBottom: 8 }}>
-                      <input type="checkbox" checked={delivery.credit} onChange={(e) => setDelivery({ ...delivery, credit: e.target.checked })} />
-                      {getText('Quiero solicitar crédito (el negocio lo revisa)', 'I want to request credit (the business reviews it)')}
-                    </label>
                   </>
                 )}
-                <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={500} rows={2} placeholder={getText('Mensaje para el negocio (opcional)', 'Message to the business (optional)')} style={{ ...input, resize: 'vertical' }} />
+                {fields.deliveryFrequency !== 'off' && (
+                  <select value={delivery.frequency} onChange={(e) => setDelivery({ ...delivery, frequency: e.target.value as typeof delivery.frequency })} style={input}>
+                    <option value="">{getText('¿Cada cuánto necesitas entregas?', 'How often do you need deliveries?')}</option>
+                    <option value="daily">{getText('Todos los días', 'Every day')}</option>
+                    <option value="weekly">{getText('Cada semana', 'Every week')}</option>
+                    <option value="on_demand">{getText('Cuando lo pida', 'On demand')}</option>
+                  </select>
+                )}
+                {fields.credit !== 'off' && (
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginBottom: 8 }}>
+                    <input type="checkbox" checked={delivery.credit} onChange={(e) => setDelivery({ ...delivery, credit: e.target.checked })} />
+                    {getText('Quiero solicitar crédito (el negocio lo revisa)', 'I want to request credit (the business reviews it)')}
+                  </label>
+                )}
+                {fields.message !== 'off' && (
+                  <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={500} rows={2} placeholder={opt(fields.message, 'Mensaje para el negocio', 'Message to the business')} style={{ ...input, resize: 'vertical' }} />
+                )}
                 <button type="button" disabled={busy} onClick={submitJoin} style={{ ...primary, opacity: busy ? 0.6 : 1 }}>
                   {me.signupMode === 'open' ? getText('Hacerme miembro', 'Become a member') : getText('Enviar solicitud', 'Send request')}
                 </button>
@@ -234,7 +293,7 @@ export function StoreAccountSheet({
             ) : (
               <p role="status" style={{ fontSize: 14, lineHeight: 1.5, background: 'rgba(16,185,129,0.12)', padding: '12px 14px', borderRadius: 12 }}>
                 ✅ {me.priceListName
-                  ? getText(`Compras con precio ${me.priceListName}.`, `You buy at ${me.priceListName} prices.`)
+                  ? getText('Ya tienes tu precio de cliente.', 'You have your customer price.')
                   : getText('Eres miembro. El negocio todavía no te asignó una lista de precios.', "You're a member. The business hasn't assigned you a price list yet.")}
                 {me.minOrderAmount ? <span style={{ display: 'block', marginTop: 4, fontSize: 12, color: muted }}>{getText(`Pedido mínimo: ${fmt.format(me.minOrderAmount)}`, `Minimum order: ${fmt.format(me.minOrderAmount)}`)}</span> : null}
               </p>

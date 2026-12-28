@@ -12,8 +12,10 @@ export interface PlanCapabilities {
   shippingMethods?: PublicShippingMethod[];
   /** Cuentas de clientes (miembros/mayoristas) activas: la tienda muestra "Iniciar sesión". */
   storeAccounts?: boolean;
-  /** Negocio con reparto (módulo de rutas): el registro de cliente pide dirección, ubicación y frecuencia de entrega. */
+  /** Negocio con reparto (módulo de rutas). El registro ya no depende de esto si el API manda me.signupFields. */
   deliveryRoutes?: boolean;
+  /** Qué gana hoy un miembro: "prices" (ve su precio), "history" (guarda cotizaciones y pedidos) o "none". */
+  memberBenefit?: 'prices' | 'history' | 'none';
   /** Impuesto de venta (%) del negocio; con valor el API lo calcula en cada pedido. Null/ausente = sin configurar. */
   salesTaxRate?: number | null;
   /** El envío también paga impuesto (default true). */

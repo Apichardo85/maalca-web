@@ -11,6 +11,7 @@ import { PlanPicker } from '@/components/space/billing/PlanPicker';
 import { ExtraScreensControl } from '@/components/space/billing/ExtraScreensControl';
 import { planKey, priceOf, publicPlanName, useBillingSummary } from '@/lib/billing';
 import { ReceivablesSettingsCard } from './ReceivablesSettingsCard';
+import { NotificationSettingsCard } from './NotificationSettingsCard';
 
 interface Props {
   slug: string;
@@ -490,6 +491,9 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
             </p>
           </div>
           )}
+
+          {/* Avisos: correo de avisos del dueño y modo prueba (todo tipo de negocio) */}
+          <NotificationSettingsCard slug={slug} />
 
           {/* Cobros e impuestos de las facturas de reparto/contratos (módulos contracts/routes) */}
           {showReceivablesSettings && <ReceivablesSettingsCard slug={slug} />}

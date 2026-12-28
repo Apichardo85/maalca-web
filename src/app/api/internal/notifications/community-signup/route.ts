@@ -11,6 +11,7 @@ interface CommunitySignupBody {
   language?: string | null;
   businessName: string;
   businessEmail?: string | null;
+  ownerEmail?: string | null;
   businessPhone?: string | null;
   slug?: string | null;
   logoUrl?: string | null;
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
   if (!body.businessName || !body.name || !body.targetTitle || (body.signupKind !== 'volunteer' && body.signupKind !== 'event')) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
-  if (!body.businessEmail && !body.email) {
+  if (!body.businessEmail && !body.ownerEmail && !body.email) {
     return NextResponse.json({ error: 'No recipients' }, { status: 400 });
   }
 
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
     language: body.language === 'en' ? 'en' : 'es',
     businessName: body.businessName,
     businessEmail: body.businessEmail ?? null,
+    ownerEmail: body.ownerEmail ?? null,
     businessPhone: body.businessPhone ?? null,
     slug: body.slug ?? null,
     brand: { name: body.businessName, logoUrl: body.logoUrl ?? null, color: body.brandColor ?? null },

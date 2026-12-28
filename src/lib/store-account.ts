@@ -26,6 +26,57 @@ export interface StoreMe {
   phone?: string | null;
   businessName?: string | null;
   taxId?: string | null;
+  /** Qué pide el registro de esta tienda. Ausente en un API anterior: la hoja usa la regla de siempre. */
+  signupFields?: StoreSignupFields | null;
+  /** Quien entró es dueño o personal de este espacio. */
+  isStaff?: boolean;
+  /** País del negocio (ISO): "DO" = el campo se llama RNC o cédula. */
+  country?: string | null;
+}
+
+export type SignupFieldState = 'required' | 'optional' | 'off';
+
+export interface StoreSignupFields {
+  businessName: SignupFieldState;
+  phone: SignupFieldState;
+  taxId: SignupFieldState;
+  address: SignupFieldState;
+  deliveryFrequency: SignupFieldState;
+  credit: SignupFieldState;
+  message: SignupFieldState;
+}
+
+/** La regla de siempre, igual que StoreSignupFields.Legacy en el API: con reparto pide dirección, entrega y crédito. */
+export function legacySignupFields(deliveryRoutes: boolean): StoreSignupFields {
+  return {
+    businessName: 'optional',
+    phone: 'optional',
+    taxId: 'optional',
+    address: deliveryRoutes ? 'required' : 'off',
+    deliveryFrequency: deliveryRoutes ? 'optional' : 'off',
+    credit: deliveryRoutes ? 'optional' : 'off',
+    message: 'optional',
+  };
+}
+
+/** Etiqueta del documento fiscal según el país del negocio. */
+export function taxIdLabel(country: string | null | undefined, getText: (es: string, en: string) => string): string {
+  return country?.toUpperCase() === 'DO'
+    ? getText('RNC o cédula', 'RNC or cédula')
+    : getText('Tax ID / certificado de reventa', 'Tax ID / resale certificate');
+}
+
+/** Mismo criterio que ContactValidation en el API: de 7 a 15 dígitos. */
+export function isValidPhone(raw: string): boolean {
+  const digits = raw.replace(/\D/g, '').length;
+  return digits >= 7 && digits <= 15;
+}
+
+/** Con un negocio de RD: RNC de 9 dígitos o cédula de 11. En otro país no se valida. */
+export function isValidTaxId(raw: string, country: string | null | undefined): boolean {
+  if (country?.toUpperCase() !== 'DO') return true;
+  const digits = raw.replace(/\D/g, '').length;
+  return digits === 9 || digits === 11;
 }
 
 export interface StoreOrderSummary {
@@ -136,6 +187,8 @@ export interface UseStoreAccount {
   loading: boolean;
   token: string | null;
   email: string | null;
+  /** Nombre que trae la sesión (Google lo da en user_metadata). Sirve para prellenar el registro. */
+  fullName: string | null;
   me: StoreMe | null;
   /** itemId → precio de su lista (vacío = precio público). */
   memberPrices: Map<string, number>;
@@ -155,10 +208,16 @@ export interface UseStoreAccount {
   acceptContract: (name: string, documentHash: string) => Promise<string | null>;
 }
 
+function sessionName(meta: Record<string, unknown> | undefined): string | null {
+  const v = meta?.full_name ?? meta?.name;
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+}
+
 export function useStoreAccount(slug: string, enabled: boolean): UseStoreAccount {
   const [loading, setLoading] = useState(enabled);
   const [token, setToken] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  const [fullName, setFullName] = useState<string | null>(null);
   const [me, setMe] = useState<StoreMe | null>(null);
   const [memberPrices, setMemberPrices] = useState<Map<string, number>>(new Map());
 
@@ -206,12 +265,14 @@ export function useStoreAccount(slug: string, enabled: boolean): UseStoreAccount
       const tk = data.session?.access_token ?? null;
       setToken(tk);
       setEmail(data.session?.user.email ?? null);
+      setFullName(sessionName(data.session?.user.user_metadata));
       refresh(tk).finally(() => alive && setLoading(false));
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const tk = session?.access_token ?? null;
       setToken(tk);
       setEmail(session?.user.email ?? null);
+      setFullName(sessionName(session?.user.user_metadata));
       refresh(tk);
     });
     return () => {
@@ -232,6 +293,7 @@ export function useStoreAccount(slug: string, enabled: boolean): UseStoreAccount
     loading,
     token,
     email,
+    fullName,
     me,
     memberPrices,
     signInWithGoogle: async () => {
