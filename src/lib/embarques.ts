@@ -144,3 +144,10 @@ export function formatDay(iso: string, language: 'es' | 'en'): string {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(language === 'en' ? 'en-US' : 'es', { weekday: 'short', day: 'numeric', month: 'short' });
 }
+
+/** Ajustes del registro de clientes de la tienda (store-settings). El PUT reemplaza los tres: se mandan siempre juntos. */
+export interface SignupSettings {
+  signupMode: 'approval' | 'open';
+  defaultPriceListId: string | null;
+  signupNote: string | null;
+}

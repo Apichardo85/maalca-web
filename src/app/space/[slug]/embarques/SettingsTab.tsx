@@ -3,15 +3,18 @@
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
-import { PAYMENT_LABELS, type CargoPaymentMethod, type EmbarquesSettings } from '@/lib/embarques';
+import { PAYMENT_LABELS, type CargoPaymentMethod, type EmbarquesSettings, type SignupSettings } from '@/lib/embarques';
 import { card, hint, input, jsonInit, label, parseAmount, primaryBtn, type Notify } from './ui';
 
 interface Props {
   slug: string;
   currency: 'USD' | 'DOP';
   settings: EmbarquesSettings | null;
+  /** Null = no cargó: la sección no se muestra, para no guardar un valor inventado. */
+  signup: SignupSettings | null;
   notify: Notify;
   onSaved: (s: EmbarquesSettings) => void;
+  onSignupSaved: (s: SignupSettings) => void;
 }
 
 const METHODS = Object.keys(PAYMENT_LABELS) as CargoPaymentMethod[];
@@ -28,11 +31,12 @@ function Switch({ title, detail, checked, disabled, onChange }: { title: string;
   );
 }
 
-export function SettingsTab({ slug, currency, settings, notify, onSaved }: Props) {
+export function SettingsTab({ slug, currency, settings, signup, notify, onSaved, onSignupSaved }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const [form, setForm] = useState(settings);
   const [surcharge, setSurcharge] = useState(String(settings?.payAtDestinationSurcharge ?? 0));
+  const [signupMode, setSignupMode] = useState(signup?.signupMode ?? null);
   const [saving, setSaving] = useState(false);
 
   if (!form) {
@@ -82,6 +86,18 @@ export function SettingsTab({ slug, currency, settings, notify, onSaved }: Props
       setForm(saved);
       setSurcharge(String(saved.payAtDestinationSurcharge));
       onSaved(saved);
+      if (signup && signupMode && signupMode !== signup.signupMode) {
+        // fields: null = no tocar qué datos pide el registro; se decide en otra pantalla.
+        const signupRes = await fetch(
+          `/api/space/${slug}/store-settings`,
+          jsonInit('PUT', { signupMode, defaultPriceListId: signup.defaultPriceListId, signupNote: signup.signupNote, fields: null }),
+        );
+        if (!signupRes.ok) {
+          notify.error(await readApiError(signupRes, getText('Lo demás se guardó, pero no el registro de clientes.', 'The rest was saved, but not the customer sign-up setting.')));
+          return;
+        }
+        onSignupSaved(await signupRes.json());
+      }
       notify.success(getText('Ajustes guardados.', 'Settings saved.'));
     } catch {
       notify.error(getText('Sin conexión. Intenta de nuevo.', 'No connection. Try again.'));
@@ -146,6 +162,26 @@ export function SettingsTab({ slug, currency, settings, notify, onSaved }: Props
           ))}
         </div>
       </section>
+
+      {signupMode && (
+        <section className={`${card} p-4`}>
+          <h2 className="text-sm font-semibold">{getText('Cuentas de tus clientes', 'Customer accounts')}</h2>
+          <p className={hint}>{getText('Con su cuenta ven sus solicitudes y el precio de cliente registrado.', 'With an account they see their requests and the registered customer price.')}</p>
+          <div className="mt-2 space-y-1">
+            {(
+              [
+                ['open', getText('Entran directo (recomendado)', 'They get in right away (recommended)')],
+                ['approval', getText('Tú apruebas cada cuenta', 'You approve each account')],
+              ] as const
+            ).map(([value, text]) => (
+              <label key={value} className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
+                <input type="radio" name="signupMode" checked={signupMode === value} onChange={() => setSignupMode(value)} className="h-5 w-5 accent-brand-primary" />
+                {text}
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className={`${card} space-y-4 p-4`}>
         <h2 className="text-sm font-semibold">{getText('Privacidad y avisos', 'Privacy and notifications')}</h2>

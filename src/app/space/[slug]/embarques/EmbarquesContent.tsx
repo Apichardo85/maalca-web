@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { AdminRoute, DriverOption, Vehicle } from '@/lib/delivery';
-import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone } from '@/lib/embarques';
+import type { CargoRate, EmbarquesSettings, PickupRequestList, ServiceZone, SignupSettings } from '@/lib/embarques';
 import { RoutesTab } from '../reparto/RoutesTab';
 import { RequestsTab } from './RequestsTab';
 import { RatesTab } from './RatesTab';
@@ -29,6 +29,7 @@ interface Props {
   initialZones: ServiceZone[];
   initialRates: CargoRate[];
   initialSettings: EmbarquesSettings | null;
+  initialSignup: SignupSettings | null;
   initialRoutes: AdminRoute[];
   vehicles: Vehicle[];
   drivers: DriverOption[];
@@ -47,6 +48,7 @@ export function EmbarquesContent(props: Props) {
   const [zones, setZones] = useState(props.initialZones);
   const [rates, setRates] = useState(props.initialRates);
   const [settings, setSettings] = useState(props.initialSettings);
+  const [signup, setSignup] = useState(props.initialSignup);
   const [routes, setRoutes] = useState(props.initialRoutes);
 
   async function load<T>(path: string, set: (v: T) => void) {
@@ -139,7 +141,7 @@ export function EmbarquesContent(props: Props) {
             onRatesChange={() => load('embarques/cargo-rates', setRates)}
           />
         )}
-        {tab === 'settings' && <SettingsTab slug={slug} currency={currency} settings={settings} notify={notify} onSaved={setSettings} />}
+        {tab === 'settings' && <SettingsTab slug={slug} currency={currency} settings={settings} signup={signup} notify={notify} onSaved={setSettings} onSignupSaved={setSignup} />}
       </div>
     </div>
   );
