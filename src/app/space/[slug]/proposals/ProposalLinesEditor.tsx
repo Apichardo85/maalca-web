@@ -67,7 +67,7 @@ export function ProposalLinesEditor({
   linkToCatalog: boolean;
   /** % del negocio (Configuración > Impuestos). Las líneas nuevas lo traen; se puede cambiar por línea. */
   defaultTaxRate: number;
-  fmt: Intl.NumberFormat;
+  fmt: { format: (n: number) => string };
   getText: (es: string, en: string) => string;
 }) {
   const [query, setQuery] = useState('');

@@ -20,6 +20,7 @@ interface CatalogHead {
     primaryColor?: string | null;
     secondaryColor?: string | null;
     currency?: string | null;
+    country?: string | null;
     language?: string | null;
   };
   capabilities?: { storeAccounts?: boolean } | null;
@@ -58,6 +59,7 @@ export default async function CuentaPage({ params }: PageProps) {
         barColor={affiliate.secondaryColor ?? null}
         currency={affiliate.currency ?? 'USD'}
         shipping={affiliate.businessType?.toLowerCase() === 'embarque'}
+        country={affiliate.country ?? null}
       />
     </>
   );

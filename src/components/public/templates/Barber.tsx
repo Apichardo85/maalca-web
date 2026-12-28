@@ -432,7 +432,7 @@ export function BarberTemplate({
               {categoryName && <SectLabel label={categoryLabel(categoryName, language, business.categoryTranslations)} />}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {groupItems.map((item) => (
-                  <ServiceCard key={item.id} item={item} onReserve={handleReserve} accent={accent} displayClassName={oswald.className} language={language} currency={business.currency} getText={getText} categoryTranslations={business.categoryTranslations} shareUrl={`https://maalca.com/${business.slug}/p/${item.id}`} autoOpen={deepLinkedId === item.id} />
+                  <ServiceCard key={item.id} item={item} onReserve={handleReserve} accent={accent} displayClassName={oswald.className} language={language} currency={business.currency} country={business.country} getText={getText} categoryTranslations={business.categoryTranslations} shareUrl={`https://maalca.com/${business.slug}/p/${item.id}`} autoOpen={deepLinkedId === item.id} />
                 ))}
               </div>
             </div>
@@ -440,7 +440,7 @@ export function BarberTemplate({
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {visibleItems.map((item) => (
-              <ServiceCard key={item.id} item={item} onReserve={handleReserve} accent={accent} displayClassName={oswald.className} language={language} currency={business.currency} getText={getText} categoryTranslations={business.categoryTranslations} shareUrl={`https://maalca.com/${business.slug}/p/${item.id}`} autoOpen={deepLinkedId === item.id} />
+              <ServiceCard key={item.id} item={item} onReserve={handleReserve} accent={accent} displayClassName={oswald.className} language={language} currency={business.currency} country={business.country} getText={getText} categoryTranslations={business.categoryTranslations} shareUrl={`https://maalca.com/${business.slug}/p/${item.id}`} autoOpen={deepLinkedId === item.id} />
             ))}
           </div>
         )}
@@ -646,6 +646,7 @@ function ServiceCard({
   displayClassName,
   language,
   currency,
+  country,
   getText,
   categoryTranslations,
   shareUrl,
@@ -657,6 +658,7 @@ function ServiceCard({
   displayClassName: string;
   language: 'es' | 'en';
   currency?: 'USD' | 'DOP';
+  country?: string | null;
   getText: (es: string, en: string) => string;
   categoryTranslations?: PublicTemplateProps['business']['categoryTranslations'];
   shareUrl: string;
@@ -750,7 +752,7 @@ function ServiceCard({
         >
           {item.price != null ? (
             <p className={displayClassName} style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--bb-accent-text, #045AFE)' }}>
-              {formatPrice(item.price, currency)}
+              {formatPrice(item.price, currency, country)}
             </p>
           ) : (
             <span />
@@ -799,7 +801,7 @@ function ServiceCard({
       onClose={() => setDetailOpen(false)}
       name={displayName}
       description={description}
-      priceLabel={item.price != null ? formatPrice(item.price, currency) : null}
+      priceLabel={item.price != null ? formatPrice(item.price, currency, country) : null}
       imageUrl={imageUrl}
       images={item.images}
       shareUrl={shareUrl}

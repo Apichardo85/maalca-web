@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicProposalContent, type PublicProposal } from './PublicProposalContent';
+import { isQuote } from '@/lib/proposal-document';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
@@ -20,7 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   const p = await loadProposal(token);
   const robots = { index: false, follow: false };
   if (!p) return { title: 'Propuesta', robots };
-  const title = `Propuesta de ${p.businessName}`;
+  const en = p.businessLanguage === 'en';
+  const kind = isQuote(p) ? (en ? 'Quote' : 'Cotización') : en ? 'Proposal' : 'Propuesta';
+  const title = `${kind} ${en ? 'from' : 'de'} ${p.businessName}`;
   const description = p.title;
   const logo = p.businessLogoUrl && /^https?:\/\//.test(p.businessLogoUrl) ? [{ url: p.businessLogoUrl }] : undefined;
   return { title, description, robots, openGraph: { title, description, siteName: 'MaalCa', images: logo } };

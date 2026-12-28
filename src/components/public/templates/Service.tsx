@@ -368,7 +368,7 @@ export function ServiceTemplate({ business, items, capabilities, eyebrow, lead }
                         <span className="text-[15px] font-medium">{displayName}</span>
                         <span className="h-px flex-1 border-b border-dotted" style={{ borderColor: DOT }} />
                         {item.price != null && (
-                          <span className={`${plexMono.className} text-sm`}>{formatPrice(item.price, business.currency)}</span>
+                          <span className={`${plexMono.className} text-sm`}>{formatPrice(item.price, business.currency, business.country)}</span>
                         )}
                         <ChevronIcon open={isOpen} />
                       </button>

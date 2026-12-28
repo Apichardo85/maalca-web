@@ -10,7 +10,10 @@ import { sendProposalEmail } from '@/lib/services/resend-service';
 interface ProposalNotificationBody {
   customerEmail: string;
   customerName?: string | null;
+  greetingName?: string | null;
   businessName: string;
+  businessCountry?: string | null;
+  businessLanguage?: string | null;
   logoUrl?: string | null;
   brandColor?: string | null;
   title: string;
@@ -46,7 +49,10 @@ export async function POST(request: NextRequest) {
   const sent = await sendProposalEmail({
     customerEmail: body.customerEmail,
     customerName: body.customerName ?? null,
+    greetingName: body.greetingName ?? null,
     businessName: body.businessName,
+    businessCountry: body.businessCountry ?? null,
+    businessLanguage: body.businessLanguage ?? null,
     title: body.title,
     description: body.description ?? null,
     amount: body.amount,

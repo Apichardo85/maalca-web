@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { formatMoney } from '@/lib/currency';
 import { headers } from 'next/headers'
 import { renderCardEmail, renderPlainEmail, emailCtaButton, safeBrandColor, MAALCA_BRAND_COLOR, type EmailBrand } from '@/lib/email/layout'
 import { buildAppointmentIcs, googleCalendarUrl } from '@/lib/calendar-invite'
@@ -830,7 +831,12 @@ export async function sendInvoicePaymentLinkEmail(params: {
 export async function sendProposalEmail(params: {
   customerEmail: string;
   customerName: string | null;
+  /** Persona a saludar (contacto de la empresa); si falta, customerName. */
+  greetingName?: string | null;
   businessName: string;
+  /** País e idioma del negocio: moneda ("US$" fuera de EE. UU.) e idioma del correo. */
+  businessCountry?: string | null;
+  businessLanguage?: string | null;
   title: string;
   description: string | null;
   amount: number;
@@ -844,26 +850,30 @@ export async function sendProposalEmail(params: {
     return false;
   }
 
-  const greeting = params.customerName ? `Hola, ${params.customerName}` : 'Hola';
+  const en = params.businessLanguage === 'en';
+  const who = params.greetingName?.trim() || params.customerName?.trim() || '';
+  const greeting = who ? `${en ? 'Hi' : 'Hola'}, ${escapeHtml(who)}` : en ? 'Hi' : 'Hola';
+  const business = escapeHtml(params.businessName);
+  const money = formatMoney(params.amount, params.currency, en ? 'en' : 'es', params.businessCountry ?? null);
   const expiresLine = params.expiresAt
-    ? `<p style="font-size: 13px; color: #737373;">Válida hasta el ${new Date(params.expiresAt).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`
+    ? `<p style="font-size: 13px; color: #737373;">${en ? 'Valid until' : 'Válida hasta el'} ${new Date(params.expiresAt).toLocaleDateString(en ? 'en-US' : 'es-DO', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`
     : '';
 
   try {
     await resend.emails.send({
       from: fromFor(params.brand),
       to: params.customerEmail,
-      subject: `Propuesta: ${params.title} — ${params.businessName}`,
+      subject: en ? `Proposal: ${params.title} — ${params.businessName}` : `Propuesta: ${params.title} — ${params.businessName}`,
       html: renderPlainEmail(`
           <p style="font-size: 15px; line-height: 1.6;">${greeting},</p>
-          <p style="font-size: 15px; line-height: 1.6;"><strong>${params.businessName}</strong> te envió una propuesta:</p>
+          <p style="font-size: 15px; line-height: 1.6;"><strong>${business}</strong> ${en ? 'sent you a proposal:' : 'te envió una propuesta:'}</p>
           <p style="font-size: 15px; line-height: 1.6; background: #fafafa; border-radius: 8px; padding: 12px 16px;">
-            <strong>${params.title}</strong><br/>
-            ${params.description ? `${params.description}<br/>` : ''}
-            Monto: ${params.currency} ${params.amount.toFixed(2)}
+            <strong>${escapeHtml(params.title)}</strong><br/>
+            ${params.description ? `${escapeHtml(params.description)}<br/>` : ''}
+            ${en ? 'Amount' : 'Monto'}: ${money}
           </p>
           <div style="text-align: center; margin: 20px 0;">
-            <a href="${params.proposalLink}" style="display: inline-block; background: ${safeBrandColor(params.brand?.color)}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px;">Ver y aceptar propuesta</a>
+            <a href="${params.proposalLink}" style="display: inline-block; background: ${safeBrandColor(params.brand?.color)}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px;">${en ? 'View and accept' : 'Ver y aceptar'}</a>
           </div>
           ${expiresLine}
       `, params.brand),

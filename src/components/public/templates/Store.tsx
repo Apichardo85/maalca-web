@@ -104,7 +104,7 @@ function hasTiers(i: Item): boolean {
 export function StoreTemplate({ business, items, categories: categoriesProp, capabilities }: PublicTemplateProps) {
   const { language } = useSimpleLanguage();
   const getText = useCallback((es: string, en: string) => (language === 'es' ? es : en), [language]);
-  const money = (n: number) => formatPrice(n, business.currency);
+  const money = (n: number) => formatPrice(n, business.currency, business.country);
   // Modo de venta (Diseño > Configuración): comprar, cotizar o ambos. Con "quote" y precios ocultos el API ya manda 0.
   const saleMode = normalizeSaleMode(business.store_sale_mode);
   const showPrices = business.store_quote_show_prices !== false;
@@ -1018,7 +1018,7 @@ export function StoreTemplate({ business, items, categories: categoriesProp, cap
           muted={MUTED}
           surface={SURFACE}
           border={BORDER}
-          currency={business.currency}
+          currency={business.currency} country={business.country}
           deliveryRoutes={capabilities.deliveryRoutes === true}
           onReorder={(o) => {
             setAccountOpen(false);

@@ -10,6 +10,7 @@ export function PublicCartBar({
   count,
   total,
   currency,
+  country,
   accent,
   onAccent,
   inkSurface,
@@ -21,6 +22,7 @@ export function PublicCartBar({
   count: number;
   total: number;
   currency: PublicTemplateProps['business']['currency'];
+  country?: string | null;
   accent: string;
   onAccent: string;
   inkSurface: string;
@@ -74,7 +76,7 @@ export function PublicCartBar({
         {count}
       </span>
       <span style={{ flex: 1, textAlign: 'left' }}>{quote ? getText('Ver cotización', 'View quote') : getText('Ver pedido', 'View order')}</span>
-      {!quote && <span>{formatPrice(total, currency)}</span>}
+      {!quote && <span>{formatPrice(total, currency, country)}</span>}
     </button>
   );
 }

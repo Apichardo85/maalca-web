@@ -121,6 +121,8 @@ export interface PublicTemplateProps {
     /** "USD" | "DOP" — cómo el negocio muestra sus precios. Default "USD" para negocios que
      *  todavía no la configuraron en Settings (ver SettingsContent.tsx). */
     currency?: 'USD' | 'DOP';
+    /** País del negocio (ISO-2). Con USD fuera de EE. UU. el precio sale "US$" (ver lib/currency). */
+    country?: string | null;
     /** ISO-2 de la bandera que acompaña "ES" en el toggle de idioma (ej. "MX"). Null/ausente = RD. */
     spanishFlag?: string | null;
     /** false = el módulo "Pedidos" está apagado: no se ofrece pedir por la plataforma (solo canal directo). */

@@ -209,6 +209,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const currency = business.currency ?? 'USD';
+  const country = business.country;
   const locale = language === 'es' ? 'es-DO' : 'en-US';
 
   const metrics = business.communityMetrics;
@@ -329,7 +330,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
 
   const secondStat =
     monetaryDonationsEnabled && raisedThisMonth != null
-      ? { value: formatPrice(raisedThisMonth, currency), label: getText('recaudado este mes', 'raised this month') }
+      ? { value: formatPrice(raisedThisMonth, currency, country), label: getText('recaudado este mes', 'raised this month') }
       : causas.length > 0
         ? { value: String(causas.length), label: getText(causas.length === 1 ? 'causa activa' : 'causas activas', causas.length === 1 ? 'active cause' : 'active causes') }
         : null;
@@ -516,7 +517,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
                       <span className="text-sm font-medium" style={{ color: INK }}>{title}</span>
                       {program.goalAmount != null && (
                         <span className="shrink-0 text-xs font-medium" style={{ color: MUTED }}>
-                          {getText('Meta: ', 'Goal: ')}{formatPrice(program.goalAmount, currency)}
+                          {getText('Meta: ', 'Goal: ')}{formatPrice(program.goalAmount, currency, country)}
                         </span>
                       )}
                     </div>
@@ -550,7 +551,7 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
               <ImpactCalculator
                 accent={accentText}
                 costPerPlate={avgCostPerPlate}
-                currency={currency}
+                currency={currency} country={country}
                 language={language}
                 getText={getText}
                 amount={donationAmount}
@@ -606,11 +607,11 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
               </div>
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="break-all text-2xl font-bold" style={{ color: INK }}>
-                  {formatPrice(impact?.fundraisingCurrentAmount ?? 0, currency)}
+                  {formatPrice(impact?.fundraisingCurrentAmount ?? 0, currency, country)}
                 </span>
                 {impact?.fundraisingGoalAmount != null && (
                   <span className="text-sm" style={{ color: MUTED }}>
-                    {getText('de', 'of')} {formatPrice(impact.fundraisingGoalAmount, currency)} {getText('meta', 'goal')}
+                    {getText('de', 'of')} {formatPrice(impact.fundraisingGoalAmount, currency, country)} {getText('meta', 'goal')}
                   </span>
                 )}
               </div>
@@ -683,14 +684,14 @@ export function CommunityTemplate({ business, capabilities }: PublicTemplateProp
                         <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: accentFill }} />
                       </div>
                       <p className="mt-1 text-[11px]" style={{ color: MUTED }}>
-                        {formatPrice(causa.currentAmount ?? 0, currency)} {getText('de', 'of')} {formatPrice(causa.goalAmount!, currency)}
+                        {formatPrice(causa.currentAmount ?? 0, currency, country)} {getText('de', 'of')} {formatPrice(causa.goalAmount!, currency, country)}
                         {amountDate && <> · {getText(`actualizado el ${amountDate}`, `updated ${amountDate}`)}</>}
                       </p>
                     </>
                   )}
                   {hasGoal && pct === null && (
                     <p className="mt-1.5 text-[11px] font-medium" style={{ color: MUTED }}>
-                      {getText('Meta', 'Goal')}: {formatPrice(causa.goalAmount!, currency)}
+                      {getText('Meta', 'Goal')}: {formatPrice(causa.goalAmount!, currency, country)}
                     </p>
                   )}
                   {causa.type === 'time' && !isExpanded && (
@@ -987,6 +988,7 @@ function ImpactCalculator({
   accent,
   costPerPlate,
   currency,
+  country,
   language,
   getText,
   amount,
@@ -995,6 +997,7 @@ function ImpactCalculator({
   accent: string;
   costPerPlate: number;
   currency: 'USD' | 'DOP';
+  country?: string | null;
   language: 'es' | 'en';
   getText: (es: string, en: string) => string;
   // Controlado por el padre (CommunityTemplate) — el botón "Donar ahora" necesita leer el
@@ -1017,7 +1020,7 @@ function ImpactCalculator({
     <div className="mt-4">
       <div className="flex items-baseline justify-between">
         <span className="text-2xl font-bold" style={{ color: accent }}>
-          {formatPrice(amount, currency)}
+          {formatPrice(amount, currency, country)}
         </span>
         <span className="text-sm" style={{ color: MUTED }}>
           {getText('monto de donación', 'donation amount')}

@@ -240,7 +240,7 @@ export function RetailTemplate({
   const freeOver = shipMethods.map((m) => m.freeOverAmount).filter((v): v is number => !!v && v > 0).sort((a, b) => a - b)[0];
   const trust: string[] = [
     ...(shipMethods.length > 0
-      ? [freeOver ? getText(`📦 Envío gratis desde ${formatPrice(freeOver, business.currency)}`, `📦 Free shipping over ${formatPrice(freeOver, business.currency)}`) : getText('📦 Envío a domicilio', '📦 Home delivery')]
+      ? [freeOver ? getText(`📦 Envío gratis desde ${formatPrice(freeOver, business.currency, business.country)}`, `📦 Free shipping over ${formatPrice(freeOver, business.currency, business.country)}`) : getText('📦 Envío a domicilio', '📦 Home delivery')]
       : []),
     ...(business.ordersEnabled !== false && items.length > 0 ? [getText('🛍️ Recoge en tienda', '🛍️ Store pickup')] : []),
     ...(capabilities.onlinePayments && capabilities.stripeReady !== false ? [getText('🔒 Pago seguro con tarjeta', '🔒 Secure card payment')] : []),
@@ -474,7 +474,7 @@ export function RetailTemplate({
                   getText={getText}
                   addToCart={addToCart}
                   removeFromCart={removeFromCart}
-                  currency={business.currency}
+                  currency={business.currency} country={business.country}
                   saleMode={saleMode}
                   showPrices={showPrices}
                   categoryTranslations={business.categoryTranslations}
@@ -661,7 +661,7 @@ export function RetailTemplate({
                 getText={getText}
                 addToCart={addToCart}
                 removeFromCart={removeFromCart}
-                currency={business.currency}
+                currency={business.currency} country={business.country}
                 saleMode={saleMode}
                 showPrices={showPrices}
                 categoryTranslations={business.categoryTranslations}
@@ -724,7 +724,7 @@ export function RetailTemplate({
           muted={MUTED}
           surface={SURFACE}
           border={BORDER}
-          currency={business.currency}
+          currency={business.currency} country={business.country}
           deliveryRoutes={capabilities.deliveryRoutes === true}
         />
       )}
@@ -768,7 +768,7 @@ export function RetailTemplate({
       <PublicCartBar
         count={cartCount}
         total={cartTotal}
-        currency={business.currency}
+        currency={business.currency} country={business.country}
         accent={accentFill}
         onAccent={onAccent}
         inkSurface={INK_SURFACE}
@@ -919,6 +919,7 @@ function ProductCard({
   addToCart,
   removeFromCart,
   currency,
+  country,
   saleMode,
   showPrices,
   categoryTranslations,
@@ -940,6 +941,7 @@ function ProductCard({
   addToCart: (item: CartItem, qty?: number) => void;
   removeFromCart: (itemId: string, qty?: number) => void;
   currency?: 'USD' | 'DOP';
+  country?: string | null;
   saleMode: StoreSaleMode;
   showPrices: boolean;
   categoryTranslations?: PublicTemplateProps['business']['categoryTranslations'];
@@ -982,7 +984,7 @@ function ProductCard({
   // Precio por cantidad: el mejor escalón que mejora su precio ("Desde 12 u.: $22.50 c/u"). El carrito lo aplica solo.
   const topTier = priceHidden ? undefined : [...(rules?.volumeTiers ?? [])].filter((t) => t.price < effectivePrice).sort((a, b) => b.minQty - a.minQty)[0];
   const tierLabel = topTier
-    ? getText(`Desde ${topTier.minQty} u.: ${formatPrice(topTier.price, currency)} c/u`, `From ${topTier.minQty} units: ${formatPrice(topTier.price, currency)} each`)
+    ? getText(`Desde ${topTier.minQty} u.: ${formatPrice(topTier.price, currency, country)} c/u`, `From ${topTier.minQty} units: ${formatPrice(topTier.price, currency, country)} each`)
     : null;
   const choking = rules?.chokingWarning ? CHOKING_WARNINGS[rules.chokingWarning] : null;
   const variantChips = variants ? (
@@ -1143,16 +1145,16 @@ function ProductCard({
           </p>
         ) : item.price != null && hasMemberPrice ? (
           <p style={{ margin: '6px 0 0', fontSize: '15px', fontWeight: 700, color: accentText }}>
-            {formatPrice(effectivePrice, currency)}
-            <s style={{ marginLeft: 6, fontSize: 12, fontWeight: 500, color: MUTED }}>{formatPrice(item.price, currency)}</s>
+            {formatPrice(effectivePrice, currency, country)}
+            <s style={{ marginLeft: 6, fontSize: 12, fontWeight: 500, color: MUTED }}>{formatPrice(item.price, currency, country)}</s>
             {memberListName && <span style={{ display: 'block', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>🏷️ {memberListName}</span>}
           </p>
         ) : item.price != null && (
           <p style={{ margin: '6px 0 0', fontSize: '15px', fontWeight: 700, color: onSale ? accentText : INK }}>
-            {formatPrice(item.price, currency)}
+            {formatPrice(item.price, currency, country)}
             {onSale && (
               <s style={{ marginLeft: 6, fontSize: 12, fontWeight: 500, color: MUTED }}>
-                {formatPrice(item.compareAtPrice as number, currency)}
+                {formatPrice(item.compareAtPrice as number, currency, country)}
               </s>
             )}
           </p>
@@ -1176,7 +1178,7 @@ function ProductCard({
       onClose={() => setDetailOpen(false)}
       name={titleName}
       description={description}
-      priceLabel={priceHidden ? getText('Precio bajo consulta', 'Price on request') : item.price != null ? formatPrice(effectivePrice, currency) : null}
+      priceLabel={priceHidden ? getText('Precio bajo consulta', 'Price on request') : item.price != null ? formatPrice(effectivePrice, currency, country) : null}
       imageUrl={imageUrl}
       images={item.images}
       shareUrl={shareUrl}
@@ -1185,7 +1187,7 @@ function ProductCard({
         ...(item.featured ? [`⭐ ${getText('Destacado', 'Featured')}`] : []),
         ...(item.popular ? [`🔥 ${getText('Popular', 'Popular')}`] : []),
       ]}
-      compareAtLabel={priceHidden ? null : hasMemberPrice ? formatPrice(item.price as number, currency) : onSale ? formatPrice(item.compareAtPrice as number, currency) : null}
+      compareAtLabel={priceHidden ? null : hasMemberPrice ? formatPrice(item.price as number, currency, country) : onSale ? formatPrice(item.compareAtPrice as number, currency, country) : null}
       category={categoryLabel(item.category, language, categoryTranslations)}
       qty={cartQty}
       onAdd={atMax ? () => {} : addThis}
@@ -1202,7 +1204,7 @@ function ProductCard({
                 {[...(rules?.volumeTiers ?? [])]
                   .filter((t) => t.price < effectivePrice)
                   .sort((a, b) => a.minQty - b.minQty)
-                  .map((t) => getText(`${t.minQty}+ u. ${formatPrice(t.price, currency)} c/u`, `${t.minQty}+ ${formatPrice(t.price, currency)} each`))
+                  .map((t) => getText(`${t.minQty}+ u. ${formatPrice(t.price, currency, country)} c/u`, `${t.minQty}+ ${formatPrice(t.price, currency, country)} each`))
                   .join(' · ')}
               </p>
             )}

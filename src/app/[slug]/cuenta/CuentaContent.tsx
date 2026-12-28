@@ -7,7 +7,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
-import { useStoreAccount, type StoreOrderSummary } from '@/lib/store-account';
+import { useStoreAccount, type StoreOrderSummary, type StoreQuoteSummary } from '@/lib/store-account';
+import { formatMoney } from '@/lib/currency';
+import { StoreQuotesList } from '@/components/public/StoreQuotesList';
 import { StoreAccountSheet } from '@/components/public/StoreAccountSheet';
 import { usePickupClaims } from '@/components/public/pickup/usePickupClaims';
 import { PortalSections } from './PortalSections';
@@ -21,6 +23,7 @@ interface Props {
   currency: string;
   /** Compañía de envíos: no hay catálogo que comprar; se piden recogidas. */
   shipping?: boolean;
+  country?: string | null;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -55,7 +58,7 @@ function stepIndex(o: StoreOrderSummary): number {
 
 type Filter = 'active' | 'done' | 'all';
 
-export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, shipping = false }: Props) {
+export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, shipping = false, country = null }: Props) {
   const router = useRouter();
   const { language } = useSimpleLanguage();
   const t = (es: string, en: string) => (language === 'es' ? es : en);
@@ -71,12 +74,14 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, 
   const [formError, setFormError] = useState<string | null>(null);
   const accent = color && HEX.test(color) ? color : '#045AFE';
   const bar = barColor && HEX.test(barColor) ? barColor : '#111111';
-  const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
+  const fmt = { format: (n: number) => formatMoney(n, currency, language, country) };
+  const [quotes, setQuotes] = useState<StoreQuoteSummary[]>([]);
   const member = me?.status === 'approved';
 
   useEffect(() => {
     if (!token || !me || me.status === 'unavailable') return;
     account.loadOrders().then(setOrders).catch(() => setOrders([]));
+    account.loadQuotes().then(setQuotes).catch(() => setQuotes([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, me?.status]);
 
@@ -130,6 +135,7 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, 
           surface="var(--surface, #fff)"
           border="var(--border, #ddd)"
           currency={currency}
+          country={country}
         />
       </div>
     );
@@ -200,6 +206,14 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, 
 
         {/* Portal de reparto: contrato, saldo, envases, entregas y próxima visita (solo si hay ficha de cliente) */}
         <PortalSections account={account} t={t} language={language} accent={accent} currency={currency} />
+
+        {/* Mis cotizaciones: las que pidió con esta cuenta y su estado */}
+        {quotes.length > 0 && (
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">{t('Mis cotizaciones', 'My quotes')}</h2>
+            <StoreQuotesList quotes={quotes} language={language} getText={t} country={country} ink="var(--text-primary, #111)" muted="var(--text-muted, #666)" border="var(--border, #ddd)" accent={accent} />
+          </section>
+        )}
 
         {/* Pedidos */}
         <section>

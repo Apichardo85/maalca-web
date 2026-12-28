@@ -97,6 +97,29 @@ export interface StoreOrderSummary {
   counted?: boolean;
 }
 
+/** Cotización pedida con la cuenta. status: received (aún sin respuesta) | Sent | Accepted | Declined | Expired.
+ *  amount y token solo cuando el negocio ya la envió; con token se abre en /propuesta/{token}. */
+export interface StoreQuoteSummary {
+  id: string;
+  title: string;
+  status: 'received' | 'Sent' | 'Accepted' | 'Declined' | 'Expired' | string;
+  amount: number | null;
+  currency: string;
+  lineCount: number;
+  createdAt: string;
+  sentAt: string | null;
+  expiresAt: string | null;
+  token: string | null;
+}
+
+export const QUOTE_STATUS_LABEL: Record<string, { es: string; en: string }> = {
+  received: { es: 'Recibida, en revisión', en: 'Received, under review' },
+  Sent: { es: 'Lista para aceptar', en: 'Ready to accept' },
+  Accepted: { es: 'Aceptada', en: 'Accepted' },
+  Declined: { es: 'Rechazada', en: 'Declined' },
+  Expired: { es: 'Vencida', en: 'Expired' },
+};
+
 export interface JoinStoreInput {
   name: string;
   phone?: string;
@@ -198,6 +221,8 @@ export interface UseStoreAccount {
   signOut: () => Promise<void>;
   join: (input: JoinStoreInput) => Promise<string | null>;
   loadOrders: () => Promise<StoreOrderSummary[]>;
+  /** Mis cotizaciones (por la cuenta). [] sin cuenta o con un API anterior. */
+  loadQuotes: () => Promise<StoreQuoteSummary[]>;
   /** Corrige sus datos (nombre, teléfono, empresa, Tax ID). Devuelve el mensaje de error, o null si se guardó. */
   updateProfile: (input: { name?: string; phone?: string; businessName?: string; taxId?: string }) => Promise<string | null>;
   /** Su portal de reparto. null = no disponible (sin sesión, sin cuenta aprobada o negocio sin portal). */
@@ -318,6 +343,10 @@ export function useStoreAccount(slug: string, enabled: boolean): UseStoreAccount
     },
     loadOrders: async () => {
       const res = await call('/orders');
+      return res.ok ? res.json() : [];
+    },
+    loadQuotes: async () => {
+      const res = await call('/quotes');
       return res.ok ? res.json() : [];
     },
     updateProfile: async (input) => {

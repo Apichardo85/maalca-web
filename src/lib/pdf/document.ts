@@ -20,14 +20,51 @@ export interface BrandInfo {
   logoUrl?: string | null;
   /** Hex del negocio (Affiliate.PrimaryColor), p.ej. "#045AFE". Si falta, usa el azul de marca MaalCa por defecto. */
   primaryColor?: string | null;
+  /** Líneas bajo el nombre (razón social, "RNC 1-31-00000-1", dirección). Opcional. */
+  details?: string[];
 }
 
 export interface DocumentLineItem {
   description: string;
   quantity?: number;
+  /** Precio unitario ya formateado. Si alguna línea lo trae, la tabla suma la columna PRECIO. */
+  unitPrice?: string;
+  /** Nota chica bajo la descripción ("Desc. 10 % · ITBIS 18 %"). */
+  note?: string;
   /** Ya formateado en la moneda correcta (Intl.NumberFormat) -- este módulo no formatea montos. */
   total: string;
 }
+
+/** Textos fijos del documento. Por defecto en español; la propuesta pública los manda en el idioma del lector. */
+export interface DocumentLabels {
+  description: string;
+  quantity: string;
+  unitPrice: string;
+  total: string;
+  attachment: string;
+  page: (i: number, n: number) => string;
+  locale: string;
+}
+
+const LABELS_ES: DocumentLabels = {
+  description: 'DESCRIPCIÓN',
+  quantity: 'CANT.',
+  unitPrice: 'PRECIO',
+  total: 'TOTAL',
+  attachment: 'Documento adjunto:',
+  page: (i, n) => `Página ${i} de ${n}`,
+  locale: 'es-DO',
+};
+
+export const DOCUMENT_LABELS_EN: DocumentLabels = {
+  description: 'DESCRIPTION',
+  quantity: 'QTY',
+  unitPrice: 'PRICE',
+  total: 'TOTAL',
+  attachment: 'Attached document:',
+  page: (i, n) => `Page ${i} of ${n}`,
+  locale: 'en-US',
+};
 
 export interface DocumentTotalLine {
   label: string;
@@ -39,6 +76,8 @@ export interface StatusBadge {
   tone: 'success' | 'danger' | 'neutral';
   /** Texto secundario bajo el badge -- motivo de anulación, quién firmó, etc. */
   note?: string;
+  /** Dibuja una marca de verificado con trazos (Helvetica no trae el glifo ✓ y sale como símbolo raro). */
+  check?: boolean;
 }
 
 export interface BrandedDocumentConfig {
@@ -48,6 +87,8 @@ export interface BrandedDocumentConfig {
   /** Omitir si el documento no tiene una contraparte separada que mostrar (p.ej. la vista publica de una propuesta). */
   counterpartLabel?: string;
   counterpartName?: string;
+  /** Líneas bajo el nombre del cliente (contacto, RNC, correo). */
+  counterpartDetails?: string[];
   /** Líneas de metadata bajo el título -- "Emitida: ...", "Vence: ...". */
   metaLines?: string[];
   /** Descripción libre (propuestas) -- se envuelve automáticamente al ancho de la página. */
@@ -63,6 +104,10 @@ export interface BrandedDocumentConfig {
   amountValue: string;
   status?: StatusBadge;
   attachmentUrl?: string;
+  /** Condiciones (pago, entrega, validez): bloque con título después de los totales. Texto plano. */
+  terms?: { title: string; text: string };
+  /** Textos fijos (encabezados de la tabla, pie). Por defecto en español. */
+  labels?: DocumentLabels;
   /** Nombre del archivo sin extensión -- se le agrega ".pdf". */
   filename: string;
 }
@@ -136,6 +181,7 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
   const right = pageWidth - marginX;
   const contentWidth = right - marginX;
   const bottomLimit = pageHeight - 70;
+  const L = config.labels ?? LABELS_ES;
 
   // Color de marca; si es muy claro (texto blanco ilegible encima) se oscurece.
   const base = hexToRgb(config.brand.primaryColor || DEFAULT_BRAND_COLOR);
@@ -169,6 +215,18 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
   doc.setTextColor(30, 30, 30);
   const nameLines = doc.splitTextToSize(config.brand.name, right - textX - 200) as string[];
   doc.text(nameLines, textX, y + 20);
+  let brandY = y + 20 + nameLines.length * 16;
+  if (config.brand.details?.length) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(100, 100, 100);
+    for (const d of config.brand.details) {
+      const wrapped = doc.splitTextToSize(d, right - textX - 200) as string[];
+      doc.text(wrapped, textX, brandY);
+      brandY += wrapped.length * 12;
+    }
+    doc.setFont('helvetica', 'bold');
+  }
 
   doc.setFontSize(20);
   doc.setTextColor(ar, ag, ab);
@@ -181,7 +239,7 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
     doc.text(line, right, metaY, { align: 'right' });
     metaY += 14;
   }
-  y = Math.max(y + 56, metaY) + 14;
+  y = Math.max(y + 56, metaY, brandY) + 14;
 
   doc.setDrawColor(225, 225, 225);
   doc.setLineWidth(0.8);
@@ -191,7 +249,8 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
   // --- Bloque de cliente ---
   if (config.counterpartLabel && config.counterpartName) {
     const nameWrapped = doc.splitTextToSize(config.counterpartName, contentWidth - 32) as string[];
-    const boxH = 34 + nameWrapped.length * 16;
+    const details = (config.counterpartDetails ?? []).filter(Boolean);
+    const boxH = 34 + nameWrapped.length * 16 + details.length * 13;
     doc.setFillColor(tint[0], tint[1], tint[2]);
     doc.roundedRect(marginX, y, contentWidth, boxH, 6, 6, 'F');
     doc.setFillColor(ar, ag, ab);
@@ -203,6 +262,12 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
     doc.setFontSize(13);
     doc.setTextColor(25, 25, 25);
     doc.text(nameWrapped, marginX + 16, y + 34);
+    if (details.length) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(90, 90, 90);
+      details.forEach((d, i) => doc.text(d, marginX + 16, y + 34 + nameWrapped.length * 16 + i * 13 - 2));
+    }
     y += boxH + 22;
   }
 
@@ -246,26 +311,31 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
       return;
     }
     const hasQty = rows.some((i) => i.quantity != null);
+    const hasUnit = rows.some((i) => i.unitPrice != null);
     const totalX = right - 10;
-    const qtyX = right - 130;
+    const unitX = right - 110;
+    const qtyX = hasUnit ? right - 200 : right - 130;
+    const reserved = hasUnit ? 230 : hasQty ? 150 : 110;
     const drawHead = () => {
       doc.setFillColor(ar, ag, ab);
       doc.roundedRect(marginX, y, contentWidth, 24, 4, 4, 'F');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(255, 255, 255);
-      doc.text('DESCRIPCIÓN', marginX + 10, y + 15.5);
-      if (hasQty) doc.text('CANT.', qtyX, y + 15.5, { align: 'right' });
-      doc.text('TOTAL', totalX, y + 15.5, { align: 'right' });
+      doc.text(L.description, marginX + 10, y + 15.5);
+      if (hasQty) doc.text(L.quantity, qtyX, y + 15.5, { align: 'right' });
+      if (hasUnit) doc.text(L.unitPrice, unitX, y + 15.5, { align: 'right' });
+      doc.text(L.total, totalX, y + 15.5, { align: 'right' });
       y += 24;
     };
     drawHead();
     rows.forEach((item, idx) => {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
-      const descW = contentWidth - 20 - (hasQty ? 150 : 110);
+      const descW = contentWidth - 20 - reserved;
       const lines = doc.splitTextToSize(item.description, descW) as string[];
-      const rowH = Math.max(26, lines.length * 13 + 12);
+      const noteLines = item.note ? (doc.splitTextToSize(item.note, descW) as string[]) : [];
+      const rowH = Math.max(26, lines.length * 13 + noteLines.length * 11 + 12);
       if (y + rowH > bottomLimit) {
         doc.addPage();
         y = 56;
@@ -281,7 +351,13 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
       doc.setTextColor(40, 40, 40);
       doc.text(lines, marginX + 10, y + 17);
       if (hasQty && item.quantity != null) doc.text(String(item.quantity), qtyX, y + 17, { align: 'right' });
+      if (hasUnit && item.unitPrice != null) doc.text(item.unitPrice, unitX, y + 17, { align: 'right' });
       doc.text(item.total, totalX, y + 17, { align: 'right' });
+      if (noteLines.length) {
+        doc.setFontSize(8.5);
+        doc.setTextColor(120, 120, 120);
+        doc.text(noteLines, marginX + 10, y + 17 + lines.length * 13);
+      }
       y += rowH;
     });
     doc.setDrawColor(225, 225, 225);
@@ -328,11 +404,20 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
     const bg = mix(col, 255, 0.88);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    const w = doc.getTextWidth(config.status.label) + 26;
+    const markW = config.status.check ? 14 : 0;
+    const w = doc.getTextWidth(config.status.label) + 26 + markW;
     doc.setFillColor(bg[0], bg[1], bg[2]);
     doc.roundedRect(right - w, y, w, 22, 11, 11, 'F');
     doc.setTextColor(col[0], col[1], col[2]);
-    doc.text(config.status.label, right - w / 2, y + 14.5, { align: 'center' });
+    if (config.status.check) {
+      // Marca de verificado con dos trazos: no depende de que la fuente traiga el glifo.
+      const cx = right - w + 13;
+      doc.setDrawColor(col[0], col[1], col[2]);
+      doc.setLineWidth(1.6);
+      doc.line(cx, y + 11.5, cx + 3.5, y + 15);
+      doc.line(cx + 3.5, y + 15, cx + 10, y + 7.5);
+    }
+    doc.text(config.status.label, right - (w - markW) / 2, y + 14.5, { align: 'center' });
     y += 34;
     if (config.status.note) {
       doc.setFont('helvetica', 'normal');
@@ -344,13 +429,42 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
     }
   }
 
+  // --- Condiciones ---
+  if (config.terms?.text) {
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const wrapped = doc.splitTextToSize(config.terms.text, contentWidth) as string[];
+    if (y + 30 > bottomLimit) {
+      doc.addPage();
+      y = 56;
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(30, 30, 30);
+    doc.text(config.terms.title, marginX, y);
+    y += 16;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(70, 70, 70);
+    for (const line of wrapped) {
+      if (y > bottomLimit) {
+        doc.addPage();
+        y = 56;
+      }
+      doc.text(line, marginX, y);
+      y += 14;
+    }
+    y += 8;
+  }
+
   // --- Adjunto ---
   if (config.attachmentUrl) {
     y += 8;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(140, 140, 140);
-    doc.text('Documento adjunto:', marginX, y);
+    doc.text(L.attachment, marginX, y);
     y += 13;
     doc.setTextColor(ar, ag, ab);
     doc.textWithLink(config.attachmentUrl, marginX, y, { url: config.attachmentUrl });
@@ -358,7 +472,7 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
 
   // --- Pie en todas las páginas: negocio, fecha y número de página ---
   const pages = doc.getNumberOfPages();
-  const today = new Date().toLocaleDateString('es-DO', { day: '2-digit', month: 'long', year: 'numeric' });
+  const today = new Date().toLocaleDateString(L.locale, { day: '2-digit', month: 'long', year: 'numeric' });
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setDrawColor(225, 225, 225);
@@ -368,7 +482,7 @@ export async function downloadBrandedPdf(config: BrandedDocumentConfig): Promise
     doc.setFontSize(8.5);
     doc.setTextColor(130, 130, 130);
     doc.text(`${config.brand.name} · ${today}`, marginX, pageHeight - 30);
-    doc.text(`Página ${i} de ${pages}`, right, pageHeight - 30, { align: 'right' });
+    doc.text(L.page(i, pages), right, pageHeight - 30, { align: 'right' });
     doc.setFontSize(7.5);
     doc.setTextColor(180, 180, 180);
     doc.text('Generado con MaalCa · maalca.com', pageWidth / 2, pageHeight - 18, { align: 'center' });
