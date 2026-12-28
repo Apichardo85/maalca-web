@@ -319,6 +319,23 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
                   disabled={busyId === m.id}
                 />
               )}
+              {m.status === 'approved' && !m.customerId && (
+                <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 dark:border-amber-500/40 dark:bg-amber-500/10">
+                  <p className="text-xs text-amber-900 dark:text-amber-200">
+                    {getText('Este miembro no tiene ficha en Clientes. Elige la suya para ver sus pedidos y crearle contrato.', 'This member has no record in Customers. Pick theirs to see their orders and create a contract.')}
+                  </p>
+                  <CustomerLinkPicker
+                    slug={slug}
+                    linked={linkTo[m.id] ?? null}
+                    onChange={(c) => {
+                      setLinkTo((p) => ({ ...p, [m.id]: c }));
+                      if (c) patch(m.id, { linkCustomerId: c.id }, getText(`${m.name} enlazado con ${c.name}.`, `${m.name} linked to ${c.name}.`));
+                    }}
+                    getText={getText}
+                    disabled={busyId === m.id}
+                  />
+                </div>
+              )}
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <select
