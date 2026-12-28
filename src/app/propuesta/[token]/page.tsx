@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PublicProposalContent, type PublicProposal } from './PublicProposalContent';
 import { isQuote } from '@/lib/proposal-document';
+import { DefaultLanguageProvider } from '@/hooks/useSimpleLanguage';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
@@ -44,5 +45,21 @@ export default async function PublicProposalPage({
 
   const proposal: PublicProposal = await res.json();
 
-  return <PublicProposalContent token={token} initial={proposal} />;
+  // Mismo idioma que la vitrina del negocio (ver app/[slug]/layout.tsx): esta ruta queda fuera de /{slug}, así que
+  // aquí se repite su política, y lo que el visitante eligió en la tienda vale también en su cotización.
+  const language = proposal.businessLanguage === 'en' || proposal.businessLanguage === 'es' ? proposal.businessLanguage : null;
+  const js = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c');
+  const langScript =
+    (proposal.businessSlug ? `window.__MAALCA_LANG_SCOPE__=${js(proposal.businessSlug)};` : '') +
+    `window.__MAALCA_LANG_POLICY__='${proposal.businessLanguagePolicy === 'business' ? 'business' : 'visitor'}';` +
+    (language ? `window.__MAALCA_DEFAULT_LANG__='${language}';` : '');
+
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: langScript }} />
+      <DefaultLanguageProvider language={language}>
+        <PublicProposalContent token={token} initial={proposal} />
+      </DefaultLanguageProvider>
+    </>
+  );
 }

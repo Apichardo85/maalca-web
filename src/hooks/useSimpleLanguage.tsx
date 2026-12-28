@@ -3238,7 +3238,7 @@ export function getBaseTranslation(lang: Language, key: string): string {
 }
 /**
  * Política de idioma del negocio en esta página (C7 del plan de Brechen), la pone el layout del servidor:
- *  - window.__MAALCA_LANG_SCOPE__: slug del negocio; la elección del visitante también se guarda por negocio.
+ *  - window.__MAALCA_LANG_SCOPE__: slug del negocio; la elección del visitante se guarda solo por negocio.
  *  - window.__MAALCA_LANG_POLICY__ = 'business': la primera visita abre en el idioma del negocio aunque el
  *    navegador o la elección hecha en OTRO negocio digan otro; manda solo lo que el visitante eligió aquí.
  *  - 'panel' (panel del dueño): lo elegido aquí > lo elegido antes en MaalCa > el idioma del negocio (no el del navegador).
@@ -3254,9 +3254,9 @@ function scopedLanguageKey(): string | null {
 function setGlobalLanguage(lang: Language) {
   globalLanguage = lang;
   if (typeof window !== 'undefined') {
-    localStorage.setItem('maalca-language', lang);
-    const scoped = scopedLanguageKey();
-    if (scoped) localStorage.setItem(scoped, lang);
+    // Dentro de un negocio (o de su panel) la elección es solo de ahí; la clave global queda para maalca.com. Si se
+    // escribieran las dos, elegir inglés en un negocio cambiaría todos los que siguen el idioma del visitante.
+    localStorage.setItem(scopedLanguageKey() ?? 'maalca-language', lang);
   }
   listeners.forEach(listener => listener(lang));
 }

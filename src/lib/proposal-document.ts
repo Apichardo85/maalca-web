@@ -29,6 +29,9 @@ export interface ProposalDocument {
   businessPrimaryColor?: string | null;
   businessCountry?: string | null;
   businessLanguage?: string | null;
+  /** "business" = abre en businessLanguage aunque el navegador diga otro; "visitor" = como siempre. */
+  businessLanguagePolicy?: string | null;
+  businessSlug?: string | null;
   seller?: ProposalDocumentParty | null;
   buyer?: ProposalDocumentParty | null;
   contactName?: string | null;
