@@ -5,6 +5,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { moneyFormatter } from '@/lib/receivables';
+import { IntegracionesCatalogo } from './IntegracionesCatalogo';
 
 interface Connection {
   connected: boolean;
@@ -191,7 +192,9 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
       <h1 className="text-xl font-bold text-text-primary">{getText('Integraciones', 'Integrations')}</h1>
 
-      <section className={card}>
+      <IntegracionesCatalogo slug={slug} />
+
+      <section id="clover" className={`${card} scroll-mt-4`}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-text-primary">🍀 Clover</h2>

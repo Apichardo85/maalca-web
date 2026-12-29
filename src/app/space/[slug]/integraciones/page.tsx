@@ -4,7 +4,7 @@ import { IntegracionesContent } from './IntegracionesContent';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
-// Integraciones del negocio con sistemas externos (hoy: Clover). Solo dueño/gerente; la API lo vuelve a validar.
+// Integraciones del negocio con sistemas externos: catálogo de la capa común (F0) y, debajo, Clover. Solo dueño/gerente; la API lo vuelve a validar.
 export default async function IntegracionesPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const token = await getMaalcaApiToken();
