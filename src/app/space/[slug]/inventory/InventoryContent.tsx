@@ -6,6 +6,10 @@ import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { BulkPhotoUpload } from './BulkPhotoUpload';
+import { ItemUnitsModal } from './ItemUnitsModal';
+import { ReceiptsPanel } from './ReceiptsPanel';
+import { ExpiringPanel, StockSettingsPanel, SuppliersPanel } from './StockPanels';
+import type { TrackingMode } from '@/lib/inventory-units';
 
 export interface InventoryItemRow {
   id: string;
@@ -22,7 +26,13 @@ export interface InventoryItemRow {
   // false = el negocio no lleva la cuenta de este producto. Su quantity es 0 porque nadie la
   // mueve, no porque se haya agotado, así que no es "stock bajo" ni hay nada que mostrar.
   trackStock?: boolean;
+  // Rastreo por lote o serie: la existencia sale de lotes y unidades (no se escribe a mano).
+  trackingMode?: TrackingMode;
+  expiryAlertDays?: number | null;
+  removalDays?: number | null;
 }
+
+type StockTab = 'items' | 'receipts' | 'expiring' | 'suppliers' | 'settings';
 
 interface InventoryMovementRow {
   id: string;
@@ -136,6 +146,23 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
   const [showPhotos, setShowPhotos] = useState(false);
   // CSV con productos que ya existen: espera la decisión del dueño (actualizar u omitir) en el modal.
   const [importPending, setImportPending] = useState<{ csvContent: string; preview: ImportResult } | null>(null);
+  const [tab, setTab] = useState<StockTab>('items');
+  const [unitsFor, setUnitsFor] = useState<InventoryItemRow | null>(null);
+  const notify = (kind: 'success' | 'error', message: string) => (kind === 'success' ? toast.success(message) : toast.error(message));
+
+  // Desde "Por vencer": abre la ficha de lotes del producto (lo busca si no está en la página actual).
+  async function openUnitsById(itemId: string, itemName: string) {
+    const local = items.find((i) => i.id === itemId);
+    if (local) { setUnitsFor(local); return; }
+    try {
+      const res = await fetch(`/api/space/${slug}/inventory?page=1&search=${encodeURIComponent(itemName)}`, { cache: 'no-store' });
+      const page = await res.json();
+      const found = (page?.data ?? []).find((i: InventoryItemRow) => i.id === itemId);
+      if (found) setUnitsFor(found);
+    } catch {
+      // Sin producto no hay ficha que abrir.
+    }
+  }
 
   // Filtros — antes no había forma de buscar un item específico sin ir pasando de página en
   // página, ni de aislar solo lo que está en stock bajo. `search`/`onlyLowStock` viajan al
@@ -492,6 +519,35 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
           ]}
         />
 
+        <div className="mt-4 -mx-1 flex gap-1 overflow-x-auto pb-1">
+          {([
+            ['items', 'Productos', 'Products'],
+            ['receipts', 'Recepciones', 'Receipts'],
+            ['expiring', 'Por vencer', 'Expiring'],
+            ['suppliers', 'Proveedores', 'Suppliers'],
+            ['settings', 'Ajustes de lotes', 'Lot settings'],
+          ] as [StockTab, string, string][]).map(([key, es, en]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ${
+                tab === key
+                  ? 'bg-gray-900 text-white dark:bg-white dark:text-neutral-900'
+                  : 'text-gray-600 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+              }`}
+            >
+              {getText(es, en)}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'receipts' && <div className="mt-4"><ReceiptsPanel slug={slug} notify={notify} onChanged={() => { refetch(page); fetchSummary(); }} /></div>}
+        {tab === 'expiring' && <div className="mt-4"><ExpiringPanel slug={slug} notify={notify} onOpenItem={openUnitsById} /></div>}
+        {tab === 'suppliers' && <div className="mt-4"><SuppliersPanel slug={slug} notify={notify} /></div>}
+        {tab === 'settings' && <div className="mt-4"><StockSettingsPanel slug={slug} notify={notify} /></div>}
+
+        {tab === 'items' && (<>
         {/* Alerta de stock bajo — antes solo era una línea de texto que además reemplazaba el
             conteo total de items, así que nunca se veían los dos datos a la vez. Ahora es un
             banner propio, nombra los items (como ya hace el mismo banner en el Dashboard) y
@@ -646,7 +702,9 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                   type="number"
                   value={form.quantity}
                   onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
+                  disabled={!!editingId && (items.find((i) => i.id === editingId)?.trackingMode ?? 'none') !== 'none'}
+                  title={getText('Con lote o serie la cantidad sale de sus lotes o unidades.', 'With lots or serials the quantity comes from them.')}
+                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm disabled:opacity-50"
                 />
               </div>
               <div>
@@ -727,6 +785,11 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-semibold">{item.name}</p>
+                      {(item.trackingMode === 'lot' || item.trackingMode === 'serial') && (
+                        <span className="shrink-0 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600 dark:text-neutral-300">
+                          {item.trackingMode === 'lot' ? getText('Por lote', 'By lot') : getText('Por serie', 'By serial')}
+                        </span>
+                      )}
                       {lowStock && (
                         <span className="shrink-0 rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
                           {getText('Stock bajo', 'Low stock')}
@@ -755,19 +818,35 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+                    {/* Con lote o serie la existencia entra por recepción y sale por venta: sin +/− a mano. */}
+                    {(item.trackingMode ?? 'none') === 'none' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openMovement(item, 'in')}
+                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                        >
+                          {getText('+ Entrada', '+ In')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openMovement(item, 'out')}
+                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                        >
+                          {getText('− Salida', '− Out')}
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
-                      onClick={() => openMovement(item, 'in')}
+                      onClick={() => setUnitsFor(item)}
                       className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
                     >
-                      {getText('+ Entrada', '+ In')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openMovement(item, 'out')}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
-                    >
-                      {getText('− Salida', '− Out')}
+                      {item.trackingMode === 'lot'
+                        ? getText('Lotes', 'Lots')
+                        : item.trackingMode === 'serial'
+                          ? getText('Series', 'Serials')
+                          : getText('Lote o serie', 'Lot or serial')}
                     </button>
                     <button
                       type="button"
@@ -821,7 +900,18 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
             </button>
           </div>
         )}
+        </>)}
       </div>
+
+      {unitsFor && (
+        <ItemUnitsModal
+          slug={slug}
+          item={unitsFor}
+          notify={notify}
+          onClose={() => setUnitsFor(null)}
+          onChanged={() => { refetch(page); fetchSummary(); }}
+        />
+      )}
 
       {showPhotos && (
         <BulkPhotoUpload slug={slug} onClose={() => setShowPhotos(false)} onDone={() => refetch(page)} />

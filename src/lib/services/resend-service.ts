@@ -2177,3 +2177,75 @@ export async function sendIntakeSubmittedEmail(params: {
     return false
   }
 }
+
+export interface InventoryExpiryLine {
+  kind: 'lot' | 'document' | string;
+  itemName: string;
+  name: string;
+  expiresAt: string; // aaaa-mm-dd
+  daysToExpiry: number;
+  expired: boolean;
+  quantity?: number | null;
+}
+
+/**
+ * Resumen diario de vencimientos al dueño (maalca-api InventoryExpiryNotifier): lotes con existencia y documentos de
+ * producto que entraron en la ventana de aviso o vencieron. Uno por negocio y por etapa (el API no repite).
+ * Devuelve false si no salió, para que el API lo deje en el log.
+ */
+export async function sendInventoryExpiryEmail(params: {
+  to: string;
+  businessName: string;
+  slug?: string | null;
+  language?: 'es' | 'en';
+  lines: InventoryExpiryLine[];
+}): Promise<boolean> {
+  if (!resend) {
+    console.log('[Resend] Skipped inventory expiry — RESEND_API_KEY not set');
+    return false;
+  }
+  const en = params.language === 'en';
+  const day = (iso: string) => {
+    const [y, m, d] = iso.slice(0, 10).split('-');
+    return en ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
+  };
+  const expired = params.lines.filter((l) => l.expired);
+  const soon = params.lines.filter((l) => !l.expired);
+  const row = (l: InventoryExpiryLine) => `
+    <tr>
+      <td style="padding: 8px 0; border-bottom: 1px solid #eee;">
+        <strong>${escScreen(l.itemName)}</strong> · ${l.kind === 'lot' ? (en ? 'lot' : 'lote') : ''} ${escScreen(l.name)}<br/>
+        <span style="color: #737373; font-size: 13px;">
+          ${l.expired ? (en ? 'Expired on' : 'Venció el') : (en ? 'Expires on' : 'Vence el')} ${escScreen(day(l.expiresAt))}
+          ${!l.expired ? ` · ${en ? `${l.daysToExpiry} days left` : `faltan ${l.daysToExpiry} días`}` : ''}
+          ${typeof l.quantity === 'number' ? ` · ${en ? `${l.quantity} on hand` : `${l.quantity} en existencia`}` : ''}
+        </span>
+      </td>
+    </tr>`;
+  const section = (title: string, list: InventoryExpiryLine[], color: string) =>
+    list.length === 0 ? '' : `
+      <h3 style="color: ${color}; font-size: 16px; margin: 20px 0 6px;">${title}</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #1a1a1a;">${list.map(row).join('')}</table>`;
+  const subject = en
+    ? `${params.businessName}: ${[soon.length && `${soon.length} expiring soon`, expired.length && `${expired.length} expired`].filter(Boolean).join(' and ')}`
+    : `${params.businessName}: ${[soon.length && `${soon.length} por vencer`, expired.length && `${expired.length} vencido${expired.length === 1 ? '' : 's'}`].filter(Boolean).join(' y ')}`;
+  const origin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://maalca.com').replace(/\/$/, '');
+  const url = params.slug ? `${origin}/space/${encodeURIComponent(params.slug)}/inventory` : `${origin}/login`;
+  const html = renderPlainEmail(`
+    <p style="color: #525252; font-size: 14px; line-height: 1.6; margin-top: 0;">
+      ${en
+        ? 'Daily inventory summary. Expired stock is no longer sold; review it and decide whether to recall or count it.'
+        : 'Resumen diario de inventario. Lo vencido ya no se vende; revísalo y decide si se retira o se cuenta.'}
+    </p>
+    ${section(en ? 'Expired' : 'Vencido', expired, '#dc2626')}
+    ${section(en ? 'Expiring soon' : 'Por vencer', soon, '#d97706')}
+    ${emailCtaButton(en ? 'Open inventory' : 'Ver inventario', url)}
+  `);
+  try {
+    await resend.emails.send({ from: FROM_EMAIL, to: params.to, subject, html });
+    return true;
+  } catch (err: unknown) {
+    console.error('[Resend] Inventory expiry failed:', err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}

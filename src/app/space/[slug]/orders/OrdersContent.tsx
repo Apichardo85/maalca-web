@@ -41,6 +41,8 @@ interface Props {
   country?: string | null;
   /** Modo de venta de la tienda: en "quote" (solo cotización) no hay pedidos para recoger ni sus reglas. */
   storeSaleMode?: string | null;
+  /** Módulo Inventario activo: al cancelar se ofrece devolver la mercancía (lotes y series incluidos). */
+  hasInventory?: boolean;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -61,7 +63,7 @@ const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   Canceled: { es: 'Cancelado', en: 'Canceled' },
 };
 
-export function OrdersContent({ slug, businessName, timezone, plan, initialOrders, canHardDelete, pickupRules = null, taxSettings = null, country = null, storeSaleMode = null }: Props) {
+export function OrdersContent({ slug, businessName, timezone, plan, initialOrders, canHardDelete, pickupRules = null, taxSettings = null, country = null, storeSaleMode = null, hasInventory = false }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const [orders, setOrders] = useState(initialOrders);
@@ -106,7 +108,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
   const safePage = Math.min(page, ordTotalPages);
   const pagedOrders = visibleOrders.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  async function updateStatus(orderId: string, status: string, estimatedMinutes?: number) {
+  async function updateStatus(orderId: string, status: string, estimatedMinutes?: number): Promise<boolean> {
     setUpdatingId(orderId);
     try {
       const res = await fetch(`/api/space/${slug}/orders/${orderId}/status`, {
@@ -118,13 +120,36 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
         const updated = await res.json();
         setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: updated.status, estimatedReadyAt: updated.estimatedReadyAt ?? o.estimatedReadyAt } : o)));
         toast.success(getText('Pedido actualizado.', 'Order updated.'));
-      } else {
-        toast.error(getText('No se pudo actualizar. Intenta de nuevo.', "Couldn't update. Try again."));
+        return true;
       }
+      toast.error(getText('No se pudo actualizar. Intenta de nuevo.', "Couldn't update. Try again."));
     } catch {
       toast.error(getText('No se pudo actualizar. Intenta de nuevo.', "Couldn't update. Try again."));
     } finally {
       setUpdatingId(null);
+    }
+    return false;
+  }
+
+  // Cancelar con devolución al inventario: el API devuelve a los mismos lotes y series, una sola vez por pedido.
+  const [cancelFor, setCancelFor] = useState<string | null>(null);
+  const [restock, setRestock] = useState(true);
+  async function confirmCancel() {
+    const orderId = cancelFor;
+    if (!orderId) return;
+    setCancelFor(null);
+    if (!(await updateStatus(orderId, 'Canceled')) || !hasInventory || !restock) return;
+    try {
+      const res = await fetch(`/api/space/${slug}/stock/orders/${orderId}/return-stock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) toast.error(data?.error?.message ?? getText('No se pudo devolver la mercancía.', "Couldn't return the stock."));
+      else if (typeof data === 'number' && data > 0) toast.success(getText('Mercancía devuelta al inventario.', 'Stock returned to inventory.'));
+    } catch {
+      toast.error(getText('No se pudo devolver la mercancía.', "Couldn't return the stock."));
     }
   }
 
@@ -274,6 +299,32 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-neutral-950 text-gray-900 dark:text-white">
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
+      {cancelFor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setCancelFor(null)}>
+          <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 dark:bg-neutral-900" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold">{getText('¿Cancelar este pedido?', 'Cancel this order?')}</h2>
+            {hasInventory && (
+              <label className="flex items-start gap-2 text-sm text-gray-600 dark:text-neutral-300">
+                <input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} className="mt-0.5" />
+                <span>
+                  {getText('Devolver la mercancía al inventario', 'Return the goods to inventory')}
+                  <span className="block text-xs text-gray-400 dark:text-neutral-500">
+                    {getText('Vuelve a los mismos lotes y series. Desmárcalo si la mercancía ya salió y no regresa.', 'It goes back to the same lots and serials. Untick it if the goods left and are not coming back.')}
+                  </span>
+                </span>
+              </label>
+            )}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setCancelFor(null)} className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+                {getText('Volver', 'Back')}
+              </button>
+              <button type="button" onClick={confirmCancel} className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white">
+                {getText('Cancelar pedido', 'Cancel order')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="mx-auto max-w-7xl px-6 py-12">
         <p className="text-xs uppercase tracking-widest font-semibold text-gray-400 dark:text-neutral-500">
           {getText('Tu espacio', 'Your space')}
@@ -768,7 +819,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       </div>
                       )}
                       <button
-                        onClick={() => updateStatus(order.id, 'Canceled')}
+                        onClick={() => { setRestock(true); setCancelFor(order.id); }}
                         disabled={updatingId === order.id}
                         className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
                       >
