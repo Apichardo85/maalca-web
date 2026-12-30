@@ -183,7 +183,7 @@ export function ProductDocumentsEditor({ slug, itemId, getText }: { slug: string
         </div>
         <div>
           <label className={labelCls} htmlFor="doc-name">{getText('Nombre', 'Name')}</label>
-          <input id="doc-name" className={inputCls} maxLength={160} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={getText('Ej. Registro sanitario DIGEMAPS', 'E.g. Sanitary registration')} />
+          <input id="doc-name" className={inputCls} maxLength={160} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={getText('Ej. Ficha técnica del fabricante', "E.g. Manufacturer's datasheet")} />
         </div>
         <div>
           <label className={labelCls} htmlFor="doc-name-en">{getText('Nombre en inglés (opcional)', 'Name in English (optional)')}</label>
@@ -195,7 +195,7 @@ export function ProductDocumentsEditor({ slug, itemId, getText }: { slug: string
         </div>
         <label className="flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 sm:col-span-2">
           <input type="checkbox" checked={draft.isPublic} onChange={(e) => setDraft({ ...draft, isPublic: e.target.checked })} className="h-4 w-4 accent-gray-900 dark:accent-white" />
-          {getText('Visible en la página pública', 'Visible on the public page')}
+          {getText('Visible en la tienda y en el portal del cliente', 'Visible in the store and the customer portal')}
         </label>
       </div>
       {error && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -206,6 +206,139 @@ export function ProductDocumentsEditor({ slug, itemId, getText }: { slug: string
         className="mt-3 min-h-11 rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-gray-900"
       >
         {busy ? getText('Subiendo…', 'Uploading…') : getText('Agregar documento', 'Add document')}
+      </button>
+    </details>
+  );
+}
+
+// ── Alta de producto: el producto aún no existe, así que los documentos se eligen aquí y se suben al guardarlo ──
+
+export interface PendingDocument extends Draft {
+  key: string;
+  file: File;
+}
+
+/** Sube los documentos elegidos en el alta, en orden, al producto recién creado. Devuelve los que fallaron. */
+export async function uploadPendingDocuments(slug: string, itemId: string, pending: PendingDocument[]): Promise<string[]> {
+  const base = `/api/space/${slug}/catalog/${itemId}/documents`;
+  const failed: string[] = [];
+  for (const [i, d] of pending.entries()) {
+    try {
+      const fd = new FormData();
+      fd.append('file', d.file);
+      const up = await fetch(`${base}/upload`, { method: 'POST', body: fd });
+      const upData = (await up.json().catch(() => null)) as { url?: string } | null;
+      if (!up.ok || !upData?.url) { failed.push(d.name); continue; }
+      const res = await fetch(base, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: d.kind, name: d.name, nameEn: d.nameEn.trim() || null, url: upData.url, expiresAt: d.expiresAt || null, isPublic: d.isPublic, sortOrder: i }),
+      });
+      if (!res.ok) failed.push(d.name);
+    } catch {
+      failed.push(d.name);
+    }
+  }
+  return failed;
+}
+
+const MAX_DOC_BYTES = 10 * 1024 * 1024;
+
+export function PendingDocumentsPicker({
+  value,
+  onChange,
+  getText,
+  namePlaceholder,
+}: {
+  value: PendingDocument[];
+  onChange: (next: PendingDocument[]) => void;
+  getText: (es: string, en: string) => string;
+  namePlaceholder?: { es: string; en: string };
+}) {
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function add() {
+    const file = fileRef.current?.files?.[0];
+    if (!file) { setError(getText('Elige el archivo (PDF o imagen).', 'Choose the file (PDF or image).')); return; }
+    if (file.size > MAX_DOC_BYTES) { setError(getText('El archivo pasa de 10 MB.', 'The file is over 10 MB.')); return; }
+    const name = draft.name.trim() || file.name.replace(/\.[^.]+$/, '');
+    onChange([...value, { ...draft, name, key: `${Date.now()}-${value.length}`, file }]);
+    setDraft(EMPTY);
+    setError(null);
+    if (fileRef.current) fileRef.current.value = '';
+  }
+
+  return (
+    <details className="rounded-xl border border-neutral-200 dark:border-neutral-700 p-4" open={value.length > 0}>
+      <summary className="cursor-pointer select-none text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+        {getText('Documentos del producto (opcional)', 'Product documents (optional)')}
+        {value.length > 0 && <span className="ml-2 text-xs font-normal text-neutral-500 dark:text-neutral-400">({value.length})</span>}
+      </summary>
+      <p className={hintCls}>
+        {getText(
+          'Ficha técnica oficial, registro sanitario, certificados o manual. Se suben al guardar el producto. Los públicos se descargan desde la ficha en tu tienda y en el portal de quien lo compró.',
+          'Official datasheet, sanitary registration, certificates or manual. They upload when you save the product. Public ones can be downloaded from the product page in your store and from the buyer’s portal.',
+        )}
+      </p>
+      {value.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {value.map((d) => (
+            <li key={d.key} className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 dark:border-neutral-700 p-3">
+              <div className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-gray-900 dark:text-white">{d.name}</span>
+                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
+                  {documentKindLabel(d.kind, getText)} · {d.isPublic ? getText('Público', 'Public') : getText('Solo interno', 'Internal only')}
+                  {d.expiresAt && ` · ${getText('vence', 'expires')} ${d.expiresAt}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((x) => x.key !== d.key))}
+                aria-label={getText(`Quitar ${d.name}`, `Remove ${d.name}`)}
+                className="h-11 w-11 rounded-lg border border-neutral-200 text-neutral-500 hover:text-red-600 dark:border-neutral-700"
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label className={labelCls} htmlFor="pdoc-kind">{getText('Tipo', 'Type')}</label>
+          <select id="pdoc-kind" className={inputCls} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as ProductDocumentKind })}>
+            {PRODUCT_DOCUMENT_KINDS.map((k) => (
+              <option key={k.value} value={k.value}>{getText(k.es, k.en)}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="pdoc-expires">{getText('Vence (opcional)', 'Expires (optional)')}</label>
+          <input id="pdoc-expires" type="date" className={inputCls} value={draft.expiresAt} onChange={(e) => setDraft({ ...draft, expiresAt: e.target.value })} />
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="pdoc-name">{getText('Nombre', 'Name')}</label>
+          <input id="pdoc-name" className={inputCls} maxLength={160} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            placeholder={namePlaceholder ? getText(namePlaceholder.es, namePlaceholder.en) : getText('Ej. Ficha técnica del fabricante', "E.g. Manufacturer's datasheet")} />
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="pdoc-name-en">{getText('Nombre en inglés (opcional)', 'Name in English (optional)')}</label>
+          <input id="pdoc-name-en" className={inputCls} maxLength={160} value={draft.nameEn} onChange={(e) => setDraft({ ...draft, nameEn: e.target.value })} />
+        </div>
+        <div className="sm:col-span-2">
+          <label className={labelCls} htmlFor="pdoc-file">{getText('Archivo (PDF o imagen, hasta 10 MB)', 'File (PDF or image, up to 10 MB)')}</label>
+          <input id="pdoc-file" ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="block w-full text-sm text-neutral-700 dark:text-neutral-300 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-4 file:text-sm file:font-medium dark:file:bg-neutral-800 dark:file:text-neutral-200" />
+        </div>
+        <label className="flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 sm:col-span-2">
+          <input type="checkbox" checked={draft.isPublic} onChange={(e) => setDraft({ ...draft, isPublic: e.target.checked })} className="h-4 w-4 accent-gray-900 dark:accent-white" />
+          {getText('Visible en la tienda y en el portal del cliente', 'Visible in the store and the customer portal')}
+        </label>
+      </div>
+      {error && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <button type="button" onClick={add} className="mt-3 min-h-11 rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white dark:bg-white dark:text-gray-900">
+        {getText('Agregar documento', 'Add document')}
       </button>
     </details>
   );

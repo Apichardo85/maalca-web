@@ -4,6 +4,7 @@
 // peligroso (perfumes → solo envío terrestre), advertencia de asfixia (juguetes) y reglas de cantidad por pedido.
 // Lo usan NewItemForm y EditForm. Todo es opcional: un producto sin nada de esto se vende como siempre.
 import type { ChokingWarning, ProductSpec, RetailAttributes } from '@/lib/commerce';
+import { catalogExamples, type CatalogExamples } from '@/lib/catalog-examples';
 
 export interface RetailAttributesForm {
   brand: string;
@@ -86,10 +87,13 @@ export function RetailAttributesEditor({
   onChange,
   getText,
   shippingEnabled = false,
+  examples = catalogExamples('Retail', null),
 }: {
   value: RetailAttributesForm;
   onChange: (next: RetailAttributesForm) => void;
   getText: (es: string, en: string) => string;
+  /** Ejemplos de los campos según el tipo de negocio y la plantilla (lib/catalog-examples). */
+  examples?: CatalogExamples;
   /** Peso, medidas y material peligroso solo sirven si el negocio tiene el módulo Envíos activo. */
   shippingEnabled?: boolean;
 }) {
@@ -124,21 +128,21 @@ export function RetailAttributesEditor({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className={labelCls}>{getText('Marca', 'Brand')}</label>
-            <input className={inputCls} value={value.brand} onChange={set('brand')} maxLength={120} placeholder={getText('Ej. Nueva Era', 'E.g. Acme')} />
+            <input className={inputCls} value={value.brand} onChange={set('brand')} maxLength={120} placeholder={getText(examples.brand.es, examples.brand.en)} />
           </div>
           <div>
             <label className={labelCls}>{getText('Producto base (variantes)', 'Base product (variants)')}</label>
-            <input className={inputCls} value={value.variantGroup} onChange={set('variantGroup')} maxLength={80} placeholder={getText('Ej. Botellón de agua', 'E.g. Water bottle')} />
+            <input className={inputCls} value={value.variantGroup} onChange={set('variantGroup')} maxLength={80} placeholder={getText(examples.variantGroup.es, examples.variantGroup.en)} />
           </div>
           <div>
             <label className={labelCls}>{getText('Esta variante', 'This variant')}</label>
-            <input className={inputCls} value={value.variantLabel} onChange={set('variantLabel')} maxLength={60} placeholder={getText('Ej. 5 galones', 'E.g. 5 gallons')} />
+            <input className={inputCls} value={value.variantLabel} onChange={set('variantLabel')} maxLength={60} placeholder={getText(examples.variantLabel.es, examples.variantLabel.en)} />
           </div>
         </div>
         <p className={hintCls + ' -mt-3'}>
           {getText(
-            'Productos con el mismo "producto base" se muestran como una sola ficha con selector (50 ml / 100 ml). Cada variante mantiene su precio, stock y código.',
-            'Products with the same "base product" show as one card with a selector (50 ml / 100 ml). Each variant keeps its own price, stock and code.',
+            'Productos con el mismo "producto base" se muestran como una sola ficha con selector (ej. talla S / M / L). Cada variante mantiene su precio, stock y código.',
+            'Products with the same "base product" show as one card with a selector (e.g. size S / M / L). Each variant keeps its own price, stock and code.',
           )}
         </p>
 
@@ -218,7 +222,7 @@ export function RetailAttributesEditor({
 
         <VolumeTiersEditor value={value.volumeTiers} onChange={(volumeTiers) => onChange({ ...value, volumeTiers })} getText={getText} />
 
-        <SpecsEditor value={value.specs} onChange={(specs) => onChange({ ...value, specs })} getText={getText} />
+        <SpecsEditor value={value.specs} onChange={(specs) => onChange({ ...value, specs })} getText={getText} examples={examples} />
       </div>
     </details>
   );
@@ -235,10 +239,12 @@ function SpecsEditor({
   value,
   onChange,
   getText,
+  examples,
 }: {
   value: RetailAttributesForm['specs'];
   onChange: (next: RetailAttributesForm['specs']) => void;
   getText: (es: string, en: string) => string;
+  examples: CatalogExamples;
 }) {
   type Row = RetailAttributesForm['specs'][number];
   const setRow = (i: number, k: keyof Row, v: string) => onChange(value.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
@@ -257,8 +263,8 @@ function SpecsEditor({
           {value.map((row, i) => (
             <div key={i} className="rounded-lg border border-neutral-200 dark:border-neutral-700 p-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input className={inputCls} value={row.label} onChange={(e) => setRow(i, 'label', e.target.value)} maxLength={80} aria-label={getText('Característica', 'Attribute')} placeholder={getText('Característica (ej. Presentación)', 'Attribute (e.g. Pack size)')} />
-                <input className={inputCls} value={row.value} onChange={(e) => setRow(i, 'value', e.target.value)} maxLength={300} aria-label={getText('Valor', 'Value')} placeholder={getText('Valor (ej. Caja de 100 unidades)', 'Value (e.g. Box of 100)')} />
+                <input className={inputCls} value={row.label} onChange={(e) => setRow(i, 'label', e.target.value)} maxLength={80} aria-label={getText('Característica', 'Attribute')} placeholder={getText(examples.specLabel.es, examples.specLabel.en)} />
+                <input className={inputCls} value={row.value} onChange={(e) => setRow(i, 'value', e.target.value)} maxLength={300} aria-label={getText('Valor', 'Value')} placeholder={getText(examples.specValue.es, examples.specValue.en)} />
                 <input className={inputCls} value={row.labelEn} onChange={(e) => setRow(i, 'labelEn', e.target.value)} maxLength={80} aria-label={getText('Característica en inglés', 'Attribute in English')} placeholder={getText('En inglés (opcional)', 'In English (optional)')} />
                 <input className={inputCls} value={row.valueEn} onChange={(e) => setRow(i, 'valueEn', e.target.value)} maxLength={300} aria-label={getText('Valor en inglés', 'Value in English')} placeholder={getText('En inglés (opcional)', 'In English (optional)')} />
               </div>

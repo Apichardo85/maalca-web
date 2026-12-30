@@ -6,10 +6,19 @@
 // mostrarlos: el API recalcula todo al crear el pedido (/api/public/store/{slug}/orders).
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import type { ProductDocument } from '@/lib/commerce';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
 export type StoreMemberStatus = 'unavailable' | 'none' | 'pending' | 'approved' | 'rejected';
+
+/** Documentos de un producto que la cuenta compró o tiene instalado (GET /api/public/store/{slug}/documents). */
+export interface StoreProductDocuments {
+  inventoryItemId: string;
+  productName: string;
+  productNameEn?: string | null;
+  documents: ProductDocument[];
+}
 
 export interface StoreMe {
   status: StoreMemberStatus;
@@ -223,6 +232,8 @@ export interface UseStoreAccount {
   loadOrders: () => Promise<StoreOrderSummary[]>;
   /** Mis cotizaciones (por la cuenta). [] sin cuenta o con un API anterior. */
   loadQuotes: () => Promise<StoreQuoteSummary[]>;
+  /** Documentos públicos (ficha técnica, registro, certificado, manual) de lo que compró o tiene instalado. */
+  loadDocuments: () => Promise<StoreProductDocuments[]>;
   /** Corrige sus datos (nombre, teléfono, empresa, Tax ID). Devuelve el mensaje de error, o null si se guardó. */
   updateProfile: (input: { name?: string; phone?: string; businessName?: string; taxId?: string }) => Promise<string | null>;
   /** Su portal de reparto. null = no disponible (sin sesión, sin cuenta aprobada o negocio sin portal). */
@@ -347,6 +358,10 @@ export function useStoreAccount(slug: string, enabled: boolean): UseStoreAccount
     },
     loadQuotes: async () => {
       const res = await call('/quotes');
+      return res.ok ? res.json() : [];
+    },
+    loadDocuments: async () => {
+      const res = await call('/documents');
       return res.ok ? res.json() : [];
     },
     updateProfile: async (input) => {

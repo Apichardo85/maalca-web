@@ -18,6 +18,7 @@ import { hasAppointments } from '@/lib/appointment-capable';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { catalogExamples } from '@/lib/catalog-examples';
 import { normalizeBaseLanguage, translationTag } from '@/lib/catalog-language';
 
 interface Item {
@@ -52,6 +53,10 @@ interface Props {
   item: Item;
   /** Gates the Restaurant-only fields (periods/weekDays/flags/featured/popular). */
   businessType: string | null;
+  /** Plantilla de tienda (Retail): "boutique" | "marketplace". Elige los ejemplos de los campos. */
+  storeLayout?: string | null;
+  /** Categorías que el negocio ya usa: se sugieren en el campo Categoría. */
+  categories?: string[];
   /** Idioma principal del negocio (Affiliate.Language): define en qué idioma está la traducción. */
   businessLanguage?: string | null;
   /** Where "Volver" should go back to — set via ?from= by the link that got us here. */
@@ -75,16 +80,6 @@ const FLAG_OPTIONS = [
   ['glutenFree', { es: '🌾 Sin gluten', en: '🌾 Gluten-free' }],
 ] as const;
 
-/** businessType comes straight from the backend's PascalCase enum (e.g. "Restaurant") —
- *  matches the isRestaurant check below. Falls back to a neutral placeholder for
- *  business types without a specific example yet (Creator/Publisher/Professional). */
-const NAME_PLACEHOLDERS: Record<string, { es: string; en: string }> = {
-  Restaurant: { es: 'Ej. Mofongo con camarones', en: 'E.g. Shrimp mofongo' },
-  Barber: { es: 'Ej. Corte de cabello', en: 'E.g. Haircut' },
-  Service: { es: 'Ej. Consulta inicial', en: 'E.g. Initial consultation' },
-  Retail: { es: 'Ej. Aretes de plata 925', en: 'E.g. 925 silver earrings' },
-};
-const DEFAULT_NAME_PLACEHOLDER = { es: 'Ej. Nombre del item', en: 'E.g. Item name' };
 
 export default function EditForm({
   slug,
@@ -97,6 +92,8 @@ export default function EditForm({
   availableModifierGroups = [],
   initialModifierGroupIds = [],
   shippingEnabled = false,
+  storeLayout = null,
+  categories = [],
 }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
@@ -109,7 +106,8 @@ export default function EditForm({
   // Modalidad para todo tipo con agenda de citas, no solo 'Service' — mismo criterio que
   // NewItemForm y Configuración. Ver lib/appointment-capable.ts.
   const showModality = hasAppointments(businessType);
-  const namePlaceholderPair = (businessType && NAME_PLACEHOLDERS[businessType]) || DEFAULT_NAME_PLACEHOLDER;
+  const examples = catalogExamples(businessType, storeLayout);
+  const namePlaceholderPair = examples.name;
   const namePlaceholder = getText(namePlaceholderPair.es, namePlaceholderPair.en);
   const backHref = from === 'catalog' ? `/space/${slug}/catalog` : `/space/${slug}`;
   const [pending, startTransition] = useTransition();
@@ -364,8 +362,14 @@ export default function EditForm({
                 value={form.category}
                 onChange={set('category')}
                 maxLength={40}
+                list="catalog-categories"
+                autoComplete="off"
+                placeholder={getText(examples.category.es, examples.category.en)}
                 className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-neutral-500 focus:border-neutral-400 dark:focus:border-neutral-500 focus:outline-none"
               />
+              <datalist id="catalog-categories">
+                {categories.map((c) => <option key={c} value={c} />)}
+              </datalist>
             </div>
             <div>
               <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
@@ -464,7 +468,7 @@ export default function EditForm({
             </div>
           )}
 
-          {isRetail && <RetailAttributesEditor value={retail} onChange={setRetail} getText={getText} shippingEnabled={shippingEnabled} />}
+          {isRetail && <RetailAttributesEditor value={retail} onChange={setRetail} getText={getText} shippingEnabled={shippingEnabled} examples={examples} />}
           {isRetail && <ProductDocumentsEditor slug={slug} itemId={item.id} getText={getText} />}
 
           {isBarberOrService && (

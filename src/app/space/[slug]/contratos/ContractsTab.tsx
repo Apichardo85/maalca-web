@@ -32,7 +32,8 @@ interface FormState {
 
 const today = () => new Date().toLocaleDateString('en-CA'); // yyyy-MM-dd en hora local
 
-const emptyForm = (): FormState => ({
+// Con préstamo, el cupo de siempre (1 anaquel, 4 botellones); sin préstamo, nada.
+const emptyForm = (loans = true): FormState => ({
   id: null,
   customerId: null,
   deliveryFrequency: 'weekly',
@@ -42,8 +43,8 @@ const emptyForm = (): FormState => ({
   endDate: '',
   notes: '',
   contractNumber: '',
-  racksLoaned: 1,
-  bottlesLoaned: 4,
+  racksLoaned: loans ? 1 : 0,
+  bottlesLoaned: loans ? 4 : 0,
 });
 
 /** Lo que el cliente pidió al registrarse en la tienda; el contrato sale prellenado y la fábrica pone precios y condiciones. */
@@ -73,17 +74,34 @@ export function ContractsTab({
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
   const [docId, setDocId] = useState<string | null>(null);
+  // Préstamo de envases/anaqueles: solo para el negocio que los tiene registrados (lo dice la plantilla del API).
+  // Mientras no se sabe, se asume que sí, para no esconderle los campos a quien los usa.
+  const [usesLoans, setUsesLoans] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await fetch(`/api/space/${slug}/contract-template`, { cache: 'no-store' }).catch(() => null);
+      const body = res?.ok ? await res.json().catch(() => null) : null;
+      if (cancelled || !body || typeof body.usesLoans !== 'boolean') return;
+      setUsesLoans(body.usesLoans);
+      // Un contrato nuevo abierto antes de saberlo trae el cupo por defecto: sin préstamo, se limpia.
+      if (!body.usesLoans) setForm((f) => (f && !f.id && f.racksLoaned === 1 && f.bottlesLoaned === 4 ? { ...f, racksLoaned: 0, bottlesLoaned: 0 } : f));
+    })();
+    return () => { cancelled = true; };
+  }, [slug]);
+  // Un contrato viejo que ya trae préstamo lo sigue mostrando, aunque el negocio ya no tenga envases.
+  const showLoans = usesLoans || (!!form && (Number(form.racksLoaned) > 0 || Number(form.bottlesLoaned) > 0));
 
   useEffect(() => {
     if (!prefill) return;
     const customer = customers.find((c) => c.id === prefill.customerId);
     if (!customer) {
       toast.error(getText('No encontré la ficha de ese cliente en Clientes. Elígelo a mano.', "Couldn't find that customer's record. Pick them by hand."));
-      setForm(emptyForm());
+      setForm(emptyForm(usesLoans));
       return;
     }
     setForm({
-      ...emptyForm(),
+      ...emptyForm(usesLoans),
       customerId: customer.id,
       deliveryFrequency: prefill.deliveryFrequency ?? 'weekly',
       creditDays: prefill.wantsCredit ? 15 : 0,
@@ -211,7 +229,7 @@ export function ContractsTab({
       {!form && (
         <button
           type="button"
-          onClick={() => setForm(emptyForm())}
+          onClick={() => setForm(emptyForm(usesLoans))}
           className="rounded-full px-4 py-2.5 text-sm font-semibold text-white"
           style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
         >
@@ -245,6 +263,8 @@ export function ContractsTab({
                 onChange={(e) => setForm({ ...form, contractNumber: e.target.value })}
               />
             </div>
+            {showLoans && (
+              <>
             <div>
               <label className="text-xs font-semibold">{getText('Anaqueles prestados', 'Racks loaned')}</label>
               <input
@@ -265,6 +285,8 @@ export function ContractsTab({
                 onChange={(e) => setForm({ ...form, bottlesLoaned: e.target.value === '' ? '' : Number(e.target.value) })}
               />
             </div>
+              </>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -351,7 +373,9 @@ export function ContractsTab({
                 </p>
                 <p className="text-xs text-gray-500 dark:text-neutral-400">
                   {formatDate(c.startDate)}{c.endDate ? ` → ${formatDate(c.endDate)}` : ''}
-                  {' · '}{getText('Prestados', 'Loaned')}: {c.racksLoaned} {getText('anaq.', 'racks')} / {c.bottlesLoaned} {getText('botellones', 'bottles')}
+                  {(usesLoans || c.racksLoaned > 0 || c.bottlesLoaned > 0) && (
+                    <>{' · '}{getText('Prestados', 'Loaned')}: {c.racksLoaned} {getText('anaq.', 'racks')} / {c.bottlesLoaned} {getText('botellones', 'bottles')}</>
+                  )}
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap justify-end gap-2">

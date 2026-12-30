@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { getMaalcaApiToken, resolveAffiliateIdBySlug } from '@/lib/api-auth';
 import EditForm from './EditForm';
+import { existingCategories } from '@/lib/catalog-examples';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
@@ -27,6 +28,8 @@ export default async function EditCatalogItemPage({ params, searchParams }: Page
   const businessType: string | null = spaceData?.business?.businessType ?? null;
   const shippingEnabled = Array.isArray(spaceData?.business?.modulosActivos) && spaceData.business.modulosActivos.includes('shipping');
   const businessLanguage: string | null = spaceData?.business?.language ?? null;
+  const storeLayout: string | null = spaceData?.business?.storeLayout ?? null;
+  const categories = existingCategories(Array.isArray(spaceData?.items) ? spaceData.items : []);
 
   const res = await fetch(
     `${API}/api/affiliates/${affiliate.id}/catalog-items/${id}`,
@@ -127,6 +130,8 @@ export default async function EditCatalogItemPage({ params, searchParams }: Page
       slug={slug}
       item={item}
       businessType={businessType}
+      storeLayout={storeLayout}
+      categories={categories}
       businessLanguage={businessLanguage}
       from={from}
       inventoryItems={inventoryItems}

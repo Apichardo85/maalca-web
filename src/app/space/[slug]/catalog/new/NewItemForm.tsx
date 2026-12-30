@@ -16,12 +16,18 @@ import { hasAppointments } from '@/lib/appointment-capable';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { catalogExamples } from '@/lib/catalog-examples';
+import { PendingDocumentsPicker, uploadPendingDocuments, type PendingDocument } from '@/components/space/catalog/ProductDocumentsEditor';
 import { normalizeBaseLanguage, translationTag } from '@/lib/catalog-language';
 
 interface Props {
   slug: string;
   /** Gates the Restaurant-only fields (periods/weekDays/flags/featured/popular). */
   businessType: string | null;
+  /** Plantilla de tienda (Retail): "boutique" | "marketplace". Elige los ejemplos de los campos. */
+  storeLayout?: string | null;
+  /** Categorías que el negocio ya usa: se sugieren en el campo Categoría. */
+  categories?: string[];
   /** Idioma principal del negocio (Affiliate.Language): define en qué idioma está la traducción. */
   businessLanguage?: string | null;
   /** Where "Volver" should go back to — set via ?from= by the link that got us here. */
@@ -38,18 +44,8 @@ const FLAG_OPTIONS = [
   ['glutenFree', { es: '🌾 Sin gluten', en: '🌾 Gluten-free' }],
 ] as const;
 
-/** businessType comes straight from the backend's PascalCase enum (e.g. "Restaurant") —
- *  matches the isRestaurant check below. Falls back to a neutral placeholder for
- *  business types without a specific example yet (Creator/Publisher/Professional). */
-const NAME_PLACEHOLDERS: Record<string, { es: string; en: string }> = {
-  Restaurant: { es: 'Ej. Mofongo con camarones', en: 'E.g. Shrimp mofongo' },
-  Barber: { es: 'Ej. Corte de cabello', en: 'E.g. Haircut' },
-  Service: { es: 'Ej. Consulta inicial', en: 'E.g. Initial consultation' },
-  Retail: { es: 'Ej. Aretes de plata 925', en: 'E.g. 925 silver earrings' },
-};
-const DEFAULT_NAME_PLACEHOLDER = { es: 'Ej. Nombre del item', en: 'E.g. Item name' };
 
-export default function NewItemForm({ slug, businessType, businessLanguage, from, inventoryItems = [], shippingEnabled = false }: Props) {
+export default function NewItemForm({ slug, businessType, businessLanguage, from, inventoryItems = [], shippingEnabled = false, storeLayout = null, categories = [] }: Props) {
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const baseLanguage = normalizeBaseLanguage(businessLanguage);
@@ -61,7 +57,8 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
   // limitada a 'Service', así que una barbería no podía ofrecer una consulta virtual aunque el
   // motor ya lo soportaba. Criterio compartido con Configuración: ver lib/appointment-capable.ts.
   const showModality = hasAppointments(businessType);
-  const namePlaceholderPair = (businessType && NAME_PLACEHOLDERS[businessType]) || DEFAULT_NAME_PLACEHOLDER;
+  const examples = catalogExamples(businessType, storeLayout);
+  const namePlaceholderPair = examples.name;
   const namePlaceholder = getText(namePlaceholderPair.es, namePlaceholderPair.en);
   const backHref = from === 'catalog' ? `/space/${slug}/catalog` : `/space/${slug}`;
   const router = useRouter();
@@ -86,6 +83,7 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
   const [durationMinutes, setDurationMinutes] = useState('');
   const [modality, setModality] = useState<'InPerson' | 'Virtual' | 'Both'>('InPerson');
   const [recipe, setRecipe] = useState<RecipeLine[]>([]);
+  const [pendingDocs, setPendingDocs] = useState<PendingDocument[]>([]);
   const [recipeError, setRecipeError] = useState<string | null>(null);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -144,6 +142,19 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
             const parsed = parseApiError(data, getText('El item se creó, pero no pudimos guardar la receta.', "The item was created, but we couldn't save the recipe."));
             setRecipeError(parsed.message);
             toast.error(parsed.message);
+            return;
+          }
+        }
+        if (isRetail && pendingDocs.length > 0 && created?.id) {
+          const failed = await uploadPendingDocuments(slug, created.id, pendingDocs);
+          if (failed.length > 0) {
+            const msg = getText(
+              `El producto se creó, pero no se subieron: ${failed.join(', ')}. Agrégalos al editarlo.`,
+              `The product was created, but these didn't upload: ${failed.join(', ')}. Add them when you edit it.`,
+            );
+            setError(msg);
+            toast.error(msg);
+            router.push(`/space/${slug}/catalog/${created.id}/edit`);
             return;
           }
         }
@@ -242,9 +253,14 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
                 value={form.category}
                 onChange={set('category')}
                 maxLength={40}
-                placeholder={getText('Ej. Cortes', 'E.g. Haircuts')}
+                list="catalog-categories"
+                autoComplete="off"
+                placeholder={getText(examples.category.es, examples.category.en)}
                 className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-neutral-500 focus:border-neutral-400 dark:focus:border-neutral-500 focus:outline-none"
               />
+              <datalist id="catalog-categories">
+                {categories.map((c) => <option key={c} value={c} />)}
+              </datalist>
             </div>
             <div>
               <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
@@ -330,7 +346,8 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
             </div>
           )}
 
-          {isRetail && <RetailAttributesEditor value={retail} onChange={setRetail} getText={getText} shippingEnabled={shippingEnabled} />}
+          {isRetail && <RetailAttributesEditor value={retail} onChange={setRetail} getText={getText} shippingEnabled={shippingEnabled} examples={examples} />}
+          {isRetail && <PendingDocumentsPicker value={pendingDocs} onChange={setPendingDocs} getText={getText} namePlaceholder={examples.documentName} />}
 
           {isBarberOrService && (
             <div>

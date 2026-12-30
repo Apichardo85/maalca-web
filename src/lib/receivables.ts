@@ -53,6 +53,8 @@ export interface ContractTemplate {
   body: string;
   isCustom: boolean;
   tags: TemplateTag[];
+  /** El negocio presta envases o anaqueles (tiene tipos de envase o anaqueles registrados). */
+  usesLoans?: boolean;
 }
 
 export interface ContractDocument {

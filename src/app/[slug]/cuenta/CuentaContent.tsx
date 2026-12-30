@@ -7,7 +7,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
-import { useStoreAccount, type StoreOrderSummary, type StoreQuoteSummary } from '@/lib/store-account';
+import { useStoreAccount, type StoreOrderSummary, type StoreProductDocuments, type StoreQuoteSummary } from '@/lib/store-account';
+import { documentKindLabel } from '@/lib/commerce';
 import { formatMoney } from '@/lib/currency';
 import { StoreQuotesList } from '@/components/public/StoreQuotesList';
 import { StoreAccountSheet } from '@/components/public/StoreAccountSheet';
@@ -76,12 +77,14 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, 
   const bar = barColor && HEX.test(barColor) ? barColor : '#111111';
   const fmt = { format: (n: number) => formatMoney(n, currency, language, country) };
   const [quotes, setQuotes] = useState<StoreQuoteSummary[]>([]);
+  const [documents, setDocuments] = useState<StoreProductDocuments[]>([]);
   const member = me?.status === 'approved';
 
   useEffect(() => {
     if (!token || !me || me.status === 'unavailable') return;
     account.loadOrders().then(setOrders).catch(() => setOrders([]));
     account.loadQuotes().then(setQuotes).catch(() => setQuotes([]));
+    account.loadDocuments().then(setDocuments).catch(() => setDocuments([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, me?.status]);
 
@@ -212,6 +215,30 @@ export function CuentaContent({ slug, name, logoUrl, color, barColor, currency, 
           <section>
             <h2 className="mb-3 text-lg font-semibold">{t('Mis cotizaciones', 'My quotes')}</h2>
             <StoreQuotesList quotes={quotes} language={language} getText={t} country={country} ink="var(--text-primary, #111)" muted="var(--text-muted, #666)" border="var(--border, #ddd)" accent={accent} />
+          </section>
+        )}
+
+        {/* Documentos de lo que compró o tiene instalado: ficha técnica oficial, registro, certificados, manuales */}
+        {documents.length > 0 && (
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">{t('Documentos de tus productos', 'Your product documents')}</h2>
+            <ul className="space-y-3">
+              {documents.map((p) => (
+                <li key={p.inventoryItemId} className="rounded-xl border border-black/10 p-4 dark:border-white/15">
+                  <p className="font-medium">{language === 'en' && p.productNameEn?.trim() ? p.productNameEn : p.productName}</p>
+                  <ul className="mt-2 space-y-1">
+                    {p.documents.map((d) => (
+                      <li key={d.id} className="text-sm">
+                        <a href={d.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" style={{ color: accent }}>
+                          {language === 'en' && d.nameEn?.trim() ? d.nameEn : d.name}
+                        </a>
+                        <span className="text-text-muted"> · {documentKindLabel(d.kind, t)}{d.expiresAt ? ` · ${t('vence', 'expires')} ${d.expiresAt}` : ''}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getMaalcaApiToken, resolveAffiliateIdBySlug } from '@/lib/api-auth';
 import NewItemForm from './NewItemForm';
+import { existingCategories } from '@/lib/catalog-examples';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
@@ -26,6 +27,8 @@ export default async function NewCatalogItemPage({ params, searchParams }: PageP
   const businessType: string | null = spaceData?.business?.businessType ?? null;
   const businessLanguage: string | null = spaceData?.business?.language ?? null;
   const shippingEnabled = Array.isArray(spaceData?.business?.modulosActivos) && spaceData.business.modulosActivos.includes('shipping');
+  const storeLayout: string | null = spaceData?.business?.storeLayout ?? null;
+  const categories = existingCategories(Array.isArray(spaceData?.items) ? spaceData.items : []);
 
   // Receta (Restaurante) — igual que en edit/page.tsx: solo carga el inventario si aplica,
   // para no pagar el round-trip en los demás tipos de negocio.
@@ -43,5 +46,5 @@ export default async function NewCatalogItemPage({ params, searchParams }: PageP
     }
   }
 
-  return <NewItemForm slug={slug} businessType={businessType} businessLanguage={businessLanguage} from={from} inventoryItems={inventoryItems} shippingEnabled={shippingEnabled} />;
+  return <NewItemForm slug={slug} businessType={businessType} businessLanguage={businessLanguage} from={from} inventoryItems={inventoryItems} shippingEnabled={shippingEnabled} storeLayout={storeLayout} categories={categories} />;
 }
