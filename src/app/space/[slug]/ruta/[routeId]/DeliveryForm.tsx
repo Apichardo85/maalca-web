@@ -108,6 +108,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
   const onInk = useCallback((v: boolean) => setHasInk(v), []);
   // Parada de un pedido: las líneas salen del pedido (no se eligen productos ni envases aquí).
   const orderStop = !!stop.stop.orderId;
+  const proofFirst = !orderStop && products.length === 0 && containerTypes.length === 0;
   const orderDue = stop.stop.orderAmountDue ?? 0;
   // Los productos que más se entregan salen primero (se aprende en este teléfono; no hay que configurar nada).
   const usageKey = `maalca-route-product-use:${slug}`;
@@ -182,8 +183,13 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
       .filter((l) => l.delivered + l.returned + l.damaged > 0);
     const pay = Number(payAmount);
     const paymentAmount = Number.isFinite(pay) && pay > 0 ? pay : null;
-    if (!orderStop && items.length === 0 && containers.length === 0 && paymentAmount === null) {
-      notify.error(getText('Registra al menos un producto, un envase o un cobro.', 'Record at least a product, a container or a payment.'));
+    // Una entrega puede ser solo la constancia: firma, foto o quién recibió (muchos negocios no venden en la puerta).
+    const hasProof = hasInk || photos.length > 0 || receivedBy.trim() !== '' || signedBy.trim() !== '';
+    if (!orderStop && items.length === 0 && containers.length === 0 && paymentAmount === null && !hasProof) {
+      notify.error(getText(
+        'Registra un producto, un envase, un cobro o la prueba de entrega (firma, foto o quién recibió).',
+        'Record a product, a container, a payment or the proof of delivery (signature, photo or who received it).',
+      ));
       return;
     }
     if (hasInk && !signedBy.trim()) {
@@ -404,8 +410,11 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
       </section>
       )}
 
-      <details className="rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
-        <summary className="cursor-pointer text-base font-semibold">{getText('Firma y fotos (opcional)', 'Signature and photos (optional)')}</summary>
+      {/* Sin catálogo ni envases, la prueba de entrega es lo único que se registra: se abre sola. */}
+      <details open={proofFirst} className="rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
+        <summary className="cursor-pointer text-base font-semibold">
+          {proofFirst ? getText('Firma y fotos', 'Signature and photos') : getText('Firma y fotos (opcional)', 'Signature and photos (optional)')}
+        </summary>
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap gap-2">
             {photos.map((url) => (
@@ -425,7 +434,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
         </div>
       </details>
 
-      <details className="rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
+      <details open={proofFirst} className="rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
         <summary className="cursor-pointer text-base font-semibold">{getText('Quién recibió / nota (opcional)', 'Received by / note (optional)')}</summary>
         <div className="mt-2 space-y-2">
           <input value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} placeholder={getText('Quién recibió', 'Received by')} className={input} />

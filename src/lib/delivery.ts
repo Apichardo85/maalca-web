@@ -47,6 +47,17 @@ export interface RouteStop {
   siteName?: string | null;
   /** Pedido contra entrega aún sin cobrar: lo que se cobra en la puerta. */
   orderAmountDue?: number | null;
+  /** Constancia de la parada atendida: quién recibió, la firma y las fotos. */
+  proof?: StopProof | null;
+}
+
+export interface StopProof {
+  deliveryId: string;
+  deliveredAt: string;
+  receivedBy: string | null;
+  signedByName: string | null;
+  signatureUrl: string | null;
+  photos: string[];
 }
 
 /** Parada de cliente suelto (la que maneja la lista de clientes de la ruta); las de pedido o servicio van aparte. */

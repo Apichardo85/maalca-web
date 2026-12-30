@@ -8,6 +8,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, readApiError } from '@/lib/receivables';
 import { isPlainStop, type AdminRoute, type DriverOption, type Reconciliation, type RouteStop, type Vehicle } from '@/lib/delivery';
 import { RouteLinksPanel } from './RouteLinksPanel';
+import { StopProofView } from '@/components/fleet/StopProofView';
 import type { ServiceZone } from '@/lib/embarques';
 import { AnnouncementPanel } from '../embarques/AnnouncementPanel';
 import { PickupPayments } from '../embarques/PickupPayments';
@@ -320,8 +321,10 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
 
   // Cierre de una ruta con recogidas: declarado contra recogido y lo cobrado por forma de pago. Si además repartió
   // envases, sus cifras van después.
+  const usedContainers = (rc: Reconciliation) => rc.loadedFull !== null || rc.deliveredFull > 0 || rc.returnedEmpty > 0 || rc.damaged > 0;
+
   function cargoFigures(rc: Reconciliation): [string, string | number][] {
-    const delivered = rc.loadedFull !== null || rc.deliveredFull > 0 || rc.returnedEmpty > 0 || rc.damaged > 0;
+    const delivered = usedContainers(rc);
     return [
       [getText('Bultos declarados', 'Packages declared'), rc.packagesDeclared ?? 0],
       [getText('Bultos recogidos', 'Packages picked up'), rc.packagesCollected ?? 0],
@@ -478,15 +481,18 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                   <>
                   <dl className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
                     {(hasPickups(rc) ? cargoFigures(rc) : [
-                      [getText('Cargados', 'Loaded'), rc.loadedFull ?? '—'],
-                      [getText('Entregados', 'Delivered'), rc.deliveredFull],
-                      [getText('Vacíos recogidos', 'Empties back'), rc.returnedEmpty],
-                      [getText('Por volver llenos', 'Full to return'), rc.fullRemaining ?? '—'],
+                      // Envases (agua y hielo): solo si la ruta cargó o movió envases; una tienda no ve "vacíos" ni "llenos".
+                      ...(usedContainers(rc) ? ([
+                        [getText('Cargados', 'Loaded'), rc.loadedFull ?? '—'],
+                        [getText('Entregados', 'Delivered'), rc.deliveredFull],
+                        [getText('Vacíos recogidos', 'Empties back'), rc.returnedEmpty],
+                        [getText('Por volver llenos', 'Full to return'), rc.fullRemaining ?? '—'],
+                      ] as [string, string | number][]) : []),
                       [getText('Vendido', 'Sales'), money(rc.salesTotal)],
                       [getText('Cobrado en efectivo', 'Cash collected'), money(rc.collectedCash)],
                       [getText('Cobrado por transferencia', 'Transfers collected'), money(rc.collectedTransfer)],
-                      [getText('Dañados', 'Damaged'), rc.damaged],
-                    ]).map(([label, value]) => (
+                      ...(usedContainers(rc) ? ([[getText('Dañados', 'Damaged'), rc.damaged]] as [string, string | number][]) : []),
+                    ] as [string, string | number][]).map(([label, value]) => (
                       <div key={String(label)} className="rounded-xl bg-gray-50 p-2 dark:bg-neutral-900">
                         <dt className="text-[11px] text-gray-500 dark:text-neutral-400">{label}</dt>
                         <dd className="mt-0.5 text-sm font-bold">{value}</dd>
@@ -560,6 +566,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                             </p>
                           )}
                           {s.notes && <p className="mt-0.5 break-words text-xs italic text-gray-500 dark:text-neutral-400">{s.notes}</p>}
+                          {s.proof && <StopProofView proof={s.proof} />}
                         </div>
                       </li>
                     );

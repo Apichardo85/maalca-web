@@ -44,6 +44,8 @@ export function RepartoContent({ slug, currency, customers, initialVehicles, ini
   const [anaqueles, setAnaqueles] = useState(initialAnaqueles);
 
   const [refreshing, setRefreshing] = useState(0);
+  // Envases retornables (agua y hielo): sin tipos activos, el reparto no habla de botellones.
+  const usesContainers = types.some((t) => t.isActive);
 
   async function load<T>(path: string, set: (v: T) => void) {
     setRefreshing((n) => n + 1);
@@ -77,14 +79,23 @@ export function RepartoContent({ slug, currency, customers, initialVehicles, ini
       <ModuleIntro
         id="reparto"
         className="mt-3"
-        summary={getText(
-          'Organiza el reparto: tus vehículos, las rutas del día y los envases que cada cliente tiene prestados.',
-          'Organize deliveries: your vehicles, the day’s routes and the containers each customer has on loan.',
-        )}
+        summary={usesContainers
+          ? getText(
+            'Organiza el reparto: tus vehículos, las rutas del día y los envases que cada cliente tiene prestados.',
+            'Organize deliveries: your vehicles, the day’s routes and the containers each customer has on loan.',
+          )
+          : getText(
+            'Organiza el reparto: tus vehículos, las rutas del día, quién va en cada una y cuánto te cuesta.',
+            'Organize deliveries: your vehicles, the day’s routes, who rides on each one and what it costs you.',
+          )}
         steps={[
-          getText('En Vehículos, registra cada camión y quién lo maneja.', 'In Vehicles, add each truck and who drives it.'),
-          getText('En Envases, crea el tipo de botellón y el anaquel con QR de cada cliente.', 'In Containers, create the bottle type and each customer’s QR shelf.'),
+          getText('En Vehículos, registra cada camión, quién lo maneja, su odómetro y su costo por distancia.', 'In Vehicles, add each truck, who drives it, its odometer and its cost per distance.'),
+          ...(usesContainers
+            ? [getText('En Envases, crea el tipo de envase y el anaquel con QR de cada cliente.', 'In Containers, create the container type and each customer’s QR shelf.')]
+            : []),
           getText('En Rutas fijas, arma una vez cada ruta (días, camión, chofer y paradas) y se crea sola cada día; en Rutas cambias el chofer de un día o armas una suelta.', 'In Fixed routes, build each route once (days, truck, driver, stops) and it creates itself every day; in Routes you change a day’s driver or build a one-off.'),
+          getText('En cada ruta agrega pedidos u órdenes de servicio y la tripulación; en Habilidades marcas lo que sabe cada quien y lo que exige cada cliente.', 'On each route add orders or service orders and the crew; in Skills you set what each person knows and what each customer requires.'),
+          getText('En Combustible y rentabilidad ves lo que cuesta cada ruta, chofer o vehículo.', 'In Fuel and profitability you see what each route, driver or vehicle costs.'),
           getText('Al cerrar el ciclo, usa Facturar ciclo para cobrar lo entregado.', 'At the end of the cycle, use Bill cycle to invoice what was delivered.'),
         ]}
       />
@@ -114,7 +125,7 @@ export function RepartoContent({ slug, currency, customers, initialVehicles, ini
         )}
         {tab === 'live' && <LiveTab slug={slug} />}
         {tab === 'vehicles' && (
-          <VehiclesTab slug={slug} vehicles={vehicles} drivers={drivers} notify={notify} onChange={() => load('vehicles?includeInactive=true', setVehicles)} />
+          <VehiclesTab slug={slug} vehicles={vehicles} drivers={drivers} notify={notify} hideCapacity={!usesContainers} onChange={() => load('vehicles?includeInactive=true', setVehicles)} />
         )}
         {tab === 'fleet' && <FleetTab slug={slug} vehicles={vehicles} notify={notify} />}
         {tab === 'skills' && <SkillsTab slug={slug} drivers={drivers} notify={notify} />}

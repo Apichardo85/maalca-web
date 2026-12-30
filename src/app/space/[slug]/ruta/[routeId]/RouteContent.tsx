@@ -24,6 +24,7 @@ import { DeliveryForm } from './DeliveryForm';
 import { PickupForm } from './PickupForm';
 import { PickupSummary } from './PickupSummary';
 import { VehiclePanel } from './VehiclePanel';
+import { StopProofView } from '@/components/fleet/StopProofView';
 
 interface Props {
   slug: string;
@@ -79,6 +80,9 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
   // Embarques: una ruta solo de recogidas no carga botellones ni tiene envases que cuadrar.
   const hasPickups = sheet.stops.some((s) => s.stop.kind === 'pickup');
   const onlyPickups = hasPickups && sheet.stops.every((s) => s.stop.kind === 'pickup');
+  // Envases retornables (agua y hielo): solo si el negocio los usa. Una tienda o un distribuidor no carga "botellones".
+  const usesContainers = sheet.containerTypes.some((t) => t.isActive);
+  const showLoad = !onlyPickups && usesContainers;
   const statusLabel: Record<string, string> = {
     planned: getText('Planificada', 'Planned'),
     loading: getText('Cargando', 'Loading'),
@@ -474,7 +478,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
       {(sheet.status === 'planned' || sheet.status === 'loading') && (
         <div className="mt-4 rounded-xl border border-gray-200 dark:border-neutral-800 p-3">
-          {!onlyPickups && (<>
+          {showLoad && (<>
           <label className="text-sm font-semibold">{getText('Botellones llenos cargados en el camión', 'Full bottles loaded on the truck')}</label>
           <input type="number" inputMode="numeric" min="0" value={loadedFull} onChange={(e) => setLoadedFull(e.target.value)} className="mt-2 w-full rounded-xl border-2 border-gray-400 bg-transparent px-3 py-3 text-center text-3xl font-bold dark:border-neutral-600" />
           <div className="mt-2 grid grid-cols-4 gap-2">
@@ -492,7 +496,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
           </>)}
           {fleet?.vehicleId && (
             <>
-              <label className={`${onlyPickups ? '' : 'mt-3'} block text-sm font-semibold`}>
+              <label className={`${showLoad ? 'mt-3' : ''} block text-sm font-semibold`}>
                 {getText('Odómetro al salir', 'Odometer at departure')} ({fleet.odometerUnit === 'mi' ? getText('millas', 'miles') : 'km'})
               </label>
               <input type="number" inputMode="decimal" min="0" step="0.1" value={odoStart} onChange={(e) => setOdoStart(e.target.value)}
@@ -608,6 +612,8 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                       </button>
                     )}
                   </div>
+
+                  {s.stop.proof && !isDelivering && <StopProofView proof={s.stop.proof} compact />}
 
                   {s.pickup && !isDelivering && (s.pickup.result || s.stop.status === 'pending') && (
                     <PickupSummary pickup={s.pickup} businessName={brandInfo.name} routeDate={sheet.routeDate} currency={currency} onError={toast.error} />
@@ -737,7 +743,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
           <h2 className="text-base font-bold">{getText('Cuadre de la ruta', 'Route reconciliation')}</h2>
           <dl className="mt-3 grid grid-cols-2 gap-y-1.5">
             {recon.loadedFull !== null && (<><dt>{getText('Cargados', 'Loaded')}</dt><dd className="text-right">{recon.loadedFull}</dd></>)}
-            {!onlyPickups && (<>
+            {showLoad && (<>
             <dt>{getText('Entregados', 'Delivered')}</dt><dd className="text-right">{recon.deliveredFull}</dd>
             <dt>{getText('Vacíos recogidos', 'Empties back')}</dt><dd className="text-right">{recon.returnedEmpty}</dd>
             <dt>{getText('Dañados', 'Damaged')}</dt><dd className="text-right">{recon.damaged}</dd>
