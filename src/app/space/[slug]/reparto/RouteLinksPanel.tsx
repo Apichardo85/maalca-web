@@ -38,6 +38,14 @@ export function RouteLinksPanel({ slug, route, drivers, notify, onChange }: Prop
     setCrew((route.crew ?? []).map((c) => ({ teamMemberId: c.teamMemberId, role: c.role })));
   }, [route.crew]);
 
+  // Ruta sin paradas (recién creada solo para pedidos o servicios): la lista de lo que falta por rutear se abre sola.
+  const emptyOnOpen = editable && route.stops.length === 0;
+  useEffect(() => {
+    if (emptyOnOpen) void openAdd();
+    // Solo al abrir el detalle de esta ruta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.id]);
+
   async function loadCheck() {
     try {
       const res = await fetch(`${base}/crew-check`, { cache: 'no-store' });

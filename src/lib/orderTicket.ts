@@ -57,6 +57,11 @@ export interface OrderRow {
   labelCost?: number | null;
   trackingUrl?: string | null;
   shippedAt?: string | null;
+  /**
+   * Último envío por transportista (Rutas R4): shipped, delivered o returned. El despacho deja el pedido Fulfilled;
+   * esto dice si el paquete llegó. Null = sin envío por transportista (despacho de siempre): se ve como antes.
+   */
+  shipmentStatus?: string | null;
   // Canal: Online | Table | Pos | Quote… "Quote" = salió de una cotización aceptada (proposalId/proposalTitle).
   channel?: string | null;
   proposalId?: string | null;
@@ -71,9 +76,21 @@ export function mergeOrderUpdate(prev: OrderRow | undefined, next: OrderRow): Or
     ...next,
     customerVisits: next.customerVisits ?? prev.customerVisits,
     customerNoShows: next.customerNoShows ?? prev.customerNoShows,
-    // El evento en tiempo real no trae el título de la propuesta de origen.
+    // El evento en tiempo real no trae el título de la propuesta de origen ni el estado del envío.
     proposalTitle: next.proposalTitle ?? prev.proposalTitle,
+    shipmentStatus: next.shipmentStatus ?? prev.shipmentStatus,
   };
+}
+
+/**
+ * Estado que ve el negocio: un pedido despachado con transportista sigue "En camino" hasta que su envío se marca
+ * entregado, y "Devuelto" si volvió. El estado guardado no cambia (ventas, visitas y avisos lo siguen leyendo igual).
+ */
+export type OrderViewStatus = OrderRow['status'] | 'Shipped' | 'Returned';
+export function orderViewStatus(o: OrderRow): OrderViewStatus {
+  if (o.status === 'Fulfilled' && o.shipmentStatus === 'shipped') return 'Shipped';
+  if (o.status === 'Fulfilled' && o.shipmentStatus === 'returned') return 'Returned';
+  return o.status;
 }
 
 /** "2026-10-03" -> "mié, 3 oct". Se arma con partes numéricas para no correrse de día por zona horaria. */

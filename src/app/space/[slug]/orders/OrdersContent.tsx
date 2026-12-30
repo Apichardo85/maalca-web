@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { DangerZoneDelete } from '@/components/space/DangerZoneDelete';
 import { isPaidPlan } from '@/lib/plan-limits';
-import { formatScheduledFor, mergeOrderUpdate, printTicket, type OrderRow } from '@/lib/orderTicket';
+import { formatScheduledFor, mergeOrderUpdate, orderViewStatus, printTicket, type OrderRow, type OrderViewStatus } from '@/lib/orderTicket';
 import { CustomerTrustBadge, canMarkNoShow } from '@/components/space/CustomerTrustBadge';
 import { PickupRulesCard, type PickupRules } from './PickupRulesCard';
 import { TaxSettingsCard, type TaxSettings } from './TaxSettingsCard';
@@ -52,6 +52,8 @@ const STATUS_STYLES: Record<string, string> = {
   Preparing: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
   Ready: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
   Fulfilled: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  Shipped: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400',
+  Returned: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
   Canceled: 'bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400',
 };
 
@@ -61,6 +63,8 @@ const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   Preparing: { es: 'En preparación', en: 'Preparing' },
   Ready: { es: 'Listo', en: 'Ready' },
   Fulfilled: { es: 'Entregado', en: 'Fulfilled' },
+  Shipped: { es: 'En camino', en: 'On the way' },
+  Returned: { es: 'Devuelto', en: 'Returned' },
   Canceled: { es: 'Cancelado', en: 'Canceled' },
 };
 
@@ -98,7 +102,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const toast = useToast();
   const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | OrderRow['status']>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | OrderViewStatus>('all');
 
   const q = query.trim().toLowerCase();
   const searched = useMemo(
@@ -112,8 +116,8 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
           ),
     [orders, q],
   );
-  const statusCount = (st: OrderRow['status']) => searched.filter((o) => o.status === st).length;
-  const visibleOrders = statusFilter === 'all' ? searched : searched.filter((o) => o.status === statusFilter);
+  const statusCount = (st: OrderViewStatus) => searched.filter((o) => orderViewStatus(o) === st).length;
+  const visibleOrders = statusFilter === 'all' ? searched : searched.filter((o) => orderViewStatus(o) === statusFilter);
   const filtering = !!q || statusFilter !== 'all';
   const [page, setPage] = useState(1);
   const ordTotalPages = Math.max(1, Math.ceil(visibleOrders.length / PAGE_SIZE));
@@ -228,7 +232,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
       if (kind === 'label-quote') {
         setLabelQuote(data);
       } else {
-        setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...data.order, customerVisits: o.customerVisits, customerNoShows: o.customerNoShows } : o)));
+        setOrders((prev) => prev.map((o) => (o.id === orderId ? mergeOrderUpdate(o, data.order) : o)));
         setLabelId(null);
         setLabelQuote(null);
         setLabelLb('');
@@ -259,7 +263,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
         }
         const sh = data as Shipment;
         setOrders((prev) => prev.map((o) => (o.id === orderId
-          ? { ...o, status: 'Fulfilled', fulfillmentType: o.fulfillmentType ?? 'shipping', shippingCarrier: sh.carrierName, trackingNumber: sh.trackingNumber, trackingUrl: sh.trackingUrl }
+          ? { ...o, status: 'Fulfilled', shipmentStatus: sh.status, fulfillmentType: o.fulfillmentType ?? 'shipping', shippingCarrier: sh.carrierName, trackingNumber: sh.trackingNumber, trackingUrl: sh.trackingUrl }
           : o)));
         setShippingId(null);
         setShipTracking('');
@@ -280,7 +284,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data) {
-        setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...data, customerVisits: o.customerVisits, customerNoShows: o.customerNoShows } : o)));
+        setOrders((prev) => prev.map((o) => (o.id === orderId ? mergeOrderUpdate(o, data) : o)));
         setShippingId(null);
         setShipTracking('');
         toast.success(getText('Envío registrado. El cliente ya ve su número de rastreo.', 'Shipment recorded. The customer can now see the tracking number.'));
@@ -438,7 +442,10 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
               <FilterChip active={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>
                 {getText('Todos', 'All')} ({searched.length})
               </FilterChip>
-              {(['Pending', 'Paid', 'Preparing', 'Ready', 'Fulfilled', 'Canceled'] as const).map((st) => (
+              {(['Pending', 'Paid', 'Preparing', 'Ready', 'Shipped', 'Fulfilled', 'Returned', 'Canceled'] as const)
+                // En camino y Devuelto solo existen con envíos por transportista: no se muestran vacíos a quien no despacha.
+                .filter((st) => (st !== 'Shipped' && st !== 'Returned') || statusCount(st) > 0 || statusFilter === st)
+                .map((st) => (
                 <FilterChip key={st} active={statusFilter === st} onClick={() => setStatusFilter(st)}>
                   {st === 'Paid' ? getText('Aceptado / pagado', 'Accepted / paid') : STATUS_LABELS[st][language]} ({statusCount(st)})
                 </FilterChip>
@@ -565,9 +572,10 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                   {(() => {
                     // Pedido que se paga al recoger / al mesero: "Paid" internamente significa ACEPTADO, no cobrado.
                     const payLater = (order.paymentMethod === 'PayAtPickup' || order.paymentMethod === 'PayAtTable') && order.status === 'Paid';
+                    const view = orderViewStatus(order);
                     return (
-                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${payLater ? 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400' : STATUS_STYLES[order.status]}`}>
-                        {order.noShowAt ? getText('No vino', 'No-show') : payLater ? getText('Aceptado', 'Accepted') : (STATUS_LABELS[order.status]?.[language] ?? order.status)}
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${payLater ? 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400' : STATUS_STYLES[view]}`}>
+                        {order.noShowAt ? getText('No vino', 'No-show') : payLater ? getText('Aceptado', 'Accepted') : (STATUS_LABELS[view]?.[language] ?? order.status)}
                       </span>
                     );
                   })()}

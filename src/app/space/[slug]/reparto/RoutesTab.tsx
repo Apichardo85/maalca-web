@@ -138,10 +138,8 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
       notify.error(getText('Ponle un nombre a la ruta.', 'Give the route a name.'));
       return;
     }
-    if (form.stops.length === 0 && form.pickups === 0 && !cargo) {
-      notify.error(getText('Agrega al menos una parada.', 'Add at least one stop.'));
-      return;
-    }
+    // Una ruta puede nacer sin clientes: sus paradas pueden ser solo pedidos u órdenes de servicio, que se agregan
+    // en su detalle (se abre solo al guardarla).
     setSaving(true);
     try {
       const res = await fetch(form.id ? `/api/space/${slug}/routes/${form.id}` : `/api/space/${slug}/routes`, {
@@ -160,9 +158,15 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
         return;
       }
       notify.success(getText('Ruta guardada.', 'Route saved.'));
+      const created = !form.id ? ((await res.json().catch(() => null)) as AdminRoute | null) : null;
       setForm(null);
       setQuery('');
       await onChange();
+      // Ruta nueva: se abre su detalle para agregar pedidos, servicios y tripulación sin buscarla.
+      if (created?.id) {
+        setOpenId(created.id);
+        void loadDetail(created.id, true);
+      }
     } catch {
       notify.error(getText('Sin conexión. Intenta de nuevo.', 'No connection. Try again.'));
     } finally {
@@ -636,6 +640,14 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
             <p className="text-sm font-semibold">
               {cargo ? getText('Entregas a clientes', 'Customer deliveries') : getText('Paradas', 'Stops')} ({form.stops.length})
             </p>
+            {!cargo && form.stops.length === 0 && form.pickups === 0 && (
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
+                {getText(
+                  'Sin clientes sueltos: guárdala y agrega pedidos u órdenes de servicio en su detalle.',
+                  'No standalone customers: save it and add orders or service orders in its detail.',
+                )}
+              </p>
+            )}
             {(cargo || form.pickups > 0) && (
               <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
                 {form.pickups > 0 && `${getText(`${form.pickups} recogidas ya están en la ruta y se conservan.`, `${form.pickups} pickups are already on the route and will be kept.`)} `}
