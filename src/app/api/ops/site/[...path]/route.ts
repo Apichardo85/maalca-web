@@ -9,7 +9,7 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 // colecciones conocidas; los permisos (admin de plataforma, Owner para borrar o publicar) los decide
 // el API. Cada escritura que sale bien invalida la caché 'site' de la home, así el cambio se ve
 // en la página enseguida, sin desplegar.
-const ALLOWED = new Set(['media', 'business-types', 'features', 'faqs', 'sections', 'preview', 'demo-affiliates']);
+const ALLOWED = new Set(['media', 'business-types', 'features', 'faqs', 'sections', 'preview', 'demo-affiliates', 'demo-spaces']);
 const SEGMENT = /^[A-Za-z0-9-]{1,64}$/;
 
 async function forward(req: NextRequest, params: Promise<{ path: string[] }>, method: string) {

@@ -301,8 +301,39 @@ function TypesTab({ canManage, notify, media }: TabProps & { media: Media[] }) {
     }
   }
 
+  const [creatingDemos, setCreatingDemos] = useState(false);
+  async function createDemos() {
+    setCreatingDemos(true);
+    try {
+      const res = await api<{ businessType: string; slug: string; created: boolean; linked: boolean }[]>('demo-spaces', { method: 'POST', body: '{}' });
+      const nuevos = res.filter((r) => r.created).length;
+      const enlazados = res.filter((r) => r.linked).length;
+      notify(nuevos === 0 && enlazados === 0
+        ? 'Ya estaban los espacios demo; no se creó nada.'
+        : `Listo: ${nuevos} espacio(s) demo nuevo(s), ${enlazados} enlazado(s) a su tipo.`);
+      load();
+      api<Demo[]>('demo-affiliates').then(setDemos).catch(() => setDemos([]));
+    } catch (e) {
+      notify(e instanceof Error ? e.message : 'No se pudieron crear los espacios demo.');
+    } finally {
+      setCreatingDemos(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
+      {canManage && (
+        <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+          <p className="max-w-xl text-sm text-gray-600 dark:text-neutral-300">
+            Espacios demo: un negocio ficticio por tipo (restaurante, barbería, servicios, tienda y autoventa) con catálogo,
+            clientes y movimiento de ejemplo, para «Ver demo en vivo» y para grabar los videos. Si ya existen, no se duplican;
+            se enlazan solo a los tipos que no tienen demo.
+          </p>
+          <button onClick={createDemos} disabled={creatingDemos} className={primaryBtn}>
+            {creatingDemos ? 'Creando…' : 'Crear espacios demo'}
+          </button>
+        </div>
+      )}
       {canManage && available.length > 0 && (
         <div className={`${card} flex flex-wrap items-end gap-3`}>
           <Field label="Agregar un tipo de negocio">
@@ -412,7 +443,7 @@ function ShowcaseCard({
           </Field>
         </div>
         {demos.length === 0 && (
-          <p className="text-xs text-gray-500">No hay espacios demo marcados. Márcalos en /ops/negocios con «Marcar como espacio demo».</p>
+          <p className="text-xs text-gray-500">No hay espacios demo marcados. Créalos arriba con «Crear espacios demo» o márcalos en /ops/negocios.</p>
         )}
         {row.modules.length > 0 && (
           <div>
