@@ -2,7 +2,7 @@
 // el perfil dice qué partes del sistema puede usar. La API (maalca-api, AccessProfiles.cs) es la que de verdad
 // lo exige: esto solo esconde lo que no le toca y lo manda a su pantalla. Mantener ambas listas iguales.
 
-export const ACCESS_PROFILES = ['driver', 'cashier', 'warehouse', 'accounting'] as const;
+export const ACCESS_PROFILES = ['driver', 'cashier', 'warehouse', 'accounting', 'technician'] as const;
 export type AccessProfile = (typeof ACCESS_PROFILES)[number];
 export type DashboardRole = 'Owner' | 'Manager' | 'Staff';
 
@@ -15,6 +15,7 @@ export const PROFILE_LABELS: Record<AccessProfile, { es: string; en: string; des
   cashier: { es: 'Cajero', en: 'Cashier', descEs: 'Punto de venta, pedidos, clientes, facturas y cobros', descEn: 'Point of sale, orders, customers, invoices and collections' },
   warehouse: { es: 'Almacén', en: 'Warehouse', descEs: 'Solo inventario', descEn: 'Inventory only' },
   accounting: { es: 'Contabilidad', en: 'Accounting', descEs: 'Facturas, contratos y cobros, gastos', descEn: 'Invoices, contracts & collections, expenses' },
+  technician: { es: 'Técnico', en: 'Technician', descEs: 'Solo sus órdenes de servicio', descEn: 'Only their work orders' },
 };
 
 // Primer tramo de la ruta (/space/{slug}/{página}) que cada perfil puede abrir. '' es el dashboard.
@@ -23,6 +24,7 @@ const PROFILE_PAGES: Record<AccessProfile, string[]> = {
   cashier: ['pos', 'orders', 'clientes', 'invoices', 'contratos'],
   warehouse: ['inventory'],
   accounting: ['contratos', 'invoices', 'gastos', 'clientes', 'tablero'],
+  technician: ['mis-ordenes'],
 };
 
 // A dónde se manda a cada perfil al entrar (su pantalla principal).
@@ -31,6 +33,7 @@ const PROFILE_HOME: Record<AccessProfile, string> = {
   cashier: 'pos',
   warehouse: 'inventory',
   accounting: 'contratos',
+  technician: 'mis-ordenes',
 };
 
 // Un Empleado sin perfil conserva el acceso de antes, pero no ve lo que la API ya le prohíbe (solo dueño/gerente).
@@ -67,6 +70,7 @@ export interface AccessChoice {
 export const ACCESS_CHOICES: AccessChoice[] = [
   { value: 'Staff|driver', role: 'Staff', profile: 'driver', es: 'Chofer (solo sus rutas)', en: 'Driver (own routes only)' },
   { value: 'Staff|cashier', role: 'Staff', profile: 'cashier', es: 'Cajero (venta, facturas y cobros)', en: 'Cashier (sales, invoices and collections)' },
+  { value: 'Staff|technician', role: 'Staff', profile: 'technician', es: 'Técnico (solo sus órdenes de servicio)', en: 'Technician (own work orders only)' },
   { value: 'Staff|warehouse', role: 'Staff', profile: 'warehouse', es: 'Almacén (inventario)', en: 'Warehouse (inventory)' },
   { value: 'Manager|accounting', role: 'Manager', profile: 'accounting', es: 'Contabilidad (cobros, facturas, gastos)', en: 'Accounting (collections, invoices, expenses)' },
   { value: 'Manager|', role: 'Manager', profile: null, es: 'Gerente (casi todo)', en: 'Manager (almost everything)' },
@@ -81,6 +85,7 @@ export function suggestedAccess(jobRole: string | null | undefined): string {
   if (/(cajer|cashier)/.test(r)) return 'Staff|cashier';
   if (/(almacen|bodeg|warehouse)/.test(r)) return 'Staff|warehouse';
   if (/(contador|contabil|accountant)/.test(r)) return 'Manager|accounting';
+  if (/(tecnic|technician|mantenimiento|servicio tecnico)/.test(r)) return 'Staff|technician';
   return 'Staff|';
 }
 

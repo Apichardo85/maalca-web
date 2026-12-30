@@ -6,6 +6,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
+import { CustomerSitesPanel } from '@/components/equipment/CustomerSitesPanel';
 import { DangerZoneDelete } from '@/components/space/DangerZoneDelete';
 import { CustomerInsights } from './CustomerInsights';
 import { SalesReport } from './SalesReport';
@@ -804,6 +805,8 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
             {!loadingHistory && !history && (
               <p className="py-8 text-center text-sm text-gray-400">{getText('No se pudo cargar el historial.', "Couldn't load the history.")}</p>
             )}
+
+            <CustomerSitesPanel slug={slug} customerId={selected.id} />
 
             {canHardDelete && (
               <DangerZoneDelete

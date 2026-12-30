@@ -2249,3 +2249,67 @@ export async function sendInventoryExpiryEmail(params: {
     return false;
   }
 }
+
+export interface EquipmentPreventiveLine {
+  itemName: string;
+  serialNumber: string;
+  customerName?: string | null;
+  siteName?: string | null;
+  dueOn?: string | null; // aaaa-mm-dd
+  overdue: boolean;
+}
+
+/**
+ * Preventivos nuevos al dueño (maalca-api EquipmentMaintenanceNotifier): una orden por equipo cuyo próximo servicio
+ * entró en los días de anticipación. Las órdenes ya existen sin técnico; el correo lleva al tablero para asignarlas.
+ * Devuelve false si no salió, para que el API lo deje en el log.
+ */
+export async function sendEquipmentPreventiveEmail(params: {
+  to: string;
+  businessName: string;
+  slug?: string | null;
+  language?: 'es' | 'en';
+  lines: EquipmentPreventiveLine[];
+}): Promise<boolean> {
+  if (!resend) {
+    console.log('[Resend] Skipped equipment preventive — RESEND_API_KEY not set');
+    return false;
+  }
+  const en = params.language === 'en';
+  const day = (iso: string) => {
+    const [y, m, d] = iso.slice(0, 10).split('-');
+    return en ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
+  };
+  const n = params.lines.length;
+  const row = (l: EquipmentPreventiveLine) => `
+    <tr>
+      <td style="padding: 8px 0; border-bottom: 1px solid #eee;">
+        <strong>${escScreen(l.itemName)}</strong> · ${escScreen(l.serialNumber)}<br/>
+        <span style="color: #737373; font-size: 13px;">
+          ${[l.customerName, l.siteName].filter(Boolean).map((x) => escScreen(String(x))).join(' · ')}
+          ${l.dueOn ? ` · ${l.overdue ? (en ? 'was due' : 'tocaba el') : (en ? 'due' : 'toca el')} ${escScreen(day(l.dueOn))}` : ''}
+        </span>
+      </td>
+    </tr>`;
+  const subject = en
+    ? `${params.businessName}: ${n} preventive service${n === 1 ? '' : 's'} to schedule`
+    : `${params.businessName}: ${n} preventivo${n === 1 ? '' : 's'} por programar`;
+  const origin = (process.env.NEXT_PUBLIC_SITE_URL || 'https://maalca.com').replace(/\/$/, '');
+  const url = params.slug ? `${origin}/space/${encodeURIComponent(params.slug)}/ordenes` : `${origin}/login`;
+  const html = renderPlainEmail(`
+    <p style="color: #525252; font-size: 14px; line-height: 1.6; margin-top: 0;">
+      ${en
+        ? 'These units are coming up for preventive service. The work orders are created without a technician; assign one and a date.'
+        : 'A estos equipos les toca el preventivo. Las órdenes ya están creadas sin técnico; asígnales técnico y fecha.'}
+    </p>
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #1a1a1a;">${params.lines.map(row).join('')}</table>
+    ${emailCtaButton(en ? 'Open work orders' : 'Ver órdenes de servicio', url)}
+  `);
+  try {
+    await resend.emails.send({ from: FROM_EMAIL, to: params.to, subject, html });
+    return true;
+  } catch (err: unknown) {
+    console.error('[Resend] Equipment preventive failed:', err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}

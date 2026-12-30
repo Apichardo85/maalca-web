@@ -15,6 +15,7 @@ import {
   type TrackingMode,
   type Unit,
 } from '@/lib/inventory-units';
+import { ItemEquipmentSettingsPanel } from '@/components/equipment/ItemEquipmentSettingsPanel';
 
 export interface UnitsItem {
   id: string;
@@ -258,6 +259,7 @@ export function ItemUnitsModal({ slug, item, onClose, onChanged, notify }: Props
 
         {savedMode === 'serial' && (
           <section className="space-y-2">
+            <ItemEquipmentSettingsPanel slug={slug} itemId={item.id} />
             <p className="text-sm font-semibold">{t('Unidades por serie', 'Serialized units')}</p>
             {loading && <p className="text-xs text-gray-400">{t('Cargando…', 'Loading…')}</p>}
             {!loading && units.length === 0 && (
