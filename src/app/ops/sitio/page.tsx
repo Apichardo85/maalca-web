@@ -5,6 +5,7 @@ import { SITE_CONTENT_GROUPS } from '@/lib/site-content';
 import { getBaseTranslation } from '@/hooks/useSimpleLanguage';
 import { useOpsCanManage } from '../OpsRoleContext';
 import MediaEditor from './MediaEditor';
+import HomeV2Editor from './HomeV2Editor';
 
 // Panel de Sitio (Fase 1): MaalCa edita el copy de maalca.com sin desplegar. Cada campo tiene su
 // texto por defecto (del diccionario de la web) como marcador; si escribes algo, se guarda como
@@ -22,6 +23,8 @@ export default function OpsSitioPage() {
   const [saving, setSaving] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [mediaOv, setMediaOv] = useState<Record<string, Override>>({});
+  // "Textos y medios" es el panel de siempre; "Home nueva" edita el contenido de plataforma de la home nueva.
+  const [view, setView] = useState<'texts' | 'homeV2'>('texts');
 
   const allKeys = useMemo(
     () => SITE_CONTENT_GROUPS.flatMap((g) => g.fields.map((f) => f.key)),
@@ -112,9 +115,31 @@ export default function OpsSitioPage() {
           </p>
         )}
         {msg && <p className="mt-2 text-xs font-medium text-brand-primary">{msg}</p>}
+        <div role="tablist" aria-label="Panel de sitio" className="mt-4 flex gap-2">
+          {([
+            ['texts', 'Textos y medios'],
+            ['homeV2', 'Home nueva'],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={view === id}
+              onClick={() => setView(id)}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
+                view === id
+                  ? 'border-brand-primary bg-brand-primary text-white'
+                  : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="space-y-8">
+      {view === 'homeV2' && <HomeV2Editor canManage={canManage} />}
+
+      <div className={view === 'texts' ? 'space-y-8' : 'hidden'}>
         {SITE_CONTENT_GROUPS.map((group) => (
           <section key={group.group}>
             <h3 className="mb-3 text-sm font-semibold text-gray-700 dark:text-neutral-300">{group.group}</h3>

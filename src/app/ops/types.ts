@@ -42,6 +42,8 @@ export interface OpsAffiliate {
   screensOnly?: boolean;
   /** Destacado en maalca.com/casos (lo cura MaalCa desde ops, no el afiliado). */
   isFeatured?: boolean;
+  /** Espacio demo de MaalCa (lo enlaza la home nueva). Ver Affiliate.IsPlatformDemo en maalca-api. */
+  isPlatformDemo?: boolean;
   /** Exoneración de cobro: 'Community' (MaalCa Comunidad) | 'Courtesy' | null. Ver BillingExemptControl. */
   billingExemptReason?: 'Community' | 'Courtesy' | null;
   billingExemptNote?: string | null;

@@ -1,4 +1,7 @@
+import { headers } from "next/headers";
 import HomeClient, { type FeaturedAffiliate } from "./HomeClient";
+import HomeV2 from "@/components/home/HomeV2";
+import { fetchPublicSite, isHomeV2Live } from "@/lib/platform-site";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
 
@@ -23,6 +26,13 @@ async function getFeaturedAffiliates(): Promise<FeaturedAffiliate[]> {
 }
 
 export default async function Page() {
+  // Home nueva (rebrand 2026-12-29): solo con el interruptor "Home nueva publicada" de /ops/sitio. Si está
+  // apagado o el API no responde, se sirve la home actual tal cual. El país del visitante (Vercel) filtra
+  // los bloques que son de un país, como la facturación fiscal de RD.
+  const country = (await headers()).get("x-vercel-ip-country");
+  const [es, en] = await Promise.all([fetchPublicSite("es", country), fetchPublicSite("en", country)]);
+  if (es && en && isHomeV2Live(es)) return <HomeV2 es={es} en={en} />;
+
   const featuredAffiliates = await getFeaturedAffiliates();
   return <HomeClient featuredAffiliates={featuredAffiliates} />;
 }

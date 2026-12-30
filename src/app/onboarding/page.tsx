@@ -4,16 +4,16 @@ import { OnboardingForm } from './OnboardingForm';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
 
-export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ invite?: string; type?: string }> }) {
   const token = await getMaalcaApiToken();
   // Invitación de un sello (/editorial/invitacion/{token}): se crea un espacio de autor aunque ya tenga otros.
-  const invite = (await searchParams).invite ?? null;
+  const { invite = null, type = null } = await searchParams;
   if (invite) return <OnboardingForm invite={invite} />;
 
   // No token: middleware already redirects unauthenticated users to /login.
   // Redirecting here too creates a loop — fall through to the form.
   if (!token) {
-    return <OnboardingForm />;
+    return <OnboardingForm initialType={type} />;
   }
 
   try {
@@ -30,5 +30,5 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
     // API unreachable — show form anyway
   }
 
-  return <OnboardingForm />;
+  return <OnboardingForm initialType={type} />;
 }

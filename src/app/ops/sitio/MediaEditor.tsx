@@ -112,7 +112,11 @@ export default function MediaEditor({
                       )}
                     </div>
                     <div className="mt-1 overflow-hidden rounded-lg border border-gray-200 bg-black dark:border-neutral-700">
-                      {slot.kind === 'video' ? (
+                      {!url ? (
+                        <div className="flex aspect-video w-full items-center justify-center text-xs text-neutral-400">
+                          Sin archivo
+                        </div>
+                      ) : slot.kind === 'video' ? (
                         <video
                           key={url}
                           src={url}

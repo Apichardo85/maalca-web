@@ -52,13 +52,16 @@ const STEPS = ['name', 'type', 'color', 'logo', 'whatsapp'] as const;
 const inputClass =
   'mt-2 w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none';
 
-export function OnboardingForm({ invite = null }: { invite?: string | null } = {}) {
+// initialType: el tipo que eligió el visitante en la home ("Crear un espacio de este tipo"). Solo se toma si es
+// uno de los tipos abiertos de esta lista; cualquier otro valor se ignora y el visitante elige como siempre.
+export function OnboardingForm({ invite = null, initialType = null }: { invite?: string | null; initialType?: string | null } = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   // Con invitación de un sello el espacio es de autor: el tipo viene elegido.
-  const [type, setType] = useState<typeof BUSINESS_TYPES[number]['value'] | ''>(invite ? 'creator' : '');
+  const preselected = BUSINESS_TYPES.find((b) => b.value === initialType && !b.comingSoon)?.value ?? '';
+  const [type, setType] = useState<typeof BUSINESS_TYPES[number]['value'] | ''>(invite ? 'creator' : preselected);
   const [primaryColor, setPrimaryColor] = useState(PALETTE[0].hex);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);

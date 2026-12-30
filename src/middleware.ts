@@ -39,7 +39,8 @@ export async function middleware(request: NextRequest) {
 
   if (isProtected && !isLoggedIn) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
+    // /onboarding conserva su query (?type= que pone la home al elegir tipo de negocio) para volver con él.
+    loginUrl.searchParams.set("redirect", pathname.startsWith("/onboarding") ? pathname + request.nextUrl.search : pathname);
     return NextResponse.redirect(loginUrl);
   }
 

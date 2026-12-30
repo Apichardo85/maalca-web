@@ -180,7 +180,7 @@ export function NegocioDetail({
     saveCortesia(Array.from(current));
   }
 
-  async function setStatus(patch: { published?: boolean; active?: boolean; isFeatured?: boolean }) {
+  async function setStatus(patch: { published?: boolean; active?: boolean; isFeatured?: boolean; isPlatformDemo?: boolean }) {
     setBusy(true);
     setError(null);
     try {
@@ -404,6 +404,19 @@ export function NegocioDetail({
                 }`}
               >
                 {a.isFeatured ? 'Destacado en casos ★' : 'Destacar en casos'}
+              </button>
+              <button
+                onClick={() => setStatus({ isPlatformDemo: !a.isPlatformDemo })}
+                disabled={busy}
+                aria-pressed={!!a.isPlatformDemo}
+                title="Espacio demo de MaalCa: se puede elegir en /ops/sitio para el botón «Ver demo en vivo» de su tipo de negocio. Nunca marques un cliente real."
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
+                  a.isPlatformDemo
+                    ? 'border-brand-primary text-brand-primary'
+                    : 'border-gray-300 dark:border-neutral-700 text-gray-600 dark:text-neutral-300 hover:border-gray-400'
+                }`}
+              >
+                {a.isPlatformDemo ? 'Espacio demo de MaalCa ✓' : 'Marcar como espacio demo'}
               </button>
             </>
           )}

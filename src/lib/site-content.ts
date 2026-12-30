@@ -47,6 +47,10 @@ export const SITE_MEDIA_SLOTS: SiteMediaSlot[] = [
   { key: 'media.flow.screen.poster', labelEs: 'Así funciona — Pantalla (poster)', kind: 'image', fallback: FLOW_SCREEN.poster },
   { key: 'media.flow.spaces.video', labelEs: 'Así funciona — Espacios (video)', kind: 'video', fallback: FLOW_SPACES.video },
   { key: 'media.flow.spaces.poster', labelEs: 'Así funciona — Espacios (poster)', kind: 'image', fallback: FLOW_SPACES.poster },
+  // Home nueva (rebrand 2026-12-29): loop corto de la portada, sin voz, por debajo de 2 MB. Sin archivo
+  // por defecto a propósito: si no se sube, la home nueva muestra una composición ilustrativa del panel.
+  { key: 'media.v2.hero.video', labelEs: 'Home nueva — Loop de portada (video, 10 a 15 s, < 2 MB)', kind: 'video', fallback: () => '' },
+  { key: 'media.v2.hero.poster', labelEs: 'Home nueva — Imagen de portada (poster del loop)', kind: 'image', fallback: () => '' },
 ];
 
 export const SITE_MEDIA_BY_KEY: Record<string, SiteMediaSlot> = Object.fromEntries(
@@ -54,6 +58,46 @@ export const SITE_MEDIA_BY_KEY: Record<string, SiteMediaSlot> = Object.fromEntri
 );
 
 export const SITE_CONTENT_GROUPS: SiteContentGroup[] = [
+  {
+    group: 'Home nueva (detrás del interruptor "Home nueva publicada")',
+    fields: [
+      { key: 'home.v2.hero.pill', labelEs: 'Portada — etiqueta superior' },
+      { key: 'home.v2.hero.title1', labelEs: 'Portada — título (línea 1)' },
+      { key: 'home.v2.hero.title2', labelEs: 'Portada — título (línea 2, en azul)' },
+      { key: 'home.v2.hero.subtitle', labelEs: 'Portada — subtítulo', multiline: true },
+      { key: 'home.v2.hero.ctaPrimary', labelEs: 'Portada — botón principal' },
+      { key: 'home.v2.hero.ctaSecondary', labelEs: 'Portada — botón secundario' },
+      { key: 'home.v2.hero.note', labelEs: 'Portada — nota bajo los botones' },
+      { key: 'home.v2.pains.title', labelEs: 'Problema → solución — título' },
+      { key: 'home.v2.pains.subtitle', labelEs: 'Problema → solución — subtítulo', multiline: true },
+      { key: 'home.v2.types.title', labelEs: 'Tipos de negocio — título' },
+      { key: 'home.v2.types.subtitle', labelEs: 'Tipos de negocio — subtítulo', multiline: true },
+      { key: 'home.v2.types.modules', labelEs: 'Tipos de negocio — rótulo de módulos' },
+      { key: 'home.v2.types.demo', labelEs: 'Tipos de negocio — botón de demo' },
+      { key: 'home.v2.types.create', labelEs: 'Tipos de negocio — botón de crear' },
+      { key: 'home.v2.types.videoSoon', labelEs: 'Tipos de negocio — aviso sin video' },
+      { key: 'home.v2.product.title', labelEs: 'Producto — título' },
+      { key: 'home.v2.product.subtitle', labelEs: 'Producto — subtítulo', multiline: true },
+      { key: 'home.v2.fiscal.pill', labelEs: 'Facturación fiscal — etiqueta' },
+      { key: 'home.v2.fiscal.title', labelEs: 'Facturación fiscal — título' },
+      { key: 'home.v2.fiscal.subtitle', labelEs: 'Facturación fiscal — subtítulo', multiline: true },
+      { key: 'home.v2.signup.title', labelEs: 'Empieza solo — título' },
+      { key: 'home.v2.signup.subtitle', labelEs: 'Empieza solo — subtítulo', multiline: true },
+      { key: 'home.v2.signup.step1.title', labelEs: 'Paso 1 — título' },
+      { key: 'home.v2.signup.step1.desc', labelEs: 'Paso 1 — texto' },
+      { key: 'home.v2.signup.step2.title', labelEs: 'Paso 2 — título' },
+      { key: 'home.v2.signup.step2.desc', labelEs: 'Paso 2 — texto' },
+      { key: 'home.v2.signup.step3.title', labelEs: 'Paso 3 — título' },
+      { key: 'home.v2.signup.step3.desc', labelEs: 'Paso 3 — texto' },
+      { key: 'home.v2.signup.cta', labelEs: 'Empieza solo — botón' },
+      { key: 'home.v2.integrations.text', labelEs: 'Integraciones — texto' },
+      { key: 'home.v2.faq.title', labelEs: 'Preguntas — título' },
+      { key: 'home.v2.closing.title', labelEs: 'Cierre — título' },
+      { key: 'home.v2.closing.subtitle', labelEs: 'Cierre — subtítulo' },
+      { key: 'home.v2.closing.cta', labelEs: 'Cierre — botón principal' },
+      { key: 'home.v2.closing.call', labelEs: 'Cierre — botón de llamada' },
+    ],
+  },
   {
     group: 'Home — Portada',
     fields: [
