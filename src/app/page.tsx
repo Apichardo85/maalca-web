@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import HomeClient, { type FeaturedAffiliate } from "./HomeClient";
 import HomeV2 from "@/components/home/HomeV2";
@@ -23,6 +24,23 @@ async function getFeaturedAffiliates(): Promise<FeaturedAffiliate[]> {
   } catch {
     return [];
   }
+}
+
+// Título y descripción de la home nueva: se editan en /ops/sitio → Textos y medios (home.v2.meta.*). Con la home
+// vieja quedan los de layout.tsx. El buscador lee el español (idioma por defecto del sitio).
+const META_FALLBACK = {
+  title: "MaalCa — Todo tu negocio, en un solo lugar",
+  description:
+    "Tu página, tus pedidos, tus pantallas, tu facturación y tu equipo en un panel. Para negocios independientes en EE. UU. y República Dominicana.",
+};
+
+export async function generateMetadata(): Promise<Metadata | undefined> {
+  const es = await fetchPublicSite("es", null);
+  if (!es || !isHomeV2Live(es)) return undefined;
+  const pick = (key: string, fallback: string) => es.content.find((c) => c.key === key)?.es?.trim() || fallback;
+  const title = pick("home.v2.meta.title", META_FALLBACK.title);
+  const description = pick("home.v2.meta.description", META_FALLBACK.description);
+  return { title, description, openGraph: { title, description }, twitter: { title, description } };
 }
 
 export default async function Page() {

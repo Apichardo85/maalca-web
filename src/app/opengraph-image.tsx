@@ -20,7 +20,7 @@ export default async function Image() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #0a0a12 0%, #12121e 100%)',
+          background: '#0B1020',
         }}
       >
         <div
@@ -37,8 +37,8 @@ export default async function Image() {
         <div style={{ display: 'flex', fontSize: 84, fontWeight: 700, color: '#ffffff', letterSpacing: -2 }}>
           MaalCa
         </div>
-        <div style={{ display: 'flex', fontSize: 32, color: '#a3a3a3', marginTop: 12 }}>
-          Espacios digitales para negocios reales
+        <div style={{ display: 'flex', fontSize: 36, color: '#B9C3E6', marginTop: 12 }}>
+          Todo tu negocio, en un solo lugar
         </div>
       </div>
     ),

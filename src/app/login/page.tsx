@@ -49,19 +49,19 @@ function LoginForm() {
   const anyError = errorParam || googleError;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-red-50/20 to-slate-100 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
-        <div className="bg-white dark:bg-neutral-900 rounded-2xl shadow-sm border border-gray-200 dark:border-neutral-800 p-8">
+        <div className="bg-surface rounded-2xl shadow-sm border border-border p-8">
 
           {/* Logo + headline */}
           <div className="text-center mb-8">
             <Link href="/" className="inline-block mb-5">
               <Logo variant="full" size="sm" />
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+            <h1 className="text-2xl font-bold text-text-primary mb-1">
               {t("login.headline")}
             </h1>
-            <p className="text-sm text-gray-500 dark:text-neutral-400">
+            <p className="text-sm text-text-secondary">
               {t("login.subtitle")}
             </p>
           </div>
@@ -81,7 +81,7 @@ function LoginForm() {
           <button
             onClick={handleGoogle}
             disabled={googleLoading}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-neutral-800 border-2 border-gray-200 dark:border-neutral-700 rounded-xl text-sm font-semibold text-gray-800 dark:text-neutral-200 hover:border-gray-300 dark:hover:border-neutral-600 hover:bg-gray-50 dark:hover:bg-neutral-700 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full min-h-[48px] flex items-center justify-center gap-3 px-4 py-3 bg-surface-elevated border-2 border-border rounded-xl text-sm font-semibold text-text-primary hover:border-text-secondary transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {googleLoading ? (
               <svg className="animate-spin w-5 h-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -94,15 +94,15 @@ function LoginForm() {
             {googleLoading ? t("login.connecting") : t("login.continueGoogle")}
           </button>
 
-          <p className="text-xs text-center text-gray-400 dark:text-neutral-500 mt-5">
+          <p className="text-xs text-center text-text-muted mt-5">
             {t("login.terms.prefix")}{" "}
-            <Link href="/terminos" className="underline hover:text-gray-600 dark:hover:text-neutral-300">{t("login.terms.link")}</Link>
+            <Link href="/terminos" className="underline hover:text-text-primary">{t("login.terms.link")}</Link>
             {" "}{t("login.terms.suffix")}
           </p>
         </div>
 
         <div className="mt-4 text-center">
-          <Link href="/" className="text-sm text-gray-500 dark:text-neutral-400 hover:text-gray-800 dark:hover:text-white transition-colors">
+          <Link href="/" className="text-sm text-text-secondary hover:text-text-primary transition-colors">
             {t("login.backHome")}
           </Link>
         </div>
@@ -113,10 +113,10 @@ function LoginForm() {
 
 function LoginLoading() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-red-50/20 to-slate-100 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950 flex items-center justify-center">
+    <div className="min-h-screen bg-surface-muted flex items-center justify-center">
       <div className="animate-pulse flex flex-col items-center gap-3">
-        <div className="h-8 w-40 bg-gray-200 dark:bg-neutral-800 rounded" />
-        <div className="h-4 w-56 bg-gray-200 dark:bg-neutral-800 rounded" />
+        <div className="h-8 w-40 bg-surface-elevated rounded" />
+        <div className="h-4 w-56 bg-surface-elevated rounded" />
       </div>
     </div>
   );

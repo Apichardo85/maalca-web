@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "@/hooks/useSimpleLanguage";
 import { homeDisplay, homeText } from "@/lib/fonts-home";
+import { HomeFooter, HomeHeader } from "@/components/home/HomeV2Chrome";
 import {
   isSectionVisible,
   onboardingTypeOf,
@@ -62,13 +63,19 @@ export default function HomeV2({ es, en }: Props) {
   };
 
   const ordered = site.sections.filter((s) => s.visible && blocks[s.key]).sort((a, b) => a.order - b.order);
+  const showFiscal = ordered.some((s) => s.key === "Fiscal");
 
+  // data-home-v2: el header y el footer globales se ocultan con esta marca (ver components/layout).
   return (
-    <main className={`${homeDisplay.variable} ${homeText.variable} w-full bg-surface font-[family-name:var(--font-home-text)]`}>
-      {ordered.map((s) => (
-        <div key={s.key}>{blocks[s.key]}</div>
-      ))}
-    </main>
+    <div data-home-v2="" className={`${homeDisplay.variable} ${homeText.variable} font-[family-name:var(--font-home-text)]`}>
+      <HomeHeader tx={tx} showFiscal={showFiscal} />
+      <main className="w-full bg-surface">
+        {ordered.map((s) => (
+          <div key={s.key}>{blocks[s.key]}</div>
+        ))}
+      </main>
+      <HomeFooter tx={tx} showFiscal={showFiscal} />
+    </div>
   );
 }
 
@@ -108,7 +115,7 @@ function Hero({ tx, video, poster }: { tx: Tx; video: string | null; poster: str
           <div className="flex flex-wrap gap-3.5">
             <PrimaryLink href="/onboarding">{tx("home.v2.hero.ctaPrimary")}</PrimaryLink>
             <a
-              href="#producto"
+              href="#problemas"
               className="inline-flex min-h-[48px] items-center rounded-xl border border-[#4A5578] px-6 text-base font-medium text-[#F4F6FF] transition-colors hover:border-[#B9C3E6]"
             >
               {tx("home.v2.hero.ctaSecondary")}
@@ -116,7 +123,7 @@ function Hero({ tx, video, poster }: { tx: Tx; video: string | null; poster: str
           </div>
           <p className={`text-sm ${NIGHT_MUTED}`}>{tx("home.v2.hero.note")}</p>
         </div>
-        {video ? <HeroLoop src={video} poster={poster} /> : <PanelIllustration />}
+        {video ? <HeroLoop src={video} poster={poster} /> : <PanelIllustration tx={tx} />}
       </Container>
     </section>
   );
@@ -144,47 +151,76 @@ function HeroLoop({ src, poster }: { src: string; poster: string | null }) {
   );
 }
 
-/** Composición ilustrativa del panel, sin datos: se ve mientras no se sube el loop de portada. */
-function PanelIllustration() {
+/**
+ * Panel de ejemplo (como la maqueta): menú lateral, contadores, cola de pedidos y la página del negocio en
+ * el teléfono. Datos de ejemplo y rotulados como tales; se ve mientras no se sube el loop de portada en
+ * /ops/sitio → Textos y medios.
+ */
+function PanelIllustration({ tx }: { tx: Tx }) {
+  const nav = ["orders", "station", "screens", "invoices", "inventory", "team"] as const;
+  const stats = [
+    { key: "today", value: "24" },
+    { key: "preparing", value: "3" },
+    { key: "screens", value: "2/2" },
+  ] as const;
+  const queue = [
+    { id: "#1042", kind: "pickup", status: "new", tone: "bg-brand-primary text-white" },
+    { id: "#1041", kind: "table", status: "preparing", tone: "bg-[#F59E0B] text-[#0B1020]" },
+    { id: "#1040", kind: "paid", status: "ready", tone: "bg-[#10B981] text-[#0B1020]" },
+  ] as const;
   return (
-    <div aria-hidden="true" className="relative min-h-[360px] md:min-h-[420px]">
-      <div className="absolute right-0 top-8 w-[88%] overflow-hidden rounded-2xl border border-[#27325A] bg-[#141B33] shadow-[0_30px_80px_rgba(4,90,254,0.25)]">
-        <div className="flex gap-1.5 border-b border-[#27325A] px-3.5 py-2.5">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="h-2.5 w-2.5 rounded-full bg-[#27325A]" />
-          ))}
-        </div>
-        <div className="flex min-h-[280px]">
-          <div className="flex w-[30%] flex-col gap-3 border-r border-[#27325A] p-4">
-            <span className="h-5 rounded-md bg-brand-primary" />
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className="h-3 rounded bg-[#27325A]" />
+    <figure className="relative">
+      <div aria-hidden="true" className="relative min-h-[380px] md:min-h-[440px]">
+        <div className="absolute right-0 top-4 w-full overflow-hidden rounded-2xl border border-[#27325A] bg-[#141B33] shadow-[0_30px_80px_rgba(4,90,254,0.25)] md:w-[90%]">
+          <div className="flex gap-1.5 border-b border-[#27325A] px-3.5 py-2.5">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-2.5 w-2.5 rounded-full bg-[#27325A]" />
             ))}
           </div>
-          <div className="flex flex-1 flex-col gap-3 p-4">
-            <div className="grid grid-cols-3 gap-2.5">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="h-14 rounded-lg bg-[#0B1020]" />
+          <div className="flex min-h-[300px]">
+            <ul className="hidden w-[30%] flex-col gap-1 border-r border-[#27325A] p-3 text-[13px] sm:flex">
+              {nav.map((n, i) => (
+                <li key={n} className={`rounded-md px-2.5 py-1.5 ${i === 0 ? "bg-brand-primary font-bold text-white" : "text-[#B9C3E6]"}`}>
+                  {tx(`home.v2.panel.nav.${n}`)}
+                </li>
               ))}
-            </div>
-            <div className="flex flex-1 flex-col gap-2.5 rounded-lg bg-[#0B1020] p-3">
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className="h-3 rounded bg-[#27325A]" />
-              ))}
+            </ul>
+            <div className="flex flex-1 flex-col gap-3 p-4">
+              <div className="grid grid-cols-3 gap-2.5">
+                {stats.map((st) => (
+                  <div key={st.key} className="rounded-lg bg-[#0B1020] px-3 py-2.5">
+                    <p className="text-[11px] text-[#B9C3E6]">{tx(`home.v2.panel.stat.${st.key}`)}</p>
+                    <p className="font-[family-name:var(--font-home-display)] text-2xl text-white">{st.value}</p>
+                  </div>
+                ))}
+              </div>
+              <ul className="flex flex-col gap-2 rounded-lg bg-[#0B1020] p-3">
+                {queue.map((q) => (
+                  <li key={q.id} className="flex items-center justify-between gap-3 rounded-md bg-[#141B33] px-3 py-2.5 text-[13px]">
+                    <span className="text-[#F4F6FF]">
+                      <strong className="font-bold">{q.id}</strong> · {tx(`home.v2.panel.kind.${q.kind}`)}
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${q.tone}`}>{tx(`home.v2.panel.status.${q.status}`)}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
-      </div>
-      <div className="absolute bottom-0 left-0 flex h-[280px] w-[140px] flex-col overflow-hidden rounded-[26px] border-[6px] border-[#27325A] bg-[#F4F6FF] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-        <span className="h-16 bg-brand-primary" />
-        <div className="flex flex-col gap-2 p-2.5">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="h-8 rounded-md bg-[#DCE3F7]" />
-          ))}
-          <span className="h-7 rounded-lg bg-[#0B1020]" />
+        <div className="absolute -bottom-2 left-0 hidden h-[260px] w-[132px] flex-col overflow-hidden rounded-[24px] border-[6px] border-[#27325A] bg-[#F4F6FF] shadow-[0_20px_50px_rgba(0,0,0,0.5)] sm:flex">
+          <span className="flex h-14 items-end bg-brand-primary px-2.5 pb-2 text-[11px] font-bold text-white">{tx("home.v2.panel.phone.business")}</span>
+          <div className="flex flex-1 flex-col gap-2 p-2.5">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-8 rounded-md bg-[#DCE3F7]" />
+            ))}
+            <span className="mt-auto flex h-8 items-center justify-center rounded-lg bg-[#0B1020] text-[11px] font-bold text-white">
+              {tx("home.v2.panel.phone.order")}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+      <figcaption className="mt-4 text-right text-xs text-[#8A96BF]">{tx("home.v2.panel.caption")}</figcaption>
+    </figure>
   );
 }
 
@@ -192,7 +228,7 @@ function PanelIllustration() {
 
 function Pains({ tx, items }: { tx: Tx; items: PublicSite["features"] }) {
   return (
-    <section id="producto" className="bg-surface-elevated py-20 md:py-24">
+    <section id="problemas" className="scroll-mt-20 bg-surface-elevated py-20 md:py-24">
       <Container>
         <h2 className={`${H2} text-text-primary`}>{tx("home.v2.pains.title")}</h2>
         <p className="mt-3 max-w-[640px] text-lg text-text-secondary">{tx("home.v2.pains.subtitle")}</p>
@@ -216,6 +252,12 @@ function Pains({ tx, items }: { tx: Tx; items: PublicSite["features"] }) {
 
 function BusinessTypes({ tx, site }: { tx: Tx; site: PublicSite }) {
   const types = site.businessTypes;
+  // La pestaña es el tipo ("Restaurante"); el titular va dentro del panel.
+  const typeLabel = (businessType: string) => {
+    const key = `onboarding.type.${onboardingTypeOf(businessType)}.label`;
+    const label = tx(key);
+    return label === key ? businessType : label;
+  };
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const cur = types[Math.min(active, types.length - 1)];
@@ -231,7 +273,7 @@ function BusinessTypes({ tx, site }: { tx: Tx; site: PublicSite }) {
   }
 
   return (
-    <section id="tipos" className="bg-surface py-20 md:py-24">
+    <section id="tipos" className="scroll-mt-20 bg-surface py-20 md:py-24">
       <Container>
         <h2 className={`${H2} text-text-primary`}>{tx("home.v2.types.title")}</h2>
         <p className="mt-3 text-lg text-text-secondary">{tx("home.v2.types.subtitle")}</p>
@@ -254,7 +296,7 @@ function BusinessTypes({ tx, site }: { tx: Tx; site: PublicSite }) {
                   : "border-border bg-surface font-medium text-text-primary hover:border-text-secondary"
               }`}
             >
-              {bt.title ?? bt.businessType}
+              {typeLabel(bt.businessType)}
             </button>
           ))}
         </div>
@@ -264,26 +306,27 @@ function BusinessTypes({ tx, site }: { tx: Tx; site: PublicSite }) {
             role="tabpanel"
             id={`tipo-panel-${cur.businessType}`}
             aria-labelledby={`tipo-tab-${cur.businessType}`}
-            className="mt-10 grid items-start gap-10 md:grid-cols-2 md:gap-14"
+            className={`mt-10 grid items-start gap-10 md:gap-14 ${cur.video ? "md:grid-cols-2" : "max-w-[760px]"}`}
           >
-            {cur.video ? (
-              <MediaView media={cur.video} />
-            ) : (
-              <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-[#0B1020] text-sm text-[#B9C3E6]">
-                {tx("home.v2.types.videoSoon")}
-              </div>
-            )}
+            {/* Sin video no se muestra ningún aviso: el panel queda en una columna. */}
+            {cur.video && <MediaView media={cur.video} />}
             <div className="flex flex-col gap-5">
+              {cur.title && <h3 className="text-2xl font-bold text-text-primary md:text-[28px]">{cur.title}</h3>}
               {cur.summary && <p className="text-[17px] leading-relaxed text-text-secondary">{cur.summary}</p>}
               {cur.modules.length > 0 && (
                 <div>
-                  <h3 className="mb-2.5 text-sm font-bold uppercase tracking-wide text-text-muted">{tx("home.v2.types.modules")}</h3>
+                  <p className="mb-2.5 text-sm font-bold uppercase tracking-wide text-text-muted">{tx("home.v2.types.modules")}</p>
                   <ul className="flex flex-wrap gap-2">
                     {cur.modules.map((m) => (
                       <li key={m.token} className="rounded-lg border border-border-muted bg-surface-elevated px-3 py-2 text-sm font-medium text-text-primary">
                         {m.name}
                       </li>
                     ))}
+                    {cur.moduleTotal > cur.modules.length && (
+                      <li className="px-1 py-2 text-sm text-text-secondary">
+                        {tx("home.v2.types.more").replace("{n}", String(cur.moduleTotal - cur.modules.length))}
+                      </li>
+                    )}
                   </ul>
                 </div>
               )}
@@ -312,7 +355,7 @@ function BusinessTypes({ tx, site }: { tx: Tx; site: PublicSite }) {
 
 function Product({ tx, items, lang }: { tx: Tx; items: PublicSite["features"]; lang: "es" | "en" }) {
   return (
-    <section className={`${NIGHT} py-20 md:py-24`}>
+    <section id="producto" className={`${NIGHT} scroll-mt-20 py-20 md:py-24`}>
       <Container>
         <h2 className={H2}>{tx("home.v2.product.title")}</h2>
         <p className={`mt-3 max-w-[640px] text-lg ${NIGHT_MUTED}`}>{tx("home.v2.product.subtitle")}</p>
@@ -338,7 +381,7 @@ function Product({ tx, items, lang }: { tx: Tx; items: PublicSite["features"]; l
 function Fiscal({ tx, items, lang }: { tx: Tx; items: PublicSite["features"]; lang: "es" | "en" }) {
   const media = items.find((f) => f.media)?.media ?? null;
   return (
-    <section id="fiscal" className="bg-surface-muted py-20 md:py-24">
+    <section id="fiscal" className="scroll-mt-20 bg-surface-muted py-20 md:py-24">
       <Container className="grid items-center gap-12 md:grid-cols-2 md:gap-14">
         <div className="flex flex-col gap-5">
           <span className="self-start rounded-full bg-[#0B1020] px-3.5 py-1.5 text-[13px] text-[#F4F6FF]">{tx("home.v2.fiscal.pill")}</span>

@@ -24,7 +24,18 @@ export interface PublicBusinessType {
   summary: string | null;
   video: PublicMedia | null;
   demo: { slug: string } | null;
+  /** Los destacados de /ops/sitio (o los primeros 6 del catálogo). */
   modules: { token: string; name: string }[];
+  /** Cuántos módulos trae el tipo en total ("y N más"). */
+  moduleTotal: number;
+  signupOpen: boolean;
+}
+
+/** Un tipo que se puede crear desde /onboarding ("Abierto al registro" de /ops/sitio). */
+export interface SignupType {
+  businessType: string;
+  title: string | null;
+  summary: string | null;
 }
 
 export interface PublicFeature {
@@ -77,4 +88,17 @@ export function isHomeV2Live(site: PublicSite | null): boolean {
 // PascalCase (Restaurant); el onboarding usa los del registry de plantillas (restaurant).
 export function onboardingTypeOf(businessType: string): string {
   return businessType.toLowerCase();
+}
+
+/** Tipos abiertos al registro, para /onboarding. null si el API no responde: el formulario usa su lista de respaldo. */
+export async function fetchSignupTypes(lang: SiteLang): Promise<SignupType[] | null> {
+  try {
+    const res = await fetch(`${API}/api/public/signup-types?lang=${lang}`, {
+      next: { tags: [SITE_CACHE_TAG], revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as SignupType[];
+  } catch {
+    return null;
+  }
 }

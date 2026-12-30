@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/hooks/useSimpleLanguage";
 import { MARKETING_PATHS } from "@/lib/marketing-paths";
+import { HIDE_ON_HOME_V2 } from "@/components/layout/Header";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -12,7 +13,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-surface pt-12 pb-8">
+    <footer className={`border-t border-border bg-surface pt-12 pb-8 ${HIDE_ON_HOME_V2}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Columns */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-8 mb-10">

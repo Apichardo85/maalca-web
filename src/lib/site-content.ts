@@ -59,6 +59,20 @@ export const SITE_MEDIA_BY_KEY: Record<string, SiteMediaSlot> = Object.fromEntri
 
 export const SITE_CONTENT_GROUPS: SiteContentGroup[] = [
   {
+    group: 'Registro (/onboarding)',
+    fields: [
+      { key: 'onboarding.title', labelEs: 'Título' },
+      { key: 'onboarding.v2.subtitle', labelEs: 'Subtítulo', multiline: true },
+      { key: 'onboarding.v2.type.title', labelEs: 'Paso 1 — pregunta del tipo' },
+      { key: 'onboarding.v2.type.hint', labelEs: 'Paso 1 — ayuda', multiline: true },
+      { key: 'onboarding.v2.brand.title', labelEs: 'Paso 2 — título' },
+      { key: 'onboarding.v2.contact.title', labelEs: 'Paso 3 — título' },
+      { key: 'onboarding.v2.contact.hint', labelEs: 'Paso 3 — ayuda del WhatsApp', multiline: true },
+      { key: 'onboarding.v2.preview.note', labelEs: 'Vista previa — nota', multiline: true },
+      { key: 'onboarding.button.create', labelEs: 'Botón final' },
+    ],
+  },
+  {
     group: 'Home nueva (detrás del interruptor "Home nueva publicada")',
     fields: [
       { key: 'home.v2.hero.pill', labelEs: 'Portada — etiqueta superior' },
@@ -68,6 +82,8 @@ export const SITE_CONTENT_GROUPS: SiteContentGroup[] = [
       { key: 'home.v2.hero.ctaPrimary', labelEs: 'Portada — botón principal' },
       { key: 'home.v2.hero.ctaSecondary', labelEs: 'Portada — botón secundario' },
       { key: 'home.v2.hero.note', labelEs: 'Portada — nota bajo los botones' },
+      { key: 'home.v2.meta.title', labelEs: 'Buscadores y redes — título de la página' },
+      { key: 'home.v2.meta.description', labelEs: 'Buscadores y redes — descripción', multiline: true },
       { key: 'home.v2.pains.title', labelEs: 'Problema → solución — título' },
       { key: 'home.v2.pains.subtitle', labelEs: 'Problema → solución — subtítulo', multiline: true },
       { key: 'home.v2.types.title', labelEs: 'Tipos de negocio — título' },
@@ -75,7 +91,7 @@ export const SITE_CONTENT_GROUPS: SiteContentGroup[] = [
       { key: 'home.v2.types.modules', labelEs: 'Tipos de negocio — rótulo de módulos' },
       { key: 'home.v2.types.demo', labelEs: 'Tipos de negocio — botón de demo' },
       { key: 'home.v2.types.create', labelEs: 'Tipos de negocio — botón de crear' },
-      { key: 'home.v2.types.videoSoon', labelEs: 'Tipos de negocio — aviso sin video' },
+      { key: 'home.v2.types.more', labelEs: 'Tipos de negocio — "y N más" ({n} = cuántos faltan)' },
       { key: 'home.v2.product.title', labelEs: 'Producto — título' },
       { key: 'home.v2.product.subtitle', labelEs: 'Producto — subtítulo', multiline: true },
       { key: 'home.v2.fiscal.pill', labelEs: 'Facturación fiscal — etiqueta' },

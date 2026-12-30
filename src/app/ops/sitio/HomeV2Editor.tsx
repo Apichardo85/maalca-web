@@ -18,6 +18,10 @@ type Showcase = {
   id: string; businessType: string; isPublished: boolean; sortOrder: number; titleEs: string | null; titleEn: string | null;
   summaryEs: string | null; summaryEn: string | null; videoEsId: string | null; videoEnId: string | null;
   demoAffiliateId: string | null; demoSlug: string | null; modules: { token: string; name: string }[];
+  /** ¿Se puede crear un espacio de este tipo desde /onboarding? Lo validan la home, el registro y el API. */
+  signupOpen: boolean;
+  /** Tokens que la home destaca en "Lo que trae" (vacío = los primeros 6 del catálogo). */
+  featuredModules: string[];
 };
 type Feature = {
   id: string; group: 'Product' | 'Pain' | 'Fiscal'; isPublished: boolean; sortOrder: number; titleEs: string | null;
@@ -327,7 +331,7 @@ function TypesTab({ canManage, notify, media }: TabProps & { media: Media[] }) {
 function ShowcaseCard({
   row, canManage, notify, videos, demos, onChanged,
 }: TabProps & { row: Showcase; videos: Media[]; demos: Demo[]; onChanged: () => void }) {
-  const [d, setD] = useState(row);
+  const [d, setD] = useState<Showcase>({ ...row, featuredModules: row.featuredModules ?? [], signupOpen: row.signupOpen ?? false });
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<Showcase>) => setD((x) => ({ ...x, ...patch }));
   const sameType = demos.filter((x) => x.businessType.toLowerCase() === row.businessType.toLowerCase());
@@ -342,6 +346,7 @@ function ShowcaseCard({
           businessType: row.businessType, isPublished: d.isPublished, sortOrder: d.sortOrder,
           titleEs: d.titleEs, titleEn: d.titleEn, summaryEs: d.summaryEs, summaryEn: d.summaryEn,
           videoEsId: d.videoEsId || null, videoEnId: d.videoEnId || null, demoAffiliateId: d.demoAffiliateId || null,
+          signupOpen: d.signupOpen, featuredModules: d.featuredModules,
         }),
       });
       notify(`${typeLabel(row.businessType)}: guardado.`);
@@ -372,7 +377,11 @@ function ShowcaseCard({
         <span className="text-sm font-semibold">{typeLabel(row.businessType)}</span>
         <label className="flex items-center gap-1.5 text-xs">
           <input type="checkbox" checked={d.isPublished} disabled={off} onChange={(e) => set({ isPublished: e.target.checked })} />
-          Publicado
+          Publicado en la home
+        </label>
+        <label className="flex items-center gap-1.5 text-xs" title="Si está apagado, nadie puede crear un espacio de este tipo desde /onboarding.">
+          <input type="checkbox" checked={d.signupOpen} disabled={off} onChange={(e) => set({ signupOpen: e.target.checked })} />
+          Abierto al registro
         </label>
         <label className="flex items-center gap-1.5 text-xs text-gray-500">
           Orden
@@ -380,7 +389,7 @@ function ShowcaseCard({
         </label>
       </div>
       <div className="space-y-3">
-        <Bilingual label="Nombre en la pestaña" es={d.titleEs ?? ''} en={d.titleEn ?? ''} onEs={(v) => set({ titleEs: v })} onEn={(v) => set({ titleEn: v })} disabled={off} />
+        <Bilingual label="Titular (dentro de la pestaña; la pestaña muestra el tipo)" es={d.titleEs ?? ''} en={d.titleEn ?? ''} onEs={(v) => set({ titleEs: v })} onEn={(v) => set({ titleEn: v })} disabled={off} />
         <Bilingual label="Resumen" es={d.summaryEs ?? ''} en={d.summaryEn ?? ''} onEs={(v) => set({ summaryEs: v })} onEn={(v) => set({ summaryEn: v })} disabled={off} multiline />
         <div className="grid gap-2 sm:grid-cols-3">
           <Field label="Video · Español">
@@ -407,11 +416,33 @@ function ShowcaseCard({
         )}
         {row.modules.length > 0 && (
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-neutral-500">Módulos que muestra (salen del catálogo)</p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {row.modules.map((m) => (
-                <span key={m.token} className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">{m.name}</span>
-              ))}
+            <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-neutral-500">
+              Destacados en «Lo que trae» · elige hasta 8 en el orden en que deben salir (sin elegir, salen los primeros 6)
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {row.modules.map((m) => {
+                const pos = d.featuredModules.indexOf(m.token);
+                const on = pos >= 0;
+                return (
+                  <button
+                    key={m.token}
+                    type="button"
+                    disabled={off || (!on && d.featuredModules.length >= 8)}
+                    aria-pressed={on}
+                    onClick={() =>
+                      set({ featuredModules: on ? d.featuredModules.filter((t) => t !== m.token) : [...d.featuredModules, m.token] })
+                    }
+                    className={`rounded-md px-2 py-1 text-[11px] transition-colors disabled:opacity-40 ${
+                      on
+                        ? 'bg-brand-primary font-semibold text-white'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-300'
+                    }`}
+                  >
+                    {on ? `${pos + 1}. ` : ''}
+                    {m.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

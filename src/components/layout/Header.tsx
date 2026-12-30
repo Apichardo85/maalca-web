@@ -15,6 +15,9 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Session } from "@supabase/supabase-js";
 import { MARKETING_PATHS } from "@/lib/marketing-paths";
 
+/** Oculta el chrome global cuando la página es la home nueva (components/home/HomeV2 marca data-home-v2). */
+export const HIDE_ON_HOME_V2 = "[body:has([data-home-v2])_&]:hidden";
+
 export default function Header({
   className = "",
   variant = "default",
@@ -103,7 +106,8 @@ export default function Header({
 
   return (
     <>
-      <header className={cn(getHeaderStyle(), "animate-fade-in-down", className)}>
+      {/* La home nueva ([data-home-v2]) trae su propio header: este se oculta ahí, sin parpadeo (CSS). */}
+      <header className={cn(getHeaderStyle(), "animate-fade-in-down", HIDE_ON_HOME_V2, className)}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
@@ -233,7 +237,7 @@ export default function Header({
         </div>
       )}
 
-      <div className="h-16 lg:h-20" />
+      <div className={cn("h-16 lg:h-20", HIDE_ON_HOME_V2)} />
     </>
   );
 }
