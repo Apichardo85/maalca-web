@@ -23,6 +23,7 @@ import { formatDay, PAYMENT_LABELS, type CargoPaymentMethod } from '@/lib/embarq
 import { DeliveryForm } from './DeliveryForm';
 import { PickupForm } from './PickupForm';
 import { PickupSummary } from './PickupSummary';
+import { VehiclePanel } from './VehiclePanel';
 
 interface Props {
   slug: string;
@@ -57,6 +58,10 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
   const [delivering, setDelivering] = useState<string | null>(null);
   const [loadedFull, setLoadedFull] = useState(initialSheet.loadedFull?.toString() ?? '');
   const [busy, setBusy] = useState(false);
+  // Odómetro al salir y al cerrar, en la unidad del vehículo: de ahí sale la distancia de la ruta y su costo por km o milla.
+  const [odoStart, setOdoStart] = useState('');
+  const [odoEnd, setOdoEnd] = useState('');
+  const [closing, setClosing] = useState(false);
   // La última carga se recuerda en este teléfono: casi siempre se sale con lo mismo.
   const lastLoadedKey = `maalca-route-last-loaded:${slug}`;
   const [lastLoaded, setLastLoaded] = useState('');
@@ -282,9 +287,19 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
     }
   }
 
+  const fleet = sheet.fleet ?? null;
+  const odoNum = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
+
   async function startRoute() {
     const n = loadedFull.trim() === '' ? null : Math.max(0, Math.floor(Number(loadedFull) || 0));
-    const res = await call('start', { loadedFull: n }, getText('No se pudo iniciar la ruta.', "Couldn't start the route."));
+    const odometer = odoNum(odoStart);
+    if (odometer !== null && (!Number.isFinite(odometer) || odometer < 0)) {
+      toast.error(getText('Revisa la lectura del odómetro.', 'Check the odometer reading.'));
+      return;
+    }
+    if (fleet?.inspectionPlanId && !fleet.preDepartureInspectionId
+      && !window.confirm(getText('No has hecho la inspección del vehículo. ¿Salir sin ella?', "You haven't done the vehicle inspection. Leave without it?"))) return;
+    const res = await call('start', { loadedFull: n, odometer }, getText('No se pudo iniciar la ruta.', "Couldn't start the route."));
     if (res) {
       try { if (n) localStorage.setItem(lastLoadedKey, String(n)); } catch { /* sin historial */ }
       toast.success(getText('Ruta iniciada.', 'Route started.'));
@@ -373,8 +388,14 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
     }
     const pending = sheet.stops.filter((s) => s.stop.status === 'pending').length;
     if (pending > 0 && !window.confirm(getText(`Quedan ${pending} paradas pendientes. Se marcarán como omitidas. ¿Cerrar la ruta?`, `${pending} stops are pending. They will be marked skipped. Close the route?`))) return;
-    const res = await call('close', { markPendingAsSkipped: true }, getText('No se pudo cerrar la ruta.', "Couldn't close the route."));
+    const odometer = odoNum(odoEnd);
+    if (odometer !== null && (!Number.isFinite(odometer) || odometer < 0)) {
+      toast.error(getText('Revisa la lectura del odómetro.', 'Check the odometer reading.'));
+      return;
+    }
+    const res = await call('close', { markPendingAsSkipped: true, odometer }, getText('No se pudo cerrar la ruta.', "Couldn't close the route."));
     if (!res) return;
+    setClosing(false);
     // El estado cambia al instante; el cuadre y la hoja se traen después (la API tarda un par de segundos).
     setSheet((prev) => ({ ...prev, status: 'completed' }));
     try {
@@ -469,7 +490,20 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
             </button>
           )}
           </>)}
-          <button type="button" onClick={startRoute} disabled={busy} className={`${primary} ${onlyPickups ? '' : 'mt-3'} w-full`} style={brand}>
+          {fleet?.vehicleId && (
+            <>
+              <label className={`${onlyPickups ? '' : 'mt-3'} block text-sm font-semibold`}>
+                {getText('Odómetro al salir', 'Odometer at departure')} ({fleet.odometerUnit === 'mi' ? getText('millas', 'miles') : 'km'})
+              </label>
+              <input type="number" inputMode="decimal" min="0" step="0.1" value={odoStart} onChange={(e) => setOdoStart(e.target.value)}
+                placeholder={fleet.vehicleOdometer != null ? `${getText('Última', 'Last')}: ${fleet.vehicleOdometer}` : getText('Opcional', 'Optional')}
+                className="mt-2 w-full rounded-xl border-2 border-gray-400 bg-transparent px-3 py-3 text-center text-2xl font-bold dark:border-neutral-600" />
+            </>
+          )}
+          {fleet && (
+            <VehiclePanel slug={slug} routeId={sheet.routeId} fleet={fleet} currency={currency} mode="inspection" notify={{ success: toast.success, error: toast.error }} onDone={refresh} />
+          )}
+          <button type="button" onClick={startRoute} disabled={busy} className={`${primary} mt-3 w-full`} style={brand}>
             {getText('Iniciar ruta', 'Start route')}
           </button>
         </div>
@@ -527,7 +561,28 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                 </button>
               )}
 
-              {editable && s.stop.status === 'pending' && !open && (
+              {s.stop.orderCode && (
+                <p className="mt-2 text-xs font-semibold text-gray-500 dark:text-neutral-400">
+                  {getText('Pedido', 'Order')} #{s.stop.orderCode}
+                  {(s.stop.orderAmountDue ?? 0) > 0 && ` · ${getText('cobra', 'collect')} ${fmt.format(s.stop.orderAmountDue ?? 0)}`}
+                </p>
+              )}
+
+              {s.stop.kind === 'service' && (
+                <div className="mt-2 rounded-lg bg-gray-50 p-2 text-sm dark:bg-neutral-900">
+                  <p className="font-semibold">
+                    {getText('Servicio', 'Service')}{s.stop.workOrderTitle ? `: ${s.stop.workOrderTitle}` : ''}{s.stop.siteName ? ` · ${s.stop.siteName}` : ''}
+                  </p>
+                  {s.stop.status === 'pending' && (
+                    <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+                      {getText('Se cierra sola cuando el técnico termina la orden en ', 'It closes itself when the technician finishes the order in ')}
+                      <Link href={`/space/${slug}/mis-ordenes`} className="font-semibold underline">{getText('Mis órdenes', 'My orders')}</Link>.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {editable && s.stop.status === 'pending' && !open && s.stop.kind !== 'service' && (
                 <button type="button" onClick={() => { setOpenStop(s.stop.id); setDelivering(s.stop.id); }} className={`${primary} mt-2 w-full py-4 text-lg`} style={brand}>
                   {s.stop.kind === 'pickup' ? getText('Registrar recogida', 'Record pickup') : getText('Registrar entrega', 'Record delivery')}
                 </button>
@@ -599,9 +654,11 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
 
                   {editable && s.stop.status === 'pending' && !isDelivering && (
                     <div className="flex gap-2">
+                      {s.stop.kind !== 'service' && (
                       <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`} style={brand}>
                         {s.stop.kind === 'pickup' ? getText('Registrar recogida', 'Record pickup') : getText('Registrar entrega', 'Record delivery')}
                       </button>
+                      )}
                       <button type="button" onClick={() => skip(s, 'skipped')} disabled={busy} className={btn}>
                         {getText('Omitir', 'Skip')}
                       </button>
@@ -627,7 +684,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                       onDone={(result) => pickupDone(s.stop.id, result)}
                     />
                   )}
-                  {isDelivering && s.stop.kind !== 'pickup' && (
+                  {isDelivering && s.stop.kind !== 'pickup' && s.stop.kind !== 'service' && (
                     <DeliveryForm
                       slug={slug}
                       routeId={sheet.routeId}
@@ -651,10 +708,28 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
         })}
       </ul>
 
-      {editable && (
-        <button type="button" onClick={closeRoute} disabled={busy} className={`${primary} mt-6 w-full`} style={brand}>
+      {editable && fleet && (
+        <VehiclePanel slug={slug} routeId={sheet.routeId} fleet={fleet} currency={currency} mode="fuel" notify={{ success: toast.success, error: toast.error }} onDone={() => undefined} />
+      )}
+
+      {editable && !closing && (
+        <button type="button" onClick={() => (fleet?.vehicleId ? setClosing(true) : closeRoute())} disabled={busy} className={`${primary} mt-6 w-full`} style={brand}>
           {getText('Cerrar ruta', 'Close route')}
         </button>
+      )}
+      {editable && closing && (
+        <div className="mt-6 rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
+          <label className="text-sm font-semibold">
+            {getText('Odómetro al llegar', 'Odometer on return')} ({fleet?.odometerUnit === 'mi' ? getText('millas', 'miles') : 'km'})
+          </label>
+          <input type="number" inputMode="decimal" min="0" step="0.1" value={odoEnd} onChange={(e) => setOdoEnd(e.target.value)}
+            placeholder={fleet?.odometerStart != null ? `${getText('Salió con', 'Left with')} ${fleet.odometerStart}` : getText('Opcional', 'Optional')}
+            className="mt-2 w-full rounded-xl border-2 border-gray-400 bg-transparent px-3 py-3 text-center text-2xl font-bold dark:border-neutral-600" />
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={() => setClosing(false)} disabled={busy} className={`${btn} flex-1`}>{getText('Volver', 'Back')}</button>
+            <button type="button" onClick={closeRoute} disabled={busy} className={`${primary} flex-[2]`} style={brand}>{getText('Cerrar ruta', 'Close route')}</button>
+          </div>
+        </div>
       )}
 
       {recon && (

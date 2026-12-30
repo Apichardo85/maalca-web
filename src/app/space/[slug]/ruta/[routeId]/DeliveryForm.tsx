@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { moneyFormatter, readApiError } from '@/lib/receivables';
 import {
@@ -12,6 +12,8 @@ import {
 } from '@/lib/delivery';
 import { postOrQueue } from '@/lib/offline-queue';
 import { QrScanner } from './QrScanner';
+import { SignaturePad } from '@/components/equipment/SignaturePad';
+import { uploadEquipmentFile } from '@/lib/equipment';
 
 interface Props {
   slug: string;
@@ -96,6 +98,17 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
   const [receivedBy, setReceivedBy] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  // Prueba de entrega: fotos (se suben al tomarlas) y firma (se sube al registrar). Necesitan señal; sin ellas la entrega
+  // igual se guarda en el teléfono.
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [signedBy, setSignedBy] = useState('');
+  const [hasInk, setHasInk] = useState(false);
+  const pad = useRef<{ toBlob: () => Promise<Blob | null>; clear: () => void } | null>(null);
+  const onInk = useCallback((v: boolean) => setHasInk(v), []);
+  // Parada de un pedido: las líneas salen del pedido (no se eligen productos ni envases aquí).
+  const orderStop = !!stop.stop.orderId;
+  const orderDue = stop.stop.orderAmountDue ?? 0;
   // Los productos que más se entregan salen primero (se aprende en este teléfono; no hay que configurar nada).
   const usageKey = `maalca-route-product-use:${slug}`;
   const [usage, setUsage] = useState<Record<string, number>>({});
@@ -150,17 +163,45 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
     }
   }
 
+  async function addPhoto(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadEquipmentFile(slug, file, file.name);
+      setPhotos((p) => [...p, url].slice(0, 10));
+    } catch {
+      notify.error(getText('No se pudo subir la foto. Revisa la señal.', "Couldn't upload the photo. Check the signal."));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function submit() {
-    const containers = containerTypes
+    const containers = orderStop ? [] : containerTypes
       .map((t) => ({ containerTypeId: t.id, ...lineOf(t.id) }))
       .filter((l) => l.delivered + l.returned + l.damaged > 0);
     const pay = Number(payAmount);
     const paymentAmount = Number.isFinite(pay) && pay > 0 ? pay : null;
-    if (items.length === 0 && containers.length === 0 && paymentAmount === null) {
+    if (!orderStop && items.length === 0 && containers.length === 0 && paymentAmount === null) {
       notify.error(getText('Registra al menos un producto, un envase o un cobro.', 'Record at least a product, a container or a payment.'));
       return;
     }
+    if (hasInk && !signedBy.trim()) {
+      notify.error(getText('Escribe el nombre de quien firma.', 'Enter the name of who signs.'));
+      return;
+    }
     setSaving(true);
+    let signatureUrl: string | null = null;
+    if (hasInk && pad.current) {
+      try {
+        const blob = await pad.current.toBlob();
+        signatureUrl = blob ? await uploadEquipmentFile(slug, blob, 'firma.png') : null;
+      } catch {
+        setSaving(false);
+        notify.error(getText('No se pudo subir la firma. Revisa la señal o borra la firma para registrar sin ella.', "Couldn't upload the signature. Check the signal or clear it to record without it."));
+        return;
+      }
+    }
     try {
       // Sin señal: se guarda en el teléfono y se envía sola al volver (con la misma llave, no se duplica).
       try {
@@ -182,8 +223,11 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
           anaquelId: anaquelId || null,
           paymentAmount,
           paymentMethod: method,
-          receivedBy: receivedBy.trim() || null,
+          receivedBy: receivedBy.trim() || signedBy.trim() || null,
           notes: notes.trim() || null,
+          signedByName: signatureUrl ? signedBy.trim() : null,
+          signatureUrl,
+          photos,
           idempotencyKey: idempotencyKey.current,
         },
       });
@@ -222,7 +266,19 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
     <div className="mt-3 space-y-6 rounded-xl border border-gray-200 dark:border-neutral-800 p-3">
       {scanning && <QrScanner onResult={onScanned} onClose={() => setScanning(false)} />}
 
-      {products.length > 0 && (
+      {orderStop && (
+        <section className="rounded-xl bg-gray-50 p-3 dark:bg-neutral-900">
+          <h4 className="text-base font-bold">{getText('Pedido', 'Order')} #{stop.stop.orderCode}</h4>
+          <p className="mt-1 text-sm text-gray-600 dark:text-neutral-300">
+            {getText('Se entrega lo del pedido, tal como se vendió.', 'The order is delivered as it was sold.')}
+            {orderDue > 0
+              ? ` ${getText('Paga al recibir', 'Pays on delivery')}: ${fmt.format(orderDue)}.`
+              : ` ${getText('Ya está pagado: no se cobra aquí.', 'Already paid: nothing to collect here.')}`}
+          </p>
+        </section>
+      )}
+
+      {!orderStop && products.length > 0 && (
         <section>
           <h4 className="text-base font-bold">{getText('Productos', 'Products')}</h4>
           <div className="mt-2 space-y-3">
@@ -261,7 +317,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
         </section>
       )}
 
-      {containerTypes.length > 0 && (
+      {!orderStop && containerTypes.length > 0 && (
         <section>
           <h4 className="text-base font-bold">{getText('Envases', 'Containers')}</h4>
           {containerTypes.map((t) => {
@@ -310,15 +366,21 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
         </section>
       )}
 
+      {(!orderStop || orderDue > 0) && (
       <section>
         <h4 className="text-base font-bold">{getText('Cobro', 'Payment')}</h4>
         <div className="mt-2 grid grid-cols-1 gap-2">
+          {orderStop && orderDue > 0 && (
+            <button type="button" onClick={() => setPayAmount(String(orderDue))} className="rounded-xl px-4 py-4 text-lg font-bold text-white" style={brandBg}>
+              {getText('Cobrar el pedido', 'Collect the order')} · {fmt.format(orderDue)}
+            </button>
+          )}
           {total > 0 && (
             <button type="button" onClick={() => setPayAmount(String(total))} className="rounded-xl px-4 py-4 text-lg font-bold text-white" style={brandBg}>
               {getText('Cobrar esta entrega', 'Charge this delivery')} · {fmt.format(total)}
             </button>
           )}
-          {stop.amountOwed > 0 && (
+          {!orderStop && stop.amountOwed > 0 && (
             <button type="button" onClick={() => setPayAmount(String(stop.amountOwed))} className={bigBtn}>
               {getText('Cobrar todo lo que debe', 'Collect full balance')} ({fmt.format(stop.amountOwed)})
             </button>
@@ -340,6 +402,28 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
           ))}
         </div>
       </section>
+      )}
+
+      <details className="rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
+        <summary className="cursor-pointer text-base font-semibold">{getText('Firma y fotos (opcional)', 'Signature and photos (optional)')}</summary>
+        <div className="mt-3 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {photos.map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={url} src={url} alt="" className="h-16 w-16 rounded-lg object-cover" />
+            ))}
+            {photos.length < 10 && (
+              <label className={`${bigBtn} cursor-pointer`}>
+                {uploading ? getText('Subiendo…', 'Uploading…') : `+ ${getText('Foto', 'Photo')}`}
+                <input type="file" accept="image/*" capture="environment" className="hidden" disabled={uploading}
+                  onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+              </label>
+            )}
+          </div>
+          <input value={signedBy} onChange={(e) => setSignedBy(e.target.value)} placeholder={getText('Nombre de quien firma', 'Name of signer')} className={input} />
+          <SignaturePad onChange={onInk} padRef={pad} clearLabel={getText('Borrar firma', 'Clear signature')} />
+        </div>
+      </details>
 
       <details className="rounded-xl border border-gray-200 p-3 dark:border-neutral-800">
         <summary className="cursor-pointer text-base font-semibold">{getText('Quién recibió / nota (opcional)', 'Received by / note (optional)')}</summary>
@@ -354,7 +438,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
         <button type="button" onClick={onCancel} disabled={saving} className={`${bigBtn} flex-1`}>
           {getText('Cancelar', 'Cancel')}
         </button>
-        <button type="button" onClick={submit} disabled={saving} className="flex-[2] rounded-xl px-4 py-4 text-lg font-extrabold text-white disabled:opacity-50" style={brandBg}>
+        <button type="button" onClick={submit} disabled={saving || uploading} className="flex-[2] rounded-xl px-4 py-4 text-lg font-extrabold text-white disabled:opacity-50" style={brandBg}>
           {saving ? getText('Guardando…', 'Saving…') : getText('Registrar entrega', 'Record delivery')}
         </button>
       </div>

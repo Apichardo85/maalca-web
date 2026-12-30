@@ -6,7 +6,8 @@
 import { useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, readApiError } from '@/lib/receivables';
-import type { AdminRoute, DriverOption, Reconciliation, RouteStop, Vehicle } from '@/lib/delivery';
+import { isPlainStop, type AdminRoute, type DriverOption, type Reconciliation, type RouteStop, type Vehicle } from '@/lib/delivery';
+import { RouteLinksPanel } from './RouteLinksPanel';
 import type { ServiceZone } from '@/lib/embarques';
 import { AnnouncementPanel } from '../embarques/AnnouncementPanel';
 import { PickupPayments } from '../embarques/PickupPayments';
@@ -183,9 +184,9 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
     }
   }
 
-  async function loadDetail(id: string): Promise<AdminRoute | null> {
+  async function loadDetail(id: string, force = false): Promise<AdminRoute | null> {
     const cached = details[id];
-    if (cached && typeof cached !== 'string') return cached;
+    if (!force && cached && typeof cached !== 'string') return cached;
     setDetails((prev) => ({ ...prev, [id]: 'loading' }));
     try {
       const res = await fetch(`/api/space/${slug}/routes/${id}`, { cache: 'no-store' });
@@ -232,15 +233,15 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
       vehicleId: r.vehicleId ?? '',
       driverId: r.driverId ?? '',
       stops: sortedCustomerIds(full),
-      pickups: full.stops.filter((s) => s.kind === 'pickup').length,
+      pickups: full.stops.filter((s) => !isPlainStop(s)).length,
     });
     setQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Las recogidas no tienen cliente y el API las conserva solas: aquí solo van los clientes.
+  // Recogidas, pedidos y servicios los conserva el API solo: aquí van solo las paradas de cliente suelto.
   const sortedCustomerIds = (full: AdminRoute) =>
-    [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).flatMap((s) => (s.customerId ? [s.customerId] : []));
+    [...full.stops].sort((a, b) => a.sortOrder - b.sortOrder).flatMap((s) => (s.customerId && isPlainStop(s) ? [s.customerId] : []));
 
   // Cambia chofer y/o camión de una ruta que todavía no salió, directo desde la tarjeta. Las paradas se conservan.
   async function quickAssign(r: AdminRoute, patch: { driverId?: string | null; vehicleId?: string | null }) {
@@ -447,6 +448,19 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               </p>
             )}
 
+            {!cargo && (
+              <RouteLinksPanel
+                slug={slug}
+                route={full ?? r}
+                drivers={drivers}
+                notify={notify}
+                onChange={async () => {
+                  await loadDetail(r.id, true);
+                  await onChange();
+                }}
+              />
+            )}
+
             {/* Al salir la ruta el enlace deja de recibir: ya no hay nada que compartir. */}
             {cargo && canEdit(r.status) && (
               <AnnouncementPanel slug={slug} route={r} zones={cargo.pickupZones} businessName={cargo.businessName} logoUrl={cargo.logoUrl} notify={notify} />
@@ -518,6 +532,12 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                             <p className="break-words text-sm font-medium">{s.customerName}</p>
                             <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STOP_CHIP[s.status] ?? STOP_CHIP.pending}`}>{stopLabel[s.status] ?? s.status}</span>
                             {s.kind === 'pickup' && <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">{getText('Recogida', 'Pickup')} #{s.pickupCode}</span>}
+                            {s.orderCode && <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">{getText('Pedido', 'Order')} #{s.orderCode}</span>}
+                            {s.kind === 'service' && (
+                              <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">
+                                {getText('Servicio', 'Service')}{s.workOrderTitle ? `: ${s.workOrderTitle}` : ''}{s.siteName ? ` · ${s.siteName}` : ''}
+                              </span>
+                            )}
                           </div>
                           {addr ? (
                             <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-neutral-400">

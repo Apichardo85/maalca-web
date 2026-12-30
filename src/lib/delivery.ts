@@ -33,9 +33,29 @@ export interface RouteStop {
   departedAt?: string | null;
   customerLat?: number | null;
   customerLng?: number | null;
-  kind?: 'delivery' | 'pickup';
+  kind?: 'delivery' | 'pickup' | 'service';
   pickupRequestId?: string | null;
   pickupCode?: number | null;
+  /** Entrega de un pedido con flota propia (las líneas salen del pedido). */
+  orderId?: string | null;
+  orderCode?: string | null;
+  /** Parada de servicio: se atiende terminando su orden de servicio en Equipos. */
+  workOrderId?: string | null;
+  workOrderType?: string | null;
+  workOrderStatus?: string | null;
+  workOrderTitle?: string | null;
+  siteName?: string | null;
+  /** Pedido contra entrega aún sin cobrar: lo que se cobra en la puerta. */
+  orderAmountDue?: number | null;
+}
+
+/** Parada de cliente suelto (la que maneja la lista de clientes de la ruta); las de pedido o servicio van aparte. */
+export const isPlainStop = (s: RouteStop) => (s.kind ?? 'delivery') === 'delivery' && !s.orderId;
+
+export interface CrewMember {
+  teamMemberId: string;
+  name: string;
+  role: 'driver' | 'technician' | 'helper';
 }
 
 export interface ContainerBalanceItem {
@@ -141,6 +161,32 @@ export interface DriverSheet {
   containerTypes: ContainerTypeLite[];
   generatedAt: string;
   cargo?: DriverCargo | null;
+  fleet?: DriverFleet | null;
+}
+
+export interface InspectionParameter {
+  id: string;
+  name: string;
+  nameEn: string | null;
+  unit: string | null;
+  kind: 'number' | 'check' | string;
+  min: number | null;
+  max: number | null;
+  isRequired: boolean;
+}
+
+/** El vehículo de la ruta en el teléfono del chofer: odómetro y la inspección antes de salir. */
+export interface DriverFleet {
+  vehicleId: string | null;
+  odometerUnit: 'km' | 'mi';
+  vehicleOdometer: number | null;
+  odometerStart: number | null;
+  odometerEnd: number | null;
+  inspectionPlanId: string | null;
+  inspectionPlanName: string | null;
+  inspectionPlanNameEn: string | null;
+  inspectionParameters: InspectionParameter[];
+  preDepartureInspectionId: string | null;
 }
 
 export interface Reconciliation {
@@ -233,6 +279,10 @@ export interface Vehicle {
   status: string;
   isActive: boolean;
   notes: string | null;
+  odometerUnit?: 'km' | 'mi';
+  odometer?: number | null;
+  costPerDistance?: number | null;
+  inspectionPlanId?: string | null;
 }
 
 export interface AdminRoute {
@@ -249,6 +299,12 @@ export interface AdminRoute {
   stopsTotal: number;
   stopsDone: number;
   stops: RouteStop[];
+  crew?: CrewMember[] | null;
+  odometerStart?: number | null;
+  odometerEnd?: number | null;
+  odometerUnit?: 'km' | 'mi' | null;
+  inspectionPlanId?: string | null;
+  preDepartureInspectionId?: string | null;
 }
 
 /** Ruta fija: crea sola la ruta del día en los días marcados. days: 0 = domingo … 6 = sábado. */

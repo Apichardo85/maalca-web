@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { deliveryDaysLabel, type ShippingMethodRow } from '@/lib/commerce';
 import { CarrierAccountCard } from './CarrierAccountCard';
+import { CarriersCard } from '@/components/fleet/CarriersCard';
 
 interface Props {
   slug: string;
@@ -306,6 +307,8 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
           })}
         </ul>
       )}
+
+      <CarriersCard slug={slug} notify={{ success: toast.success, error: toast.error }} />
 
       <CarrierAccountCard slug={slug} />
     </div>

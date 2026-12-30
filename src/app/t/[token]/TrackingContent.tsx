@@ -46,6 +46,10 @@ export interface OrderTracking {
   shippedAt?: string | null;
   /** Número corto del pedido (8 caracteres del id): el mismo del correo, la cuenta y el ticket. */
   orderCode?: string | null;
+  /** Entrega con flota propia o transportista: scheduled (ruta sin salir), en_route, shipped o delivered. */
+  deliveryStatus?: 'scheduled' | 'en_route' | 'shipped' | 'delivered' | null;
+  deliveredAt?: string | null;
+  receivedBy?: string | null;
 }
 
 const POLL_MS = 15_000;
@@ -221,8 +225,15 @@ export function TrackingContent({ token, initial, apiBase }: { token: string; in
   const minsLeft = eta ? Math.round((eta.getTime() - now) / 60000) : null;
   const etaClock = eta?.toLocaleTimeString(lang === 'en' ? 'en-US' : 'es', { hour: 'numeric', minute: '2-digit' });
 
+  const delivery = canceled ? null : t.deliveryStatus ?? null;
   const headline = canceled
     ? tx('Pedido cancelado', 'Order canceled')
+    : delivery === 'delivered'
+      ? tx('¡Pedido entregado! Gracias.', 'Order delivered. Thank you!')
+    : delivery === 'en_route'
+      ? tx('¡Tu pedido va en camino!', 'Your order is on its way!')
+    : delivery === 'scheduled'
+      ? tx('Tu pedido está programado para entrega', 'Your order is scheduled for delivery')
     : isShipping
       ? isReady
         ? tx('¡Tu pedido va en camino!', 'Your order is on its way!')
@@ -257,6 +268,13 @@ export function TrackingContent({ token, initial, apiBase }: { token: string; in
 
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{headline}</h2>
+          {delivery === 'delivered' && (t.deliveredAt || t.receivedBy) && (
+            <p className="mt-1 text-sm text-gray-600 dark:text-neutral-300">
+              {t.deliveredAt && new Date(t.deliveredAt).toLocaleString(lang === 'en' ? 'en-US' : 'es', { dateStyle: 'medium', timeStyle: 'short' })}
+              {t.deliveredAt && t.receivedBy ? ' · ' : ''}
+              {t.receivedBy && `${tx('Recibió', 'Received by')}: ${t.receivedBy}`}
+            </p>
+          )}
 
           {!canceled && !t.expired && !isReady && eta && !isShipping && (
             <p className="mt-1 text-sm text-gray-600 dark:text-neutral-300">
@@ -292,7 +310,7 @@ export function TrackingContent({ token, initial, apiBase }: { token: string; in
                       {done ? '✓' : s.icon}
                     </span>
                     <div className="pt-1">
-                      <p className={`text-sm font-semibold ${done || current ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-neutral-500'}`}>{!isShipping && t.status === 'Fulfilled' && i === steps.length - 1 ? tx('Entregado', 'Picked up') : lang === 'en' ? s.en : s.es}</p>
+                      <p className={`text-sm font-semibold ${done || current ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-neutral-500'}`}>{!isShipping && t.status === 'Fulfilled' && i === steps.length - 1 ? (t.fulfillmentType === 'route' ? tx('Entregado', 'Delivered') : tx('Entregado', 'Picked up')) : lang === 'en' ? s.en : s.es}</p>
                     </div>
                   </li>
                 );
@@ -304,7 +322,7 @@ export function TrackingContent({ token, initial, apiBase }: { token: string; in
             <div className="mt-5 rounded-xl bg-gray-50 p-4 text-sm text-gray-700 dark:bg-neutral-800/60 dark:text-neutral-200">
               {t.trackingNumber && (
                 <p>
-                  🚚 {CARRIER_LABELS[t.shippingCarrier ?? ''] ?? tx('Paquetería', 'Carrier')} ·{' '}
+                  🚚 {CARRIER_LABELS[t.shippingCarrier ?? ''] ?? t.shippingCarrier ?? tx('Paquetería', 'Carrier')} ·{' '}
                   {t.trackingUrl ? (
                     <a href={t.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color }}>
                       {t.trackingNumber}

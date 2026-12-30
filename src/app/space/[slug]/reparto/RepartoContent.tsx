@@ -13,6 +13,8 @@ import { TemplatesTab } from './TemplatesTab';
 import { BillingTab } from './BillingTab';
 import { EnvasesTab } from './EnvasesTab';
 import { LiveTab } from './LiveTab';
+import { FleetTab } from './FleetTab';
+import { SkillsTab } from './SkillsTab';
 
 interface Props {
   slug: string;
@@ -28,7 +30,7 @@ interface Props {
   brand?: BrandInfo;
 }
 
-type Tab = 'routes' | 'templates' | 'live' | 'vehicles' | 'containers' | 'billing';
+type Tab = 'routes' | 'templates' | 'live' | 'vehicles' | 'fleet' | 'skills' | 'containers' | 'billing';
 
 export function RepartoContent({ slug, currency, customers, initialVehicles, initialRoutes, drivers, initialUnbilled, initialTypes, initialAnaqueles, businessName, brand }: Props) {
   const { language } = useSimpleLanguage();
@@ -61,6 +63,8 @@ export function RepartoContent({ slug, currency, customers, initialVehicles, ini
     { key: 'templates', label: getText('Rutas fijas', 'Fixed routes') },
     { key: 'live', label: getText('En vivo', 'Live') },
     { key: 'vehicles', label: getText('Vehículos', 'Vehicles') },
+    { key: 'fleet', label: getText('Combustible y rentabilidad', 'Fuel and profitability') },
+    { key: 'skills', label: getText('Habilidades', 'Skills') },
     { key: 'containers', label: getText('Envases', 'Containers') },
     { key: 'billing', label: getText('Facturar ciclo', 'Bill cycle') },
   ];
@@ -112,6 +116,8 @@ export function RepartoContent({ slug, currency, customers, initialVehicles, ini
         {tab === 'vehicles' && (
           <VehiclesTab slug={slug} vehicles={vehicles} drivers={drivers} notify={notify} onChange={() => load('vehicles?includeInactive=true', setVehicles)} />
         )}
+        {tab === 'fleet' && <FleetTab slug={slug} vehicles={vehicles} notify={notify} />}
+        {tab === 'skills' && <SkillsTab slug={slug} drivers={drivers} notify={notify} />}
         {tab === 'containers' && (
           <EnvasesTab
             slug={slug}

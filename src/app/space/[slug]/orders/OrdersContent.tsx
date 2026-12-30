@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
@@ -13,6 +13,7 @@ import { CustomerTrustBadge, canMarkNoShow } from '@/components/space/CustomerTr
 import { PickupRulesCard, type PickupRules } from './PickupRulesCard';
 import { TaxSettingsCard, type TaxSettings } from './TaxSettingsCard';
 import { CARRIERS, carrierLabel } from '@/lib/commerce';
+import type { Carrier, Shipment } from '@/lib/fleet';
 import { isValidPhone } from '@/lib/store-account';
 import { Pagination } from '@/components/ui/Pagination';
 
@@ -76,6 +77,17 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
   const [shippingId, setShippingId] = useState<string | null>(null);
   const [shipCarrier, setShipCarrier] = useState<string>('usps');
   const [shipTracking, setShipTracking] = useState('');
+  const [shipCost, setShipCost] = useState('');
+  // Transportistas del negocio (Domex, Vimenpaq…; R4 de Rutas y flota). Con alguno activo se despacha con él: queda la
+  // guía con su enlace de rastreo. Sin ninguno, sigue la lista fija de paqueterías de EE. UU.
+  const [carriers, setCarriers] = useState<Carrier[]>([]);
+  useEffect(() => {
+    fetch(`/api/space/${slug}/fleet/carriers`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: Carrier[]) => setCarriers(Array.isArray(list) ? list.filter((c) => c.isActive) : []))
+      .catch(() => setCarriers([]));
+  }, [slug]);
+  const defaultCarrier = () => (carriers[0] ? `c:${carriers[0].id}` : 'usps');
   // Etiqueta con United Bridge: pedido abierto, peso manual (lb, opcional), costo real cotizado y ocupado.
   const [labelId, setLabelId] = useState<string | null>(null);
   const [labelLb, setLabelLb] = useState('');
@@ -232,6 +244,34 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
 
   async function markShipped(orderId: string) {
     setUpdatingId(orderId);
+    if (shipCarrier.startsWith('c:')) {
+      try {
+        const cost = shipCost.trim() === '' ? null : Number(shipCost);
+        const res = await fetch(`/api/space/${slug}/fleet/orders/${orderId}/shipments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ carrierId: shipCarrier.slice(2), trackingNumber: shipTracking.trim(), cost: Number.isFinite(cost) ? cost : null }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data) {
+          toast.error(data?.error?.message ?? getText('No se pudo registrar el envío.', "Couldn't record the shipment."));
+          return;
+        }
+        const sh = data as Shipment;
+        setOrders((prev) => prev.map((o) => (o.id === orderId
+          ? { ...o, status: 'Fulfilled', fulfillmentType: o.fulfillmentType ?? 'shipping', shippingCarrier: sh.carrierName, trackingNumber: sh.trackingNumber, trackingUrl: sh.trackingUrl }
+          : o)));
+        setShippingId(null);
+        setShipTracking('');
+        setShipCost('');
+        toast.success(getText('Despacho registrado. El cliente ya ve su guía.', 'Dispatch recorded. The customer can now see the tracking number.'));
+      } catch {
+        toast.error(getText('No se pudo registrar el envío.', "Couldn't record the shipment."));
+      } finally {
+        setUpdatingId(null);
+      }
+      return;
+    }
     try {
       const res = await fetch(`/api/space/${slug}/orders/${orderId}/ship`, {
         method: 'PATCH',
@@ -677,7 +717,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                   )
                 )}
 
-                {order.fulfillmentType === 'shipping' && ['Paid', 'Preparing', 'Ready'].includes(order.status) && labelId !== order.id && (
+                {(order.fulfillmentType === 'shipping' || (order.fulfillmentType == null && carriers.length > 0)) && ['Paid', 'Preparing', 'Ready'].includes(order.status) && labelId !== order.id && (
                   shippingId === order.id ? (
                     <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
                       <p className="text-xs font-semibold text-blue-800 dark:text-blue-300">
@@ -689,7 +729,8 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           onChange={(e) => setShipCarrier(e.target.value)}
                           className="min-h-11 rounded-lg border border-blue-300 bg-white px-3 text-sm dark:border-blue-800 dark:bg-neutral-900"
                         >
-                          {CARRIERS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                          {carriers.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.name}</option>)}
+                          {(carriers.length === 0 || order.fulfillmentType === 'shipping') && CARRIERS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                         </select>
                         <input
                           type="text"
@@ -699,6 +740,18 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           placeholder={getText('Número de rastreo', 'Tracking number')}
                           className="min-h-11 min-w-0 flex-1 rounded-lg border border-blue-300 bg-white px-3 text-sm dark:border-blue-800 dark:bg-neutral-900"
                         />
+                        {shipCarrier.startsWith('c:') && (
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            step="0.01"
+                            value={shipCost}
+                            onChange={(e) => setShipCost(e.target.value)}
+                            placeholder={getText('Costo del envío (opcional)', 'Shipping cost (optional)')}
+                            className="min-h-11 w-full rounded-lg border border-blue-300 bg-white px-3 text-sm dark:border-blue-800 dark:bg-neutral-900"
+                          />
+                        )}
                       </div>
                       <div className="mt-2 flex items-center gap-2">
                         <button
@@ -717,7 +770,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                   ) : (
                     <button
                       type="button"
-                      onClick={() => { setShippingId(order.id); setShipCarrier('usps'); setShipTracking(''); }}
+                      onClick={() => { setShippingId(order.id); setShipCarrier(order.fulfillmentType === 'shipping' && carriers.length === 0 ? 'usps' : defaultCarrier()); setShipTracking(''); setShipCost(''); }}
                       className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-primary px-4 text-sm font-semibold text-white hover:opacity-90"
                     >
                       📦 {getText('Marcar enviado', 'Mark shipped')}
