@@ -19,6 +19,7 @@ const ALLOWED: ((p: string[]) => boolean)[] = [
   (p) => p[0] === 'asset-rentals' && (p.length === 1 || (p.length === 2 && (['unbilled', 'bill'].includes(p[1]) || GUID.test(p[1])))
     || (p.length === 3 && GUID.test(p[1]) && ['end', 'cancel'].includes(p[2]))),
   (p) => p[0] === 'equipment-demo' && p.length === 1,
+  (p) => p[0] === 'equipment-import' && p.length === 1,
 ];
 
 async function forward(req: NextRequest, { params }: Ctx, method: Method) {
@@ -27,7 +28,7 @@ async function forward(req: NextRequest, { params }: Ctx, method: Method) {
   const query = method === 'GET' ? req.nextUrl.search : '';
   const body = method === 'GET' || method === 'DELETE' ? undefined : await req.json().catch(() => ({}));
   // Rentar, devolver y usar piezas cambian la existencia que ve la tienda pública.
-  const touchesStock = method !== 'GET' && (path[0] === 'asset-rentals' || path[0] === 'equipment-demo' || (path[0] === 'work-orders' && path[2] === 'complete'));
+  const touchesStock = method !== 'GET' && (path[0] === 'asset-rentals' || path[0] === 'equipment-demo' || path[0] === 'equipment-import' || (path[0] === 'work-orders' && path[2] === 'complete'));
   return proxyAffiliate(slug, method, `${path.join('/')}${query}`, body, touchesStock);
 }
 

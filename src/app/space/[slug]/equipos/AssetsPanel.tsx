@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { Modal } from '@/components/ui/Modal';
+import { ImportEquipmentModal } from './ImportEquipmentModal';
 import {
   equipApi,
   EVENT_LABEL,
@@ -42,6 +43,7 @@ export function AssetsPanel({ slug, canManage }: { slug: string; canManage: bool
   const [openId, setOpenId] = useState<string | null>(null);
   const [demo, setDemo] = useState<{ loaded: boolean } | null>(null);
   const [demoBusy, setDemoBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const loadDemo = useCallback(async () => {
     try { setDemo(await equipApi<{ loaded: boolean }>(slug, 'equipment-demo')); } catch { setDemo(null); }
@@ -96,6 +98,7 @@ export function AssetsPanel({ slug, canManage }: { slug: string; canManage: bool
           <option value="">{t('Cualquier salud', 'Any health')}</option>
           {(Object.keys(HEALTH_LABEL) as Health[]).map((h) => <option key={h} value={h}>{HEALTH_LABEL[h][language]}</option>)}
         </select>
+        {canManage && <button type="button" className={ui.secondary} onClick={() => setImporting(true)}>{t('Cargar por CSV', 'Load from CSV')}</button>}
       </div>
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {data && data.items.length === 0 && !q && !ownership && !health && (
@@ -138,6 +141,7 @@ export function AssetsPanel({ slug, canManage }: { slug: string; canManage: bool
           <button type="button" className={ui.chip} disabled={page >= pages} onClick={() => setPage(page + 1)}>›</button>
         </div>
       )}
+      {importing && <ImportEquipmentModal slug={slug} onClose={() => setImporting(false)} onDone={() => { void load(); void loadDemo(); }} />}
       {openId && <AssetModal slug={slug} assetId={openId} canManage={canManage} onClose={() => setOpenId(null)} onChanged={load} />}
     </div>
   );
