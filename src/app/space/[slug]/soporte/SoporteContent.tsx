@@ -104,7 +104,7 @@ export function SoporteContent({ slug, initialTicketId }: { slug: string; initia
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-text-muted">#{t.number} · {language === 'es' ? t.typeNameEs : t.typeNameEn}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[t.status]}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[t.status]}`}>
                         {STATUS_LABELS[t.status][language === 'es' ? 'es' : 'en']}
                       </span>
                     </div>
@@ -220,7 +220,7 @@ function TicketThread({ slug, ticketId, onChanged, onClose }: { slug: string; ti
             {t.isQuote ? ` · ${getText('se cotiza', 'quoted')}` : t.weight > 0 ? ` · ${t.weight} ${getText('pts', 'pts')}` : ''}
           </p>
           <h2 className="mt-0.5 text-base font-semibold text-text-primary">{t.subject}</h2>
-          <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[t.status]}`}>
+          <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[t.status]}`}>
             {STATUS_LABELS[t.status][language === 'es' ? 'es' : 'en']}
           </span>
         </div>
@@ -232,7 +232,7 @@ function TicketThread({ slug, ticketId, onChanged, onClose }: { slug: string; ti
       <ol className="space-y-3 p-4">
         <li className="rounded-lg bg-black/[0.03] p-3 dark:bg-white/[0.04]">
           <p className="whitespace-pre-wrap text-sm text-text-primary">{detail.description}</p>
-          <p className="mt-1 text-[11px] text-text-muted">{detail.requestedByEmail ?? getText('Registrada por MaalCa', 'Logged by MaalCa')}</p>
+          <p className="mt-1 text-xs text-text-muted">{detail.requestedByEmail ?? getText('Registrada por MaalCa', 'Logged by MaalCa')}</p>
         </li>
         {detail.messages.map((m) => (
           <li
@@ -240,7 +240,7 @@ function TicketThread({ slug, ticketId, onChanged, onClose }: { slug: string; ti
             className={`rounded-lg p-3 ${m.authorKind === 'staff' ? 'ml-6 bg-brand-primary/10' : 'mr-6 bg-black/[0.03] dark:bg-white/[0.04]'}`}
           >
             <p className="whitespace-pre-wrap text-sm text-text-primary">{m.body}</p>
-            <p className="mt-1 text-[11px] text-text-muted">
+            <p className="mt-1 text-xs text-text-muted">
               {m.authorKind === 'staff' ? getText('Soporte MaalCa', 'MaalCa support') : m.authorEmail ?? ''} ·{' '}
               {new Date(m.createdAt).toLocaleString(language === 'es' ? 'es-DO' : 'en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
             </p>

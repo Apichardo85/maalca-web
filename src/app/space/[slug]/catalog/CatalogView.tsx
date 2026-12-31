@@ -175,7 +175,7 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
         {/* Demo items */}
         {demoItems.length > 0 && (
           <section className="mt-8">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400 dark:text-neutral-500">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-neutral-500">
               {getText('Items demo', 'Demo items')}
             </p>
             <div className="space-y-2">
@@ -200,7 +200,7 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
         {realItems.length > 0 && (
           <section className={demoItems.length > 0 ? 'mt-6' : 'mt-8'}>
             {demoItems.length > 0 && (
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400 dark:text-neutral-500">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-neutral-500">
                 {getText('Mis items', 'My items')}
               </p>
             )}

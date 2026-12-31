@@ -125,7 +125,7 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
                       <span className="min-w-0 truncate font-medium text-gray-900 dark:text-white">
                         {r.customerName}
                         {r.hasOverdue && (
-                          <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                          <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                             {getText('Vencido', 'Overdue')}
                           </span>
                         )}

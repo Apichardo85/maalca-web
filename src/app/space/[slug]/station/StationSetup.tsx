@@ -84,7 +84,7 @@ export function StationSetup({ slug, plan, businessName }: { slug: string; plan:
           <div className="flex flex-col items-center gap-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} alt="QR" className="h-40 w-40 rounded-lg bg-white p-1" />
-            <span className="text-[11px] text-gray-500 dark:text-neutral-400">
+            <span className="text-xs text-gray-500 dark:text-neutral-400">
               {getText('Escanéalo desde la tablet', 'Scan it from the tablet')}
             </span>
           </div>

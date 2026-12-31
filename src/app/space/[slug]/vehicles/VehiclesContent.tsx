@@ -291,7 +291,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
     <div>
       <label className={labelClass}>{text}</label>
       {children}
-      {hint && <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">{hint}</p>}
     </div>
   );
 
@@ -365,7 +365,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
                   onChange={(e) => setSettings((s) => ({ ...s, showReserved: e.target.checked }))} />
                 <span>
                   {getText('Mostrar vehículos reservados', 'Show reserved vehicles')}
-                  <span className="block text-[11px] text-gray-400 dark:text-neutral-500">
+                  <span className="block text-xs text-gray-400 dark:text-neutral-500">
                     {getText('Apagado: los reservados desaparecen de tu página hasta que se liberen.', 'Off: reserved vehicles disappear from your page until released.')}
                   </span>
                 </span>
@@ -380,7 +380,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
                   onChange={(e) => setSettings((s) => ({ ...s, financingEnabled: e.target.checked }))} />
                 <span>
                   {getText('Calculadora de financiamiento', 'Financing calculator')}
-                  <span className="block text-[11px] text-gray-400 dark:text-neutral-500">
+                  <span className="block text-xs text-gray-400 dark:text-neutral-500">
                     {getText('El cliente calcula su cuota en cada vehículo y te deja su solicitud.', 'Customers estimate their payment on each vehicle and send you a request.')}
                   </span>
                 </span>
@@ -403,7 +403,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
                   onChange={(e) => setSettings((s) => ({ ...s, tradeInEnabled: e.target.checked }))} />
                 <span>
                   {getText('Vendo mi carro (trade-in)', 'Sell my car (trade-in)')}
-                  <span className="block text-[11px] text-gray-400 dark:text-neutral-500">
+                  <span className="block text-xs text-gray-400 dark:text-neutral-500">
                     {getText('Muestra un formulario para que te ofrezcan su vehículo.', 'Shows a form so people can offer you their vehicle.')}
                   </span>
                 </span>
@@ -413,7 +413,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
                   onChange={(e) => setSettings((s) => ({ ...s, testDriveEnabled: e.target.checked }))} />
                 <span>
                   {getText('Pruebas de manejo', 'Test drives')}
-                  <span className="block text-[11px] text-gray-400 dark:text-neutral-500">
+                  <span className="block text-xs text-gray-400 dark:text-neutral-500">
                     {getText('Cada vehículo muestra un botón para agendar una prueba.', 'Each vehicle shows a button to book a test drive.')}
                   </span>
                 </span>
@@ -482,8 +482,8 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
                   <li key={src + i} className="relative">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt="" className="h-20 w-24 rounded-lg object-cover" />
-                    {i === 0 && <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">{getText('Portada', 'Cover')}</span>}
-                    <div className="mt-1 flex gap-1 text-[11px]">
+                    {i === 0 && <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">{getText('Portada', 'Cover')}</span>}
+                    <div className="mt-1 flex gap-1 text-xs">
                       {i > 0 && <button type="button" onClick={() => makeCover(i)} className="underline">{getText('Portada', 'Cover')}</button>}
                       <button type="button" onClick={() => removePhoto(i)} className="text-red-600 underline">{getText('Quitar', 'Remove')}</button>
                     </div>
@@ -492,7 +492,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
               </ul>
             )}
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handlePhotos} disabled={uploading} className="text-xs" />
-            <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">
+            <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">
               {uploading ? getText('Subiendo…', 'Uploading…') : getText('La primera foto es la portada. Puedes elegir varias a la vez.', 'The first photo is the cover. You can pick several at once.')}
             </p>
           </div>
@@ -574,9 +574,9 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{[v.year, v.make, v.model, v.trim].filter(Boolean).join(' ')}</span>
-                  {v.isDemo && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{getText('Ejemplo', 'Sample')}</span>}
-                  {v.featured && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">{getText('Destacado', 'Featured')}</span>}
-                  {!v.isPubliclyVisible && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 dark:bg-neutral-800 dark:text-neutral-400">{getText('Oculto', 'Hidden')}</span>}
+                  {v.isDemo && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{getText('Ejemplo', 'Sample')}</span>}
+                  {v.featured && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">{getText('Destacado', 'Featured')}</span>}
+                  {!v.isPubliclyVisible && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-500 dark:bg-neutral-800 dark:text-neutral-400">{getText('Oculto', 'Hidden')}</span>}
                 </div>
                 <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
                   {[

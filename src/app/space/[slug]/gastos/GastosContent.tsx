@@ -252,7 +252,7 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
             <div className="rounded-xl border border-gray-200 dark:border-neutral-800 bg-[var(--brand-tint)] p-3">
               <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Ventas', 'Sales')}</p>
               <p className="text-lg font-bold">{fmt.format(profit.salesTotal)}</p>
-              <p className="text-[11px] text-gray-500 dark:text-neutral-400">
+              <p className="text-xs text-gray-500 dark:text-neutral-400">
                 {getText('Facturado', 'Invoiced')} {fmt.format(profit.salesInvoiced)} · {getText('Mostrador', 'Counter')} {fmt.format(profit.salesCounter)}
               </p>
             </div>
@@ -263,12 +263,12 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
             <div className="rounded-xl border border-gray-200 dark:border-neutral-800 bg-[var(--brand-tint)] p-3">
               <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Utilidad', 'Profit')}</p>
               <p className={`text-lg font-bold ${profit.profit < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>{fmt.format(profit.profit)}</p>
-              <p className="text-[11px] text-gray-500 dark:text-neutral-400">{getText('Ventas − gastos', 'Sales − expenses')}</p>
+              <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Ventas − gastos', 'Sales − expenses')}</p>
             </div>
             <div className="rounded-xl border border-gray-200 dark:border-neutral-800 bg-[var(--brand-tint)] p-3">
               <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Utilidad de caja', 'Cash profit')}</p>
               <p className={`text-lg font-bold ${profit.cashProfit < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{fmt.format(profit.cashProfit)}</p>
-              <p className="text-[11px] text-gray-500 dark:text-neutral-400">
+              <p className="text-xs text-gray-500 dark:text-neutral-400">
                 {getText('Cobrado', 'Collected')} {fmt.format(profit.collectedTotal)} − {getText('gastos', 'expenses')}
               </p>
             </div>

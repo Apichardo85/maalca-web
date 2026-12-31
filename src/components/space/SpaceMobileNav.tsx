@@ -1,18 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { canOpenPage, pageOfPath } from '@/lib/access-profiles';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { SpaceTopBarControls } from '@/components/space/SpaceTopBarControls';
 import { BusinessSwitcher } from '@/components/space/BusinessSwitcher';
 import { UserBadge } from '@/components/space/UserBadge';
 import { NotificationBell } from '@/components/space/NotificationBell';
-import { useNotifications } from '@/components/space/NotificationsProvider';
+import { SpaceNavList } from '@/components/space/SpaceNavList';
+import { buildSpaceNav } from '@/lib/space-nav';
 import { cn } from '@/lib/utils';
 import type { Plan } from '@/lib/plan-limits';
-import { CATALOG_NAV_LABELS, type BusinessType } from '@/lib/templates/registry';
+import type { BusinessType } from '@/lib/templates/registry';
 import { isPaidPlan } from '@/lib/plan-limits';
 
 interface Business {
@@ -69,7 +68,6 @@ export function SpaceMobileNav({
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-  const { badgeForHref } = useNotifications();
   const { language } = useSimpleLanguage();
   const getText = (es: string, en: string) => (language === 'es' ? es : en);
 
@@ -77,102 +75,8 @@ export function SpaceMobileNav({
   const others = businesses.filter((b) => b.slug !== slug);
   const showSwitcher = !!current && (others.length > 0 || canCreateMore);
 
-  const catalogLabel = CATALOG_NAV_LABELS[businessType][language];
-
-  const allNavItems: { label: string; icon: string; href: string; token?: string }[] = [
-    { label: getText('Dashboard', 'Dashboard'), icon: '🏠', href: `/space/${slug}` },
-    { label: getText('Diseñar mi Espacio', 'Design my Space'), icon: '🎨', href: `/space/${slug}/design` },
-    { label: getText('Identidad', 'Identity'), icon: '🪪', href: `/space/${slug}/identidad` },
-    { label: catalogLabel, icon: '📦', href: `/space/${slug}/catalog`, token: 'catalog' },
-    // Dealer: su inventario de vehículos reemplaza al catálogo (el token 'vehicles' solo está activo para Dealer).
-    { label: getText('Vehículos', 'Vehicles'), icon: '🚗', href: `/space/${slug}/vehicles`, token: 'vehicles' },
-    // Creator (autor): obras y capítulos (el token 'works' solo está activo para creator/publisher).
-    { label: getText('Obras', 'Works'), icon: '📖', href: `/space/${slug}/works`, token: 'works' },
-    { label: getText('Lectores', 'Readers'), icon: '✉️', href: `/space/${slug}/readers`, token: 'readers' },
-    // Sello editorial (publisher): autores con contrato y obras del sello. Sin token: es parte fija del tipo Publisher.
-    ...(businessType === 'publisher'
-      ? [{ label: getText('Sello', 'Imprint'), icon: '📚', href: `/space/${slug}/imprint` }]
-      : []),
-    // Página literaria (foto, texto, fragmento; en un sello, su texto y cómo publicar). Solo autores y sellos.
-    ...(businessType === 'creator' || businessType === 'publisher'
-      ? [{ label: businessType === 'publisher' ? getText('Página del sello', 'Imprint page') : getText('Página de autor', 'Author page'), icon: '🪶', href: `/space/${slug}/pagina` }]
-      : []),
-    { label: getText('Pedidos', 'Orders'), icon: '🧾', href: `/space/${slug}/orders`, token: 'orders' },
-    // Cocina/Fila/Facturas/Propuestas: ya no se filtran por businessType acá — ver el comentario
-    // completo en SpaceSidebar.tsx. El gate real es activeModules.includes(token) más abajo.
-    { label: getText('Cocina', 'Kitchen'), icon: '🍳', href: `/space/${slug}/kitchen`, token: 'kitchen' },
-    { label: getText('Estación', 'Station'), icon: '🔔', href: `/space/${slug}/station`, token: 'station' },
-    // POS — restaurante y retail, ver mismo criterio en SpaceSidebar.tsx.
-    ...(['restaurant', 'retail'].includes(businessType)
-      ? [{ label: getText('Punto de venta', 'Point of sale'), icon: '🧮', href: `/space/${slug}/pos`, token: 'pos' }]
-      : []),
-    ...(['restaurant', 'retail'].includes(businessType)
-      ? [{ label: getText('Inventario', 'Inventory'), icon: '📋', href: `/space/${slug}/inventory`, token: 'inventory' }]
-      : []),
-    // Tienda (Retail): envíos a domicilio y listas de precio (miembro/mayorista). El gate real es el token.
-    ...(businessType === 'retail'
-      ? [
-          { label: getText('Envíos', 'Shipping'), icon: '📦', href: `/space/${slug}/shipping`, token: 'shipping' },
-          { label: getText('Integraciones', 'Integrations'), icon: '🔌', href: `/space/${slug}/integraciones`, token: 'orders' },
-          { label: getText('Listas de precio', 'Price lists'), icon: '🏷️', href: `/space/${slug}/price-lists`, token: 'pricelists' },
-        ]
-      : []),
-    // Guarniciones/modificadores reusables (ej. "Guarnición" con precios reales de
-    // Acompañantes) — solo Restaurante, ver ModifierGroup en el backend.
-    ...(businessType === 'restaurant'
-      ? [{ label: getText('Guarniciones', 'Modifiers'), icon: '🧂', href: `/space/${slug}/modifiers`, token: 'modifiers' }]
-      : []),
-    { label: getText('Fila de espera', 'Waiting queue'), icon: '🪑', href: `/space/${slug}/queue`, token: 'queue' },
-    { label: getText('Facturas', 'Invoices'), icon: '🧾', href: `/space/${slug}/invoices`, token: 'invoices' },
-    { label: getText('Contratos y cobros', 'Contracts & collections'), icon: '📑', href: `/space/${slug}/contratos`, token: 'contracts' },
-    { label: getText('Operación hoy', "Today's operation"), icon: '📈', href: `/space/${slug}/tablero`, token: 'routes' },
-    // Negocios con pedidos pero sin rutas: la misma página muestra el tablero de pedidos del día.
-    ...(activeModules && !activeModules.includes('routes')
-      ? [{ label: getText('Operación hoy', "Today's operation"), icon: '📈', href: `/space/${slug}/tablero`, token: 'orders' }]
-      : []),
-    { label: getText('Embarques', 'Cargo pickups'), icon: '🚢', href: `/space/${slug}/embarques`, token: 'embarques' },
-    // La hoja del chofer es la misma con reparto o con embarques; un solo enlace aunque tenga los dos módulos.
-    { label: getText('Mis rutas', 'My routes'), icon: '🚚', href: `/space/${slug}/ruta`, token: activeModules?.includes('routes') === false ? 'embarques' : 'routes' },
-    { label: getText('Reparto (admin)', 'Delivery (admin)'), icon: '📦', href: `/space/${slug}/reparto`, token: 'routes' },
-    { label: getText('Gastos y utilidad', 'Expenses & profit'), icon: '💸', href: `/space/${slug}/gastos`, token: 'expenses' },
-    { label: getText('Factura electrónica', 'E-invoicing'), icon: '🧾', href: `/space/${slug}/fiscal`, token: 'fiscal' },
-    { label: getText('Calidad del agua', 'Water quality'), icon: '💧', href: `/space/${slug}/calidad`, token: 'quality' },
-    // Equipos (sedes, equipos con serie, rentas, planes de Calidad), sus órdenes de servicio y la hoja del técnico.
-    { label: getText('Equipos', 'Equipment'), icon: '🛠️', href: `/space/${slug}/equipos`, token: 'equipment' },
-    { label: getText('Órdenes de servicio', 'Work orders'), icon: '🧰', href: `/space/${slug}/ordenes`, token: 'equipment' },
-    { label: getText('Mis órdenes', 'My work orders'), icon: '🔧', href: `/space/${slug}/mis-ordenes`, token: 'equipment' },
-    // Registro de servicios (ServiceLog.cs): el contador de la tablet y, para dueño/gerente, la configuración e historial.
-    { label: getText('Contador', 'Counter'), icon: '🧮', href: `/space/${slug}/contador`, token: 'servicelog' },
-    { label: getText('Registro de servicios', 'Service log'), icon: '📒', href: `/space/${slug}/servicios`, token: 'servicelog' },
-    { label: getText('Propuestas', 'Proposals'), icon: '✍️', href: `/space/${slug}/proposals`, token: 'proposals' },
-    // Bandeja de Solicitudes (cotizaciones de la tienda + miembros por aprobar): sin token propio, sale con Propuestas o
-    // con Listas de precio. El número es lo que espera respuesta (ver NotificationsProvider).
-    ...(activeModules?.some((m) => m === 'proposals' || m === 'pricelists')
-      ? [{ label: getText('Solicitudes', 'Requests'), icon: '📥', href: `/space/${slug}/solicitudes` }]
-      : []),
-    { label: getText('Pantalla', 'Screen'), icon: '📺', href: `/space/${slug}/board`, token: 'board' },
-    // Equipo (Personal + Equipo unificados) — mismo criterio que SpaceSidebar.tsx.
-    { label: getText('Equipo', 'Team'), icon: '👥', href: `/space/${slug}/equipo`, token: 'staff' },
-    ...(businessType === 'restaurant'
-      ? [{ label: getText('Reservas', 'Reservations'), icon: '🍽️', href: `/space/${slug}/reservations`, token: 'reservations' }]
-      : []),
-    ...(!['retail', 'creator', 'publisher', 'restaurant'].includes(businessType)
-      ? [{ label: getText('Agenda', 'Agenda'), icon: '🗓️', href: `/space/${slug}/agenda`, token: 'appointments' }]
-      : []),
-    // Clientes (tarea #249) — sin token, mismo criterio que en SpaceSidebar.tsx.
-    { label: getText('Clientes', 'Customers'), icon: '🗂️', href: `/space/${slug}/clientes` },
-    { label: getText('Módulos', 'Modules'), icon: '🧩', href: `/space/${slug}/modules` },
-    { label: getText('Estadísticas', 'Stats'), icon: '📊', href: `/space/${slug}/stats`, token: 'metrics' },
-    { label: getText('Facturación', 'Billing'), icon: '💳', href: `/space/${slug}/settings` },
-  ];
-
-  const navItems = (activeModules
-    ? allNavItems.filter((item) => !item.token || activeModules.includes(item.token))
-    : allNavItems
-  ).filter((item) => canOpenPage(userRole, userProfile, pageOfPath(item.href)));
-
-  const isActive = (href: string) =>
-    href === `/space/${slug}` ? pathname === href : !!pathname?.startsWith(href);
+  // Misma lista que la barra lateral de escritorio (lib/space-nav.ts): ya no se desincronizan.
+  const sections = buildSpaceNav({ slug, businessType, language, activeModules, userRole, userProfile });
 
   // Close the drawer on route change, same as Header.tsx's mobile menu.
   useEffect(() => {
@@ -219,7 +123,9 @@ export function SpaceMobileNav({
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
           <NotificationBell slug={slug} />
-          <SpaceTopBarControls spanishFlag={spanishFlag} />
+          <div className="hidden md:flex">
+            <SpaceTopBarControls spanishFlag={spanishFlag} />
+          </div>
         </div>
       </div>
 
@@ -258,31 +164,11 @@ export function SpaceMobileNav({
               </span>
               <UserBadge fullName={userFullName} avatarUrl={userAvatarUrl} email={userEmail} role={userRole} />
             </div>
-            <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
-              {navItems.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                      active
-                        ? 'bg-brand-primary text-white'
-                        : 'text-gray-700 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800',
-                    )}
-                  >
-                    <span className="text-base">{item.icon}</span>
-                    <span className="flex-1">{item.label}</span>
-                    {badgeForHref(item.href) > 0 && (
-                      <span className="ml-auto min-w-[1.25rem] rounded-full bg-red-500 px-1.5 text-center text-[11px] font-bold leading-5 text-white">
-                        {badgeForHref(item.href)}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
+            <SpaceNavList sections={sections} slug={slug} className="flex-1 overflow-y-auto" />
+            {/* En el celular, idioma, tema y salir viven aquí y no en la barra superior (biblia §4). */}
+            <div className="border-t border-neutral-200 px-4 py-3 dark:border-neutral-800 md:hidden">
+              <SpaceTopBarControls spanishFlag={spanishFlag} />
+            </div>
           </div>
         </div>
       )}

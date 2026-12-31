@@ -9,7 +9,7 @@ export function CustomerTrustBadge({
   order, getText, size = 'sm',
 }: { order: OrderRow; getText: (es: string, en: string) => string; size?: 'sm' | 'md' }) {
   if (order.tableNumber || order.customerVisits == null) return null;
-  const cls = size === 'md' ? 'px-3 py-1 text-xs' : 'px-2 py-0.5 text-[11px]';
+  const cls = size === 'md' ? 'px-3 py-1 text-xs' : 'px-2 py-0.5 text-xs';
   const noShows = order.customerNoShows ?? 0;
   if (noShows > 0) {
     return (

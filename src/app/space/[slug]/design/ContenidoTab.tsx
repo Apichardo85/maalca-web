@@ -469,7 +469,7 @@ function CategoryTranslationsSection({
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
             {getText('Nombres de categorías', 'Category names')}
           </h2>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600 dark:bg-neutral-700 dark:text-neutral-300">
+          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-neutral-700 dark:text-neutral-300">
             {names.length}
             {customCount > 0 ? ` · ${customCount} ${getText('personalizadas', 'customized')}` : ''}
           </span>
@@ -501,7 +501,7 @@ function CategoryTranslationsSection({
             <p className="mb-1.5 truncate text-xs font-medium text-gray-500 dark:text-neutral-400" title={name}>{name}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-wide text-gray-400 dark:text-neutral-500">ES</span>
+                <span className="mb-0.5 block text-xs uppercase tracking-wide text-gray-400 dark:text-neutral-500">ES</span>
                 <input
                   type="text"
                   maxLength={80}
@@ -512,7 +512,7 @@ function CategoryTranslationsSection({
                 />
               </label>
               <label className="block">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-wide text-gray-400 dark:text-neutral-500">EN</span>
+                <span className="mb-0.5 block text-xs uppercase tracking-wide text-gray-400 dark:text-neutral-500">EN</span>
                 <input
                   type="text"
                   maxLength={80}

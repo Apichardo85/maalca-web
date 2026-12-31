@@ -440,7 +440,7 @@ export function CanalesTab({ slug, canales, onChange }: Props) {
                         />
                       )}
                       {canal.tipo === 'WhatsApp' && (
-                        <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">
+                        <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">
                           {getText(
                             'Incluye el código de país (1 para República Dominicana/Estados Unidos).',
                             'Include the country code (1 for Dominican Republic/United States).',
@@ -607,7 +607,7 @@ export function CanalesTab({ slug, canales, onChange }: Props) {
               </button>
             </div>
             {newTipo === 'WhatsApp' && (
-              <p className="mt-2 text-[11px] text-gray-400 dark:text-neutral-500">
+              <p className="mt-2 text-xs text-gray-400 dark:text-neutral-500">
                 {getText(
                   'Incluye el código de país (1 para República Dominicana/Estados Unidos).',
                   'Include the country code (1 for Dominican Republic/United States).',

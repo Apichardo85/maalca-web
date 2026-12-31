@@ -192,14 +192,14 @@ export function ItemUnitsModal({ slug, item, onClose, onChanged, notify }: Props
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold">{lot.lotNumber}</p>
                     <StatusBadge lot={lot} t={t} />
-                    {lot.isDemo && <span className="text-[10px] uppercase text-gray-400">{t('Ejemplo', 'Sample')}</span>}
+                    {lot.isDemo && <span className="text-xs uppercase text-gray-400">{t('Ejemplo', 'Sample')}</span>}
                   </div>
                   <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
                     {t('Vence', 'Expires')} {formatDay(lot.expiresAt, language)}
                     {typeof lot.daysToExpiry === 'number' && !lot.expired && ` (${t(`${lot.daysToExpiry} días`, `${lot.daysToExpiry} days`)})`}
                     {' · '}{t(`${lot.quantityOnHand} en existencia`, `${lot.quantityOnHand} on hand`)}
                   </p>
-                  {lot.notes && <p className="mt-1 whitespace-pre-line text-[11px] text-gray-400 dark:text-neutral-500">{lot.notes}</p>}
+                  {lot.notes && <p className="mt-1 whitespace-pre-line text-xs text-gray-400 dark:text-neutral-500">{lot.notes}</p>}
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {(['available', 'quarantine', 'recalled'] as LotStatus[]).filter((s) => s !== lot.status).map((s) => (
                       <button key={s} type="button" disabled={busyLot === lot.id} className={chip}
@@ -313,7 +313,7 @@ function StatusBadge({ lot, t }: { lot: Lot; t: (es: string, en: string) => stri
       ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
       : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400';
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${tone}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${tone}`}>
       {t(label.es, label.en)}{!lot.expired && lot.status === 'available' && !lot.sellable ? ` · ${t('no se vende', 'not for sale')}` : ''}
     </span>
   );

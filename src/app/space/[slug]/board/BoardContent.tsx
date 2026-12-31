@@ -123,7 +123,7 @@ function LayoutThumb({ layout }: { layout: BoardLayoutName | 'inherit' }) {
           <div className={`${strong} aspect-[9/16]`} /><div className={`${block} aspect-[9/16]`} /><div className={`${block} aspect-[9/16]`} />
         </div>
       ) : layout === 'inherit' ? (
-        <div className="flex flex-1 items-center justify-center text-[10px] font-semibold uppercase tracking-wide">=</div>
+        <div className="flex flex-1 items-center justify-center text-xs font-semibold uppercase tracking-wide">=</div>
       ) : (
         <div className="grid flex-1 grid-cols-3 grid-rows-2 gap-1">{Array.from({ length: 6 }).map((_, i) => <div key={i} className={block} />)}</div>
       )}
@@ -149,7 +149,7 @@ function ScreenPreview({ src, version, getText }: { src: string; version: number
           style={{ width: 1920, height: 1080, border: 0, transform: `scale(${SCALE})`, transformOrigin: 'top left', pointerEvents: 'none' }}
         />
       </div>
-      <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">{getText('Se actualiza al guardar.', 'Updates when you save.')}</p>
+      <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">{getText('Se actualiza al guardar.', 'Updates when you save.')}</p>
     </div>
   );
 }
@@ -751,7 +751,7 @@ export function BoardContent({
               <h2 className="text-sm font-semibold">
                 {getText('Pantallas adicionales', 'Additional screens')}
                 {billing && (
-                  <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${billing.screensUsed >= billing.screenAllowance
+                  <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${billing.screensUsed >= billing.screenAllowance
                     ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                     : 'bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-neutral-300'}`}>
                     {billing.screensUsed}/{billing.screenAllowance}
@@ -821,7 +821,7 @@ export function BoardContent({
                       <p className="text-sm font-medium truncate">
                         {screen.name}
                         {screen.wallId && (
-                          <span className="ml-2 rounded-full bg-brand-primary/10 px-2 py-0.5 align-middle text-[10px] font-semibold text-brand-primary">
+                          <span className="ml-2 rounded-full bg-brand-primary/10 px-2 py-0.5 align-middle text-xs font-semibold text-brand-primary">
                             {getText('En muro', 'In wall')}
                           </span>
                         )}
@@ -1138,7 +1138,7 @@ export function BoardContent({
                       : `${ad.durationSeconds}s`}
                   </p>
                   <span
-                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
                       ad.active
                         ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                         : 'bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400'
@@ -1151,7 +1151,7 @@ export function BoardContent({
                     fila era items-center de una línea — la fila quedaba dispareja. Un solo
                     renglón acá + quitar el self-end de los botones abajo alinea todo a la
                     misma línea media. */}
-                <label className="flex shrink-0 items-center gap-2 text-[11px] font-medium text-gray-500 dark:text-neutral-400">
+                <label className="flex shrink-0 items-center gap-2 text-xs font-medium text-gray-500 dark:text-neutral-400">
                   {getText('Ajuste', 'Fit')}
                   <select
                     value={ad.fit}

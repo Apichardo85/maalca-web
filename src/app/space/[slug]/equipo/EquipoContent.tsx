@@ -975,7 +975,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             {member.name.charAt(0).toUpperCase()}
                           </div>
                         )}
-                        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+                        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                           {uploadingPhotoId === member.id ? '…' : getText('Cambiar', 'Change')}
                         </span>
                       </label>
@@ -997,7 +997,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:max-w-[65%] sm:justify-end">
                     <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
                         member.isActive
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                           : 'bg-gray-100 dark:bg-neutral-800 text-gray-500 dark:text-neutral-400'
@@ -1021,7 +1021,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                           ))}
                         </select>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-900/30 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:text-blue-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-900/30 px-2 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-400">
                           🔑 {accessLabel(link.role, link.profile, language)}
                           {link.pending && ` · ${getText('pendiente', 'pending')}`}
                         </span>
@@ -1107,7 +1107,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                     </div>
                     {revealedPin?.memberId === member.id && (
                       <div className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 px-3 py-2">
-                        <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                        <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
                           {getText('PIN — anótalo, no se vuelve a mostrar', "PIN — write it down, won't show again")}
                         </p>
                         <p className="text-lg font-bold tracking-widest text-amber-900 dark:text-amber-200">
@@ -1185,7 +1185,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{c.email}</p>
                     {c.pending && (
-                      <span className="mt-0.5 inline-block rounded-full bg-yellow-100 dark:bg-yellow-900/30 px-2 py-0.5 text-[11px] font-medium text-yellow-700 dark:text-yellow-400">
+                      <span className="mt-0.5 inline-block rounded-full bg-yellow-100 dark:bg-yellow-900/30 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:text-yellow-400">
                         {getText('Invitación pendiente', 'Pending invite')}
                       </span>
                     )}
@@ -1205,7 +1205,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                         ))}
                       </select>
                     ) : (
-                      <span className="rounded-full bg-purple-100 dark:bg-purple-900/30 px-2 py-0.5 text-[11px] font-medium text-purple-700 dark:text-purple-400">
+                      <span className="rounded-full bg-purple-100 dark:bg-purple-900/30 px-2 py-0.5 text-xs font-medium text-purple-700 dark:text-purple-400">
                         {accessLabel(c.role, c.profile, language)}
                       </span>
                     )}
@@ -1540,7 +1540,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                     <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400">
                       {TASK_STATUS_LABELS[status][language]}
                     </h3>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TASK_STATUS_STYLES[status].badge}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${TASK_STATUS_STYLES[status].badge}`}>
                       {columnTasks.length}
                     </span>
                   </div>
@@ -1560,7 +1560,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => updateTaskStatus(t, 'Pending')}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-[11px] text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-gray-400 disabled:opacity-50"
                             >
                               {getText('← Pendiente', '← Pending')}
                             </button>
@@ -1569,7 +1569,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => updateTaskStatus(t, 'InProgress')}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-[11px] text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-gray-400 disabled:opacity-50"
                             >
                               {status === 'Pending' ? getText('En progreso →', 'In progress →') : getText('← En progreso', '← In progress')}
                             </button>
@@ -1578,7 +1578,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => updateTaskStatus(t, 'Done')}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-[11px] text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-gray-400 disabled:opacity-50"
                             >
                               {getText('Hecho →', 'Done →')}
                             </button>
@@ -1587,7 +1587,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => deleteTask(t)}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-[11px] text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
                             >
                               {getText('Borrar', 'Delete')}
                             </button>

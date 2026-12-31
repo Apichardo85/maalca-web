@@ -529,7 +529,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[s.stop.status]}`}>{stopLabel[s.stop.status]}</span>
-                  {pendingSend.some((a) => a.stopId === s.stop.id) && <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">{getText('Por enviar', 'To send')}</span>}
+                  {pendingSend.some((a) => a.stopId === s.stop.id) && <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">{getText('Por enviar', 'To send')}</span>}
                   {s.amountOwed > 0 && <span className={`text-xs font-semibold ${s.hasOverdue ? 'text-red-600 dark:text-red-400' : ''}`}>{fmt.format(s.amountOwed)}</span>}
                 </div>
               </button>

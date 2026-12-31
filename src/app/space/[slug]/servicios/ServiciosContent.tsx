@@ -405,8 +405,8 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
                       <span>
                         <span className="block text-sm font-semibold">
                           {pickName(language, s.serviceName, s.serviceNameEn)}
-                          {s.isDemo && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">demo</span>}
-                          {!s.closedAt && <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-green-800 dark:bg-green-900/40 dark:text-green-300">{getText('abierto', 'open')}</span>}
+                          {s.isDemo && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">demo</span>}
+                          {!s.closedAt && <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-xs font-bold uppercase text-green-800 dark:bg-green-900/40 dark:text-green-300">{getText('abierto', 'open')}</span>}
                         </span>
                         <span className="block text-xs text-gray-500 dark:text-neutral-400">
                           {s.serviceDate}{s.openedByEmail ? ` · ${s.openedByEmail}` : ''}
@@ -510,7 +510,7 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
                     <div className="min-w-0">
                       <p className="text-sm font-semibold">
                         {pickName(language, t.name, t.nameEn)}
-                        {t.isDemo && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">demo</span>}
+                        {t.isDemo && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">demo</span>}
                         {!t.isActive && <span className="ml-2 text-xs font-normal text-gray-500">({getText('apagado', 'off')})</span>}
                       </p>
                       <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">

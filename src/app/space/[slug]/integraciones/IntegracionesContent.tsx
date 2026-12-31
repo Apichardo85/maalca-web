@@ -326,7 +326,7 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
                             className={`w-full rounded-md ${isBest ? 'bg-brand-primary' : 'bg-brand-primary/50'}`}
                             style={{ height: `${Math.max(3, (d.total / stats.maxDay) * 100)}%` }}
                           />
-                          <span className="h-3 text-[10px] leading-none text-text-muted">
+                          <span className="h-3 text-xs leading-none text-text-muted">
                             {idx % stats.labelStep === 0 ? d.date.slice(8) : ''}
                           </span>
                         </div>

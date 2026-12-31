@@ -786,16 +786,16 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                   <div className="flex items-center gap-2">
                     {p.source === 'store_request' && p.status === 'Draft' ? (
                       // Solicitud de la tienda sin responder: "Nueva" con el tiempo que lleva esperando.
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                         {getText('Nueva', 'New')} · {waiting(p.createdAt)}
                       </span>
                     ) : (
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[shownStatus(p)]}`}>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[shownStatus(p)]}`}>
                         {p.source === 'store_request' && p.status === 'Sent' ? getText('Respondida', 'Answered') : STATUS_LABELS[shownStatus(p)][language]}
                       </span>
                     )}
                     {p.source === 'store_request' && p.status !== 'Draft' && (
-                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
                         {getText('Desde la tienda', 'From the store')}
                       </span>
                     )}
@@ -907,7 +907,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                         type="button"
                         onClick={() => handleConvert(p.id)}
                         disabled={actingOn === p.id}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
+                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
                       >
                         {getText('Pasar a pedido', 'Turn into order')}
                       </button>
@@ -915,7 +915,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     {p.status === 'Accepted' && p.customerId && (
                       <Link
                         href={buildInvoiceLink(slug, { customerId: p.customerId, desc: p.title, amount: p.amount })}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary"
+                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary"
                       >
                         {getText('Generar factura', 'Generate invoice')}
                       </Link>
@@ -923,11 +923,11 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     <button
                       type="button"
                       onClick={() => handleDownloadPdf(p)}
-                      className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-[11px] font-medium text-gray-500 dark:text-neutral-400"
+                      className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-xs font-medium text-gray-500 dark:text-neutral-400"
                     >
                       PDF
                     </button>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[shownStatus(p)]}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[shownStatus(p)]}`}>
                       {STATUS_LABELS[shownStatus(p)][language]}
                     </span>
                   </div>

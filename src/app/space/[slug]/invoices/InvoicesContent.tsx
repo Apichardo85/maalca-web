@@ -10,6 +10,7 @@ import { Toast } from '@/components/ui/Toast';
 import { DangerZoneDelete } from '@/components/space/DangerZoneDelete';
 import { downloadBrandedPdf } from '@/lib/pdf/document';
 import { Pagination } from '@/components/ui/Pagination';
+import { formatDate, formatDateTime } from '@/lib/format';
 
 const PAGE_SIZE = 25;
 
@@ -167,14 +168,9 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
   const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
   // Fechas sin hora ('2026-10-02' o '...T00:00:00') se muestran con el calendario local: `new Date()` las
   // lee como UTC y en América se verían un día antes.
-  const dateFmt = (iso: string | null) => {
-    if (!iso) return '—';
-    if (/^\d{4}-\d{2}-\d{2}(T00:00:00(\.0+)?Z?)?$/.test(iso)) {
-      const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString();
-    }
-    return new Date(iso).toLocaleDateString();
-  };
+  // Fechas en el idioma del panel; los días sin hora se arman en hora local (lib/format.ts).
+  const dateFmt = (iso: string | null) => formatDate(iso);
+
 
   const linesTotal = lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0);
   const grandTotal = linesTotal + (Number(tax) || 0);
@@ -743,7 +739,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
               { label: getText('Cobrado', 'Collected'), value: collected, tone: 'text-green-600 dark:text-green-400' },
             ].map((c) => (
               <div key={c.label} className="rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-3">
-                <p className="text-[11px] uppercase tracking-wide text-gray-400 dark:text-neutral-500">{c.label}</p>
+                <p className="text-xs uppercase tracking-wide text-gray-400 dark:text-neutral-500">{c.label}</p>
                 <p className={`mt-1 truncate text-base font-bold ${c.tone}`}>{fmt.format(c.value)}</p>
               </div>
             ))}
@@ -917,7 +913,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         type="button"
                         onClick={() => setStatusFilter(effectiveStatus(invoice))}
                         title={getText('Ver solo las de este estado', 'Show only this status')}
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-80 ${STATUS_STYLES[effectiveStatus(invoice)]}`}
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold transition-opacity hover:opacity-80 ${STATUS_STYLES[effectiveStatus(invoice)]}`}
                       >
                         {STATUS_LABELS[effectiveStatus(invoice)][language]}
                       </button>
@@ -1093,7 +1089,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                     <button
                       type="button"
                       onClick={() => copyLink(invoice.id, paymentLink)}
-                      className="shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-1 text-[11px] font-semibold"
+                      className="shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-1 text-xs font-semibold"
                     >
                       {copiedId === invoice.id ? getText('¡Copiado!', 'Copied!') : getText('Copiar link', 'Copy link')}
                     </button>
@@ -1102,7 +1098,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         href={whatsappHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 rounded-full bg-green-600 px-2.5 py-1 text-[11px] font-semibold text-white"
+                        className="shrink-0 rounded-full bg-green-600 px-2.5 py-1 text-xs font-semibold text-white"
                       >
                         WhatsApp
                       </a>
@@ -1143,7 +1139,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                     {entry.actorName && <span className="text-gray-400 dark:text-neutral-500"> · {entry.actorName}</span>}
                   </span>
                   <span className="shrink-0 text-gray-400 dark:text-neutral-500">
-                    {new Date(entry.createdAt).toLocaleString()}
+                    {formatDateTime(entry.createdAt)}
                   </span>
                 </div>
               ))}

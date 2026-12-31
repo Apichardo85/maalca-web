@@ -283,7 +283,7 @@ export function ReceiptsPanel({ slug, notify, onChanged }: Props) {
               </p>
             </div>
             {r.status === 'voided' && (
-              <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:bg-neutral-800">{t('Anulada', 'Voided')}</span>
+              <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold uppercase text-gray-500 dark:bg-neutral-800">{t('Anulada', 'Voided')}</span>
             )}
           </button>
           {open === r.id && (

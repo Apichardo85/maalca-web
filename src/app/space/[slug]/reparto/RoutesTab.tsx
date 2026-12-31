@@ -363,9 +363,9 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <p className="break-words text-sm font-semibold text-gray-900 dark:text-white">{r.name}</p>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CHIP[r.status] ?? STATUS_CHIP.completed}`}>{statusLabel[r.status] ?? r.status}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CHIP[r.status] ?? STATUS_CHIP.completed}`}>{statusLabel[r.status] ?? r.status}</span>
               {noAddr > 0 && canEdit(r.status) && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                   {noAddr} {getText('sin dirección', 'no address')}
                 </span>
               )}
@@ -498,7 +498,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                       ...(usedContainers(rc) ? ([[getText('Dañados', 'Damaged'), rc.damaged]] as [string, string | number][]) : []),
                     ] as [string, string | number][]).map(([label, value]) => (
                       <div key={String(label)} className="rounded-xl bg-gray-50 p-2 dark:bg-neutral-900">
-                        <dt className="text-[11px] text-gray-500 dark:text-neutral-400">{label}</dt>
+                        <dt className="text-xs text-gray-500 dark:text-neutral-400">{label}</dt>
                         <dd className="mt-0.5 text-sm font-bold">{value}</dd>
                       </div>
                     ))}
@@ -540,11 +540,11 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="break-words text-sm font-medium">{s.customerName}</p>
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STOP_CHIP[s.status] ?? STOP_CHIP.pending}`}>{stopLabel[s.status] ?? s.status}</span>
-                            {s.kind === 'pickup' && <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">{getText('Recogida', 'Pickup')} #{s.pickupCode}</span>}
-                            {s.orderCode && <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">{getText('Pedido', 'Order')} #{s.orderCode}</span>}
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STOP_CHIP[s.status] ?? STOP_CHIP.pending}`}>{stopLabel[s.status] ?? s.status}</span>
+                            {s.kind === 'pickup' && <span className="text-xs font-semibold text-gray-500 dark:text-neutral-400">{getText('Recogida', 'Pickup')} #{s.pickupCode}</span>}
+                            {s.orderCode && <span className="text-xs font-semibold text-gray-500 dark:text-neutral-400">{getText('Pedido', 'Order')} #{s.orderCode}</span>}
                             {s.kind === 'service' && (
-                              <span className="text-[11px] font-semibold text-gray-500 dark:text-neutral-400">
+                              <span className="text-xs font-semibold text-gray-500 dark:text-neutral-400">
                                 {getText('Servicio', 'Service')}{s.workOrderTitle ? `: ${s.workOrderTitle}` : ''}{s.siteName ? ` · ${s.siteName}` : ''}
                               </span>
                             )}
@@ -662,7 +662,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                     <span className="w-6 shrink-0 text-center text-gray-500 dark:text-neutral-400">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block break-words">{c?.name ?? id}</span>
-                      {c && !c.address && <span className="block text-[11px] font-medium text-amber-700 dark:text-amber-400">{getText('Sin dirección', 'No address')}</span>}
+                      {c && !c.address && <span className="block text-xs font-medium text-amber-700 dark:text-amber-400">{getText('Sin dirección', 'No address')}</span>}
                     </span>
                     <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="h-8 w-8 rounded border border-gray-300 disabled:opacity-30 dark:border-neutral-700">↑</button>
                     <button type="button" onClick={() => move(i, 1)} disabled={i === form.stops.length - 1} aria-label={getText('Bajar', 'Move down')} className="h-8 w-8 rounded border border-gray-300 disabled:opacity-30 dark:border-neutral-700">↓</button>

@@ -191,8 +191,8 @@ export function RequestsTab({ slug, currency, initial, zones, rates, routes, idR
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="break-words text-sm font-semibold">{r.senderName}</p>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CHIP[r.status]}`}>{PICKUP_STATUS_LABELS[r.status][language]}</span>
-            <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-text-secondary">{CHANNEL_LABELS[r.channel][language]}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CHIP[r.status]}`}>{PICKUP_STATUS_LABELS[r.status][language]}</span>
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-secondary">{CHANNEL_LABELS[r.channel][language]}</span>
           </div>
           <p className="mt-0.5 break-words text-xs text-text-secondary">
             {r.displayCode} · {r.senderPhone} · {r.senderAddress}

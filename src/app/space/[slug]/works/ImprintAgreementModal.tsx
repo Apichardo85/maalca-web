@@ -142,7 +142,7 @@ export function ImprintAgreementModal({ slug, contractId, side, getText, lang, o
             </div>
 
             {sig && (
-              <p className="mt-8 break-all border-t border-gray-200 pt-3 text-[10px] text-gray-500">
+              <p className="mt-8 break-all border-t border-gray-200 pt-3 text-xs text-gray-500">
                 {L('Huella del documento (SHA-256)', 'Document fingerprint (SHA-256)')}: {sig.documentHash}
                 {sig.ip ? ` · IP ${sig.ip}` : ''}
               </p>

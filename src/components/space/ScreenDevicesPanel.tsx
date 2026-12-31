@@ -110,9 +110,9 @@ export function ScreenDevicesPanel({
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_META[d.status].dot}`} />
                 {mode === 'ops' && d.affiliateName && <span>{d.affiliateName} ·</span>}
                 <span>{d.screenName}</span>
-                {d.alertOpen && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">{getText('Aviso enviado', 'Alert sent')}</span>}
+                {d.alertOpen && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">{getText('Aviso enviado', 'Alert sent')}</span>}
                 {!d.visible && d.status === 'online' && (
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">{getText('Página tapada', 'Page hidden')}</span>
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">{getText('Página tapada', 'Page hidden')}</span>
                 )}
               </div>
               <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">

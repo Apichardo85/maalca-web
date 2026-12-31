@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import localFont from 'next/font/local';
 import { redirect } from 'next/navigation';
 import { getCurrentSpaceUser } from '@/lib/api-auth';
 import { canAddBusiness, type Plan } from '@/lib/plan-limits';
@@ -14,6 +15,14 @@ import { isPaidPlan } from '@/lib/plan-limits';
 import { canOpenPage, homePage, pageOfPath } from '@/lib/access-profiles';
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080';
+
+// Letra del panel: DM Sans (docs/design/biblia.md §2, decisión del 31 dic 2026). Servida desde el repo.
+const panelFont = localFont({
+  src: '../../../fonts/dm-sans-latin-wght-normal.woff2',
+  weight: '100 1000',
+  variable: '--font-panel',
+  display: 'swap',
+});
 
 interface Affiliate {
   id: string;
@@ -92,7 +101,7 @@ export default async function SpaceSlugLayout({
   return (
     <NotificationsProvider slug={slug}>
     <script dangerouslySetInnerHTML={{ __html: langScript }} />
-    <div className="flex min-h-screen bg-background" style={spaceBrandVars(business.primaryColor)}>
+    <div className={`space-ui ${panelFont.variable} flex min-h-screen bg-page text-text-primary`} style={spaceBrandVars(business.primaryColor)}>
       <SpaceSidebar
         slug={slug}
         businessName={business.name}

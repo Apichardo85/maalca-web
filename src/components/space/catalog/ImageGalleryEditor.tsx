@@ -113,7 +113,7 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
             <img src={url} alt={getText(`Foto ${idx + 1}`, `Photo ${idx + 1}`)} className="w-full h-full object-cover" />
 
             {idx === 0 && (
-              <span className="absolute top-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white">
+              <span className="absolute top-1 left-1 rounded-full bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
                 {getText('Portada', 'Cover')}
               </span>
             )}
@@ -165,7 +165,7 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
         {images.length < maxImages && (
           <label className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-neutral-200 dark:border-neutral-700 cursor-pointer hover:border-neutral-400 dark:hover:border-neutral-500 transition-colors bg-neutral-50 dark:bg-neutral-800/50">
             <span className="text-neutral-400 dark:text-neutral-500"><CameraIcon /></span>
-            <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 text-center px-1">
+            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 text-center px-1">
               {uploading ? getText('Subiendo...', 'Uploading...') : getText('Agregar', 'Add')}
             </span>
             <input

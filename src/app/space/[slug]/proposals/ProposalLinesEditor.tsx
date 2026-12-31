@@ -111,22 +111,22 @@ export function ProposalLinesEditor({
                 </button>
               </div>
               {l.inventoryItemId && (
-                <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">{getText('Del catálogo: pasa al pedido con su inventario', 'From catalog: carries to the order with its stock')}</p>
+                <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">{getText('Del catálogo: pasa al pedido con su inventario', 'From catalog: carries to the order with its stock')}</p>
               )}
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="text-[11px] text-gray-500 dark:text-neutral-400">
+                <label className="text-xs text-gray-500 dark:text-neutral-400">
                   {getText('Cant.', 'Qty')}
                   <input type="number" min="0" step={l.inventoryItemId ? '1' : '0.001'} inputMode="decimal" value={l.quantity} onChange={(e) => set(i, 'quantity', e.target.value)} className={`mt-0.5 ${cell}`} />
                 </label>
-                <label className="text-[11px] text-gray-500 dark:text-neutral-400">
+                <label className="text-xs text-gray-500 dark:text-neutral-400">
                   {getText('Precio c/u', 'Unit price')}
                   <input type="number" min="0" step="0.01" inputMode="decimal" value={l.unitPrice} onChange={(e) => set(i, 'unitPrice', e.target.value)} className={`mt-0.5 ${cell}`} />
                 </label>
-                <label className="text-[11px] text-gray-500 dark:text-neutral-400">
+                <label className="text-xs text-gray-500 dark:text-neutral-400">
                   {getText('Desc. %', 'Disc. %')}
                   <input type="number" min="0" max="100" step="0.01" inputMode="decimal" value={l.discountPercent} onChange={(e) => set(i, 'discountPercent', e.target.value)} className={`mt-0.5 ${cell}`} />
                 </label>
-                <label className="text-[11px] text-gray-500 dark:text-neutral-400">
+                <label className="text-xs text-gray-500 dark:text-neutral-400">
                   {getText('Impuesto %', 'Tax %')}
                   <input type="number" min="0" max="100" step="0.001" inputMode="decimal" value={l.taxRate} onChange={(e) => set(i, 'taxRate', e.target.value)} className={`mt-0.5 ${cell}`} />
                 </label>

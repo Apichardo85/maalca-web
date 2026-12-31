@@ -7,6 +7,7 @@ import { Toast } from '@/components/ui/Toast';
 import { UpgradeModal } from '@/components/space/UpgradeModal';
 import { MODULE_CATALOG as ALL_MODULES, isModuleRelevant as isRelevant, moduleDescription, type ModuleDef } from '@/lib/module-catalog';
 import { isPaidPlan } from '@/lib/plan-limits';
+import { ModuleIcon } from '@/lib/module-icons';
 
 interface Props {
   slug: string;
@@ -142,11 +143,11 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                   className="relative overflow-hidden rounded-2xl border p-5 shadow-sm"
                   style={{ borderColor: 'var(--brand-primary)', background: 'color-mix(in srgb, var(--brand-primary) 6%, transparent)' }}
                 >
-                  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>
+                  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>
                     🚀 {getText('Recomendado para ti', 'Recommended for you')}
                   </span>
                   <div className="mt-3 flex items-start gap-3">
-                    <span className="text-2xl">{nextStepModule.icon}</span>
+                    <ModuleIcon token={nextStepModule.token} />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-gray-900 dark:text-white">{getText(nextStepModule.es, nextStepModule.en)}</p>
                       <p className="mt-1 text-xs text-gray-600 dark:text-neutral-300">
@@ -171,7 +172,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
               )}
               {!isPaidPlan(plan) && (
                 <div className="rounded-2xl border border-dashed border-gray-300 dark:border-neutral-700 bg-white/60 dark:bg-neutral-900/60 p-5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold text-gray-600 dark:text-neutral-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-neutral-300">
                     ⭐ {getText('Cambio de plan', 'Plan upgrade')}
                   </span>
                   <div className="mt-3 flex items-start gap-3">
@@ -212,9 +213,9 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                 className="relative rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between">
-                  <span className="text-2xl">{mod.icon}</span>
+                  <ModuleIcon token={mod.token} />
                   <span
-                    className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
+                    className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white"
                     style={{ backgroundColor: 'var(--brand-primary)' }}
                   >
                     <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3">
@@ -262,8 +263,8 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                       className="rounded-2xl border border-dashed border-gray-300 dark:border-neutral-700 bg-white/60 dark:bg-neutral-900/60 p-5"
                     >
                       <div className="flex items-start justify-between">
-                        <span className="text-2xl grayscale opacity-70">{mod.icon}</span>
-                        <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold text-gray-600 dark:text-neutral-300">
+                        <ModuleIcon token={mod.token} className="opacity-60 grayscale" />
+                        <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-neutral-300">
                           🔒 {getText(`Disponible en ${needsTier}`, `Available on ${needsTier}`)}
                         </span>
                       </div>
@@ -284,7 +285,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                     key={mod.token}
                     className="rounded-2xl border border-dashed border-gray-300 dark:border-neutral-700 bg-white/60 dark:bg-neutral-900/60 p-5"
                   >
-                    <span className="text-2xl grayscale opacity-70">{mod.icon}</span>
+                    <ModuleIcon token={mod.token} className="opacity-60 grayscale" />
                     <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-neutral-200">
                       {getText(mod.es, mod.en)}
                     </p>

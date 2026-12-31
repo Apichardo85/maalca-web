@@ -157,7 +157,7 @@ export function TableroTienda({ slug, currency, initialOrders }: Props) {
           {days.map((d) => (
             <div key={d.key} className="flex flex-1 flex-col items-center justify-end gap-1" title={fmt.format(d.total)}>
               <div className="w-full rounded-md bg-brand-primary/80" style={{ height: `${Math.max(3, (d.total / maxDay) * 100)}%` }} />
-              <span className="text-[11px] text-gray-500 dark:text-neutral-400">{d.label}</span>
+              <span className="text-xs text-gray-500 dark:text-neutral-400">{d.label}</span>
             </div>
           ))}
         </div>

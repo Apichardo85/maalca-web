@@ -29,7 +29,7 @@ export function KpiTile({ label, value, suffix }: KpiTileProps) {
 
   return (
     <div className="relative bg-white dark:bg-neutral-900 rounded-2xl border border-gray-200/70 dark:border-neutral-800 p-5 shadow-sm">
-      <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500 mb-1">
+      <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500 mb-1">
         {label}
       </p>
       {value === null ? (

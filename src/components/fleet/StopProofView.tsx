@@ -21,7 +21,7 @@ export function StopProofView({ proof, compact = false }: { proof: StopProof; co
 
   return (
     <div className="mt-1.5 rounded-lg border border-gray-200 p-2 dark:border-neutral-800">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400">{t('Prueba de entrega', 'Proof of delivery')}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400">{t('Prueba de entrega', 'Proof of delivery')}</p>
       {who && <p className="mt-0.5 break-words text-xs text-gray-700 dark:text-neutral-300">{who}</p>}
       {(signature || photos.length > 0) && (
         <div className="mt-1.5 flex flex-wrap gap-2">
