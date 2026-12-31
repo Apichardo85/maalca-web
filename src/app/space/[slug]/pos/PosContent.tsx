@@ -694,7 +694,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                 </div>
               )}
               {splitCount && (
-                <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">
+                <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">
                   {getText(
                     'Solo referencia para el mesero — el cobro sigue siendo uno solo.',
                     "For the waiter's reference only — the charge is still a single one.",

@@ -2,6 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 🎨 Biblia de diseño (manda en el panel)
+
+`docs/design/biblia.md` es la regla de cómo se ve y se comporta MaalCa (aprobada el 31 dic 2026). Antes de tocar una pantalla del panel:
+- Componentes base en `src/components/ds/` (`Button`, `ButtonLink`, `buttonClasses`, `PageHeader`). No armar botones ni cabeceras a mano.
+- Navegación del panel: una sola lista en `src/lib/space-nav.ts` (la leen la barra lateral y el menú del celular).
+- Iconos: `lucide-react`, nunca emojis en la interfaz. Iconos de módulo: `src/lib/module-icons.tsx`.
+- Fechas y dinero: `src/lib/format.ts`. Prohibido `toLocaleDateString()` sin idioma.
+- Revisar en 1440, 768 y 390 px antes de subir.
+
 ## ⚠️ CRITICAL - READ FIRST
 
 **BEFORE making ANY changes to styling, branding, or components:**

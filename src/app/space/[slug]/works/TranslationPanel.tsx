@@ -12,6 +12,7 @@ import type {
   WorkChapterTranslationRef,
   WorkTranslationOverview,
 } from '@/lib/creator';
+import { formatDate } from '@/lib/format';
 
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
@@ -205,7 +206,7 @@ export function TranslationPanel({
           )}
           {open.validatedAt && (
             <span className="text-xs text-emerald-700 dark:text-emerald-400">
-              ✓ {getText('Validado por la revisora', 'Validated by the reviewer')} {new Date(open.validatedAt).toLocaleDateString()}
+              ✓ {getText('Validado por la revisora', 'Validated by the reviewer')} {formatDate(open.validatedAt)}
             </span>
           )}
           {open.modelId && (

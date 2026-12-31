@@ -275,7 +275,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
               </h2>
               <div className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-[11px] font-medium text-gray-500 dark:text-neutral-400">
+                  <p className="text-xs font-medium text-gray-500 dark:text-neutral-400">
                     {getText('Visitas', 'Visits')}
                   </p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums">
@@ -283,7 +283,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-gray-500 dark:text-neutral-400">
+                  <p className="text-xs font-medium text-gray-500 dark:text-neutral-400">
                     {getText('Pedidos pagados', 'Paid orders')}
                   </p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums">
@@ -291,7 +291,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-gray-500 dark:text-neutral-400">
+                  <p className="text-xs font-medium text-gray-500 dark:text-neutral-400">
                     {getText('Tasa de conversión', 'Conversion rate')}
                   </p>
                   <p className="text-xl font-bold text-brand-primary tabular-nums">
@@ -299,7 +299,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-gray-500 dark:text-neutral-400">
+                  <p className="text-xs font-medium text-gray-500 dark:text-neutral-400">
                     {getText('Ingresos', 'Revenue')}
                   </p>
                   <p className="text-xl font-bold text-gray-900 dark:text-white tabular-nums">
@@ -414,7 +414,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                     })}
                   </div>
                 </div>
-                <div className="mt-2 flex justify-between text-[10px] text-gray-400 dark:text-neutral-600">
+                <div className="mt-2 flex justify-between text-xs text-gray-400 dark:text-neutral-600">
                   <span>{formatShortDate(detailed!.dailyCounts[0].date, language)}</span>
                   <span>{formatShortDate(detailed!.dailyCounts[detailed!.dailyCounts.length - 1].date, language)}</span>
                 </div>

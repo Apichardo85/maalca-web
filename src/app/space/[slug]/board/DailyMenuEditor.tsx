@@ -212,7 +212,7 @@ export function DailyMenuEditor({ slug, initialMenu, products, getText }: Props)
           return (
             <div key={i} className="rounded-xl border border-gray-200/70 p-3 dark:border-neutral-800">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
                   {KIND_LABEL[s.kind][lang]}
                 </span>
                 <span className="text-xs text-gray-400">{KIND_LABEL[s.kind].hint[lang]}</span>
@@ -263,7 +263,7 @@ export function DailyMenuEditor({ slug, initialMenu, products, getText }: Props)
                       ))}
                     </select>
                     {product && product.sizes.length > 0 && (
-                      <span className="text-[11px] text-gray-400">{getText('La TV muestra un precio por tamaño:', 'The TV shows one price per size:')} {product.sizes.join(' · ')}</span>
+                      <span className="text-xs text-gray-400">{getText('La TV muestra un precio por tamaño:', 'The TV shows one price per size:')} {product.sizes.join(' · ')}</span>
                     )}
                   </label>
                 )}

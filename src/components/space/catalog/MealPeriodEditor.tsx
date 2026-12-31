@@ -42,7 +42,7 @@ export function MealPeriodEditor({ value, onChange, compact = false }: MealPerio
             key={p}
             type="button"
             onClick={() => toggle(p)}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
               active
                 ? "text-white"
                 : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"

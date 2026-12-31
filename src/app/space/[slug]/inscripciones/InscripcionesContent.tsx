@@ -143,7 +143,7 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                   {e.taken}
                   {e.capacity != null ? ` / ${e.capacity}` : ''} {getText('personas', 'people')}
                   {full && (
-                    <span className="ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                    <span className="ml-2 rounded px-1.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                       {getText('Cupo lleno', 'Full')}
                     </span>
                   )}
@@ -221,10 +221,10 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold">{s.name}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[s.status]}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[s.status]}`}>
                       {STATUS_LABELS[s.status][language]}
                     </span>
-                    <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-neutral-300">
+                    <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300">
                       {s.kind === 'event' ? `📅 ${getText('Evento', 'Event')}` : `🙋 ${getText('Voluntario', 'Volunteer')}`}
                     </span>
                   </div>

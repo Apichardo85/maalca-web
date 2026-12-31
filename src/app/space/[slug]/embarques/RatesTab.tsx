@@ -137,7 +137,7 @@ export function RatesTab({ slug, currency, zones, rates, notify, onZonesChange, 
     destinationZoneId: r.destinationZoneId ?? '', promoNote: r.promoNote ?? '', promoNoteEn: r.promoNoteEn ?? '', isActive: r.isActive, sortOrder: r.sortOrder,
   });
 
-  const inactive = <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-text-muted">{getText('Inactiva', 'Off')}</span>;
+  const inactive = <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold text-text-muted">{getText('Inactiva', 'Off')}</span>;
   const activeBox = (checked: boolean, onChange: (v: boolean) => void) => (
     <label className="flex cursor-pointer items-center gap-3 text-sm">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-brand-primary" />

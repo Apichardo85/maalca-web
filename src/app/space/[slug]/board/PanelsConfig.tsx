@@ -152,7 +152,7 @@ export function PanelsConfig({ orientation, panels, categories, images, allowInh
                             type="button"
                             disabled={disabled || inheritPanels}
                             onClick={() => setStyle(i, st)}
-                            className={`flex-1 rounded-full border px-2 py-1 text-[11px] font-medium disabled:opacity-50 ${active ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700'}`}
+                            className={`flex-1 rounded-full border px-2 py-1 text-xs font-medium disabled:opacity-50 ${active ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700'}`}
                           >
                             {st === 'Modern' ? getText('Moderno', 'Modern') : getText('Tropical 🌺', 'Tropical 🌺')}
                           </button>
@@ -168,7 +168,7 @@ export function PanelsConfig({ orientation, panels, categories, images, allowInh
                 );
               })}
             </div>
-            <p className="mt-2 text-[11px] text-gray-400 dark:text-neutral-500">
+            <p className="mt-2 text-xs text-gray-400 dark:text-neutral-500">
               {getText(
                 'Los flyers no rotan: el menú queda fijo todo el día (animado) y solo los comerciales cambian. En TV vertical, si hay comerciales, rotan abajo del menú del día. "Imagen fija": cualquier imagen subida en Comerciales (ej. tu menú impreso) queda fija en ese espacio.',
                 "Flyers don't rotate: the menu stays up all day (animated) and only the commercials change. On a vertical TV, commercials rotate below the daily menu. \"Fixed image\": any image uploaded in Commercials (e.g. your printed menu) stays fixed in that spot.",
@@ -178,7 +178,7 @@ export function PanelsConfig({ orientation, panels, categories, images, allowInh
         </div>
         <div className="flex flex-col items-center gap-1">
           <Thumb orientation={effOrientation} panels={effPanels} />
-          <span className="max-w-[140px] text-center text-[10px] text-gray-400 dark:text-neutral-500">
+          <span className="max-w-[140px] text-center text-xs text-gray-400 dark:text-neutral-500">
             {(effOrientation === 'Portrait' ? effPanels.slice(0, 1) : effPanels).map(label).join(' · ')}
           </span>
         </div>

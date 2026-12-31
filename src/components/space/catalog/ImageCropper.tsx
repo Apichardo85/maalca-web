@@ -155,7 +155,7 @@ export function ImageCropper({
           className="flex-1 accent-blue-600"
         />
       </div>
-      <p className="text-[11px] text-gray-400 leading-relaxed">
+      <p className="text-xs text-gray-400 leading-relaxed">
         {getText(
           'Arrastra para mover, pellizca o usa el zoom. Lo que ves dentro del marco es lo que se guarda. 1:1 es el formato de las tarjetas del menú.',
           'Drag to move, pinch or use the zoom. What is inside the frame is what gets saved. 1:1 matches the menu cards.',

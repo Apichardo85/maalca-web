@@ -2,6 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { Calculator, Clock, ExternalLink, Share2, MessageCircle, Monitor, PackageX, Plus, TriangleExclamationPoint, type LucideIcon } from 'lucide-react';
+import { ModuleIcon } from '@/lib/module-icons';
+import { buttonClasses } from '@/components/ds/Button';
 import { track } from '@/lib/analytics';
 import {
   getPlanLimits,
@@ -168,7 +171,7 @@ export function SpaceDashboard({
         {justUpgraded && (
           <div className="mb-6 rounded-2xl border border-brand-primary bg-brand-primary/5 p-6 text-center">
             <h2 className="text-xl font-semibold text-brand-primary">
-              {getText('¡Bienvenido a Growth! 🎉', 'Welcome to Growth! 🎉')}
+              {getText('¡Bienvenido a Growth!', 'Welcome to Growth!')}
             </h2>
             <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-300">
               {getText(
@@ -191,7 +194,7 @@ export function SpaceDashboard({
                 {greeting} · {dateLabel}
               </p>
               <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-                {business.name} 🚀
+                {business.name}
               </h1>
               <p className="mt-1 text-sm text-gray-600 dark:text-neutral-400">
                 {getText('Tu negocio está en línea', 'Your business is online')}
@@ -201,9 +204,10 @@ export function SpaceDashboard({
               href={`/${business.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-shrink-0 rounded-full bg-neutral-900 dark:bg-white px-4 py-2 text-sm font-medium text-white dark:text-neutral-900 transition hover:bg-neutral-800 dark:hover:bg-neutral-100"
+              className={buttonClasses('secondary', 'md', 'flex-shrink-0')}
             >
-              {getText('Ver mi página ↗', 'View my page ↗')}
+              <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {getText('Ver mi página', 'View my page')}
             </a>
           </div>
 
@@ -241,7 +245,7 @@ export function SpaceDashboard({
             <div className="mt-3 space-y-2">
               {business.modulos_activos.includes('workforce') && (
                 <PublicLinkRow
-                  icon="⏱️"
+                  icon={Clock}
                   label={getText('Ponche (entrada/salida)', 'Clock in/out')}
                   path={`/${business.slug}/ponche`}
                   getText={getText}
@@ -249,7 +253,7 @@ export function SpaceDashboard({
               )}
               {business.modulos_activos.includes('pos') && (
                 <PublicLinkRow
-                  icon="🧮"
+                  icon={Calculator}
                   label={getText('Kiosko de autopedidos', 'Self-order kiosk')}
                   path={`/${business.slug}/kiosk`}
                   getText={getText}
@@ -257,7 +261,7 @@ export function SpaceDashboard({
               )}
               {business.modulos_activos.includes('board') && (
                 <PublicLinkRow
-                  icon="📺"
+                  icon={Monitor}
                   label={getText('Pantalla (menú/catálogo)', 'Screen (menu/catalog)')}
                   path={`/${business.slug}/board`}
                   getText={getText}
@@ -273,7 +277,7 @@ export function SpaceDashboard({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                  {getText('Tu página ya se ve poblada ✨', 'Your page already looks populated ✨')}
+                  {getText('Tu página ya se ve poblada', 'Your page already looks populated')}
                 </p>
                 <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">
                   {getText(
@@ -323,7 +327,7 @@ export function SpaceDashboard({
 
             <Link
               href={`/space/${business.slug}/catalog/new`}
-              className="mt-4 block w-full rounded-full bg-neutral-900 dark:bg-white py-2.5 text-center text-sm font-medium text-white dark:text-neutral-900 transition hover:bg-neutral-800 dark:hover:bg-neutral-100"
+              className={buttonClasses('primary', 'md', 'mt-4 w-full')}
             >
               {getText('+ Agregar mi primer item real', '+ Add my first real item')}
             </Link>
@@ -333,7 +337,7 @@ export function SpaceDashboard({
         {/* Near-limit warning */}
         {showWarning && (
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/20 p-4">
-            <span className="text-xl">⚡</span>
+            <TriangleExclamationPoint className="h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex-1">
               <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
                 {getText(
@@ -358,7 +362,7 @@ export function SpaceDashboard({
         {atLimit && (
           <div className="mt-6 rounded-2xl border border-brand-primary bg-brand-primary/5 p-6">
             <p className="font-medium text-brand-primary">
-              {getText('Estás creciendo 🔥', "You're growing 🔥")}
+              {getText('Estás creciendo', "You're growing")}
             </p>
             <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
               {getText(
@@ -371,7 +375,7 @@ export function SpaceDashboard({
                 track('upgrade_clicked', { source: 'limit_reached', business_id: business.id });
                 setShowUpgrade(true);
               }}
-              className="mt-4 rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-brand-primary-hover"
+              className={buttonClasses('primary', 'md', 'mt-4')}
             >
               {getText(`Mejorar — $${growthPrice}/mes`, `Upgrade — $${growthPrice}/mo`)}
             </button>
@@ -419,7 +423,7 @@ export function SpaceDashboard({
                 track('upgrade_clicked', { source: 'trial_expired', business_id: business.id });
                 setShowUpgrade(true);
               }}
-              className="mt-4 rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-brand-primary-hover"
+              className={buttonClasses('primary', 'md', 'mt-4')}
             >
               {getText(`Mejorar — $${growthPrice}/mes`, `Upgrade — $${growthPrice}/mo`)}
             </button>
@@ -429,7 +433,7 @@ export function SpaceDashboard({
         {/* Alerta de stock bajo (Inventario) */}
         {lowStock && (
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/20 p-4">
-            <span className="text-xl">📦</span>
+            <PackageX className="h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
                 {getText(
@@ -483,7 +487,7 @@ export function SpaceDashboard({
                 href={`/space/${business.slug}/catalog/new`}
                 className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
               >
-                <span>➕</span> {getText('Agregar item', 'Add item')}
+                <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> {getText('Agregar item', 'Add item')}
               </Link>
               <a
                 href={`/${business.slug}`}
@@ -491,19 +495,19 @@ export function SpaceDashboard({
                 rel="noopener noreferrer"
                 className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
               >
-                <span>👁️</span> {getText('Ver mi página', 'View my page')}
+                <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> {getText('Ver mi página', 'View my page')}
               </a>
               <Link
                 href={`/space/${business.slug}/design?tab=canales`}
                 className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
               >
-                <span>💬</span> {getText('Configurar canales', 'Configure channels')}
+                <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> {getText('Configurar canales', 'Configure channels')}
               </Link>
               <button
                 onClick={copyLink}
                 className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
               >
-                <span>🔗</span> {copied ? getText('✓ Link copiado', '✓ Link copied') : getText('Compartir link', 'Share link')}
+                <Share2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> {copied ? getText('✓ Link copiado', '✓ Link copied') : getText('Compartir link', 'Share link')}
               </button>
             </div>
           </div>
@@ -624,7 +628,7 @@ export function SpaceDashboard({
               return (
                 <ModuleCard
                   key={m.token}
-                  icon={m.icon}
+                  token={m.token}
                   title={getText(m.es, m.en)}
                   body={body}
                   href={`/space/${business.slug}/${MODULE_PATH[m.token]}`}
@@ -632,7 +636,7 @@ export function SpaceDashboard({
               );
             })}
             <ModuleCard
-              icon="🧩"
+              token="modules"
               title={getText('Explora más módulos', 'Explore more modules')}
               body={getText('Ve qué más puedes activar →', 'See what else you can activate →')}
               href={`/space/${business.slug}/modules`}
@@ -702,14 +706,15 @@ function ChecklistItem({ done, label, description, href, onClick, cta }: Checkli
 }
 
 interface ModuleCardProps {
-  icon: string;
+  /** Token del módulo (lib/module-icons.tsx); sin token se usa el icono genérico. */
+  token: string;
   title: string;
   body: string;
   href: string;
   compact?: boolean;
 }
 
-function ModuleCard({ icon, title, body, href, compact }: ModuleCardProps) {
+function ModuleCard({ token, title, body, href, compact }: ModuleCardProps) {
   return (
     <Link
       href={href}
@@ -717,7 +722,7 @@ function ModuleCard({ icon, title, body, href, compact }: ModuleCardProps) {
         compact ? 'flex items-center gap-3 p-4' : 'p-5'
       }`}
     >
-      <span className={compact ? 'text-xl' : 'text-2xl'}>{icon}</span>
+      <ModuleIcon token={token} size={compact ? 'sm' : 'md'} />
       <div className={compact ? 'min-w-0' : 'mt-3'}>
         <p className="text-sm font-semibold text-gray-900 dark:text-white">{title}</p>
         <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-neutral-400">{body}</p>
@@ -727,14 +732,14 @@ function ModuleCard({ icon, title, body, href, compact }: ModuleCardProps) {
 }
 
 interface PublicLinkRowProps {
-  icon: string;
+  icon: LucideIcon;
   label: string;
   /** Relative path, e.g. "/mi-negocio/ponche" — resolved against window.location.origin to copy. */
   path: string;
   getText: (es: string, en: string) => string;
 }
 
-function PublicLinkRow({ icon, label, path, getText }: PublicLinkRowProps) {
+function PublicLinkRow({ icon: Icon, label, path, getText }: PublicLinkRowProps) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -746,11 +751,11 @@ function PublicLinkRow({ icon, label, path, getText }: PublicLinkRowProps) {
 
   return (
     <div className="flex items-center gap-3 rounded-xl bg-gray-50 dark:bg-neutral-800/60 px-3 py-2.5">
-      <span className="text-lg">{icon}</span>
+      <Icon className="h-5 w-5 flex-shrink-0 text-neutral-500 dark:text-neutral-400" strokeWidth={1.75} aria-hidden="true" />
       <span className="flex-1 truncate text-sm font-medium text-gray-800 dark:text-neutral-200">{label}</span>
       <button
         onClick={copy}
-        className="flex-shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-700"
+        className={buttonClasses('secondary', 'sm', 'flex-shrink-0')}
       >
         {copied ? getText('✓ Copiado', '✓ Copied') : getText('Copiar', 'Copy')}
       </button>
@@ -758,9 +763,10 @@ function PublicLinkRow({ icon, label, path, getText }: PublicLinkRowProps) {
         href={path}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex-shrink-0 rounded-full bg-neutral-900 dark:bg-white px-3 py-1 text-xs font-medium text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-100"
+        className={buttonClasses('ghost', 'sm', 'flex-shrink-0')}
       >
-        {getText('Abrir ↗', 'Open ↗')}
+        <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        {getText('Abrir', 'Open')}
       </a>
     </div>
   );

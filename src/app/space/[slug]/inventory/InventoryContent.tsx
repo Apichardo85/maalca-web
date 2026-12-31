@@ -786,12 +786,12 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-semibold">{item.name}</p>
                       {(item.trackingMode === 'lot' || item.trackingMode === 'serial') && (
-                        <span className="shrink-0 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600 dark:text-neutral-300">
+                        <span className="shrink-0 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-neutral-300">
                           {item.trackingMode === 'lot' ? getText('Por lote', 'By lot') : getText('Por serie', 'By serial')}
                         </span>
                       )}
                       {lowStock && (
-                        <span className="shrink-0 rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                        <span className="shrink-0 rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
                           {getText('Stock bajo', 'Low stock')}
                         </span>
                       )}
@@ -810,7 +810,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                         .join(' · ')}
                     </p>
                     {(item.barcode || item.internalCode) && (
-                      <p className="mt-0.5 truncate text-[11px] text-gray-400 dark:text-neutral-500">
+                      <p className="mt-0.5 truncate text-xs text-gray-400 dark:text-neutral-500">
                         {item.barcode
                           ? `${getText('Cód. barra', 'Barcode')}: ${item.barcode}`
                           : `${getText('Cód. interno', 'Internal code')}: ${item.internalCode}`}

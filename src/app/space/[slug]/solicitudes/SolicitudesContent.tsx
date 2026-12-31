@@ -65,7 +65,7 @@ export function SolicitudesContent({ slug, hasQuotes, hasMembers, proposals, lis
             >
               {t.label}
               {t.count > 0 && (
-                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] ${tab === t.key ? 'bg-white/25' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}`}>{t.count}</span>
+                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-xs ${tab === t.key ? 'bg-white/25' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}`}>{t.count}</span>
               )}
             </button>
           ))}

@@ -143,7 +143,7 @@ export function FleetTab({ slug, vehicles, notify }: Props) {
                 [`${t('Costo por', 'Cost per')} ${report.unit}`, report.totals.costPerDistance != null ? money(report.totals.costPerDistance) : '—'],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl bg-gray-50 p-2 dark:bg-neutral-900">
-                  <dt className="text-[11px] text-gray-500 dark:text-neutral-400">{label}</dt>
+                  <dt className="text-xs text-gray-500 dark:text-neutral-400">{label}</dt>
                   <dd className="mt-0.5 text-sm font-bold">{value}</dd>
                 </div>
               ))}

@@ -381,13 +381,13 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
                       >
                         <span className="text-lg font-bold">TV {i + 1}</span>
                         {s.screenId === lead?.screenId && (
-                          <span className="text-[10px] uppercase tracking-wide text-white/60">
+                          <span className="text-xs uppercase tracking-wide text-white/60">
                             {isSpan ? getText('comerciales', 'ads') : getText('contenido', 'content')}
                           </span>
                         )}
                       </button>
                       <p className="truncate text-xs font-medium" title={s.screenName}>{s.screenName}</p>
-                      <p className="truncate text-[11px] text-gray-500 dark:text-neutral-400" title={contentLabel(s.screenId)}>
+                      <p className="truncate text-xs text-gray-500 dark:text-neutral-400" title={contentLabel(s.screenId)}>
                         {isSpan ? contentLabel(s.screenId) : getText('Igual a TV 1', 'Same as TV 1')}
                       </p>
                       <div className="flex flex-wrap gap-1">
@@ -459,7 +459,7 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
             <p className="text-sm font-semibold">{qr.title}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr.dataUrl} alt="QR" className="mx-auto mt-3 w-60 rounded-lg bg-white p-1" />
-            <p className="mt-2 break-all text-[11px] text-gray-500 dark:text-neutral-400">{qr.url}</p>
+            <p className="mt-2 break-all text-xs text-gray-500 dark:text-neutral-400">{qr.url}</p>
             <button onClick={() => setQr(null)} className={`mt-3 ${btn}`}>{getText('Cerrar', 'Close')}</button>
           </div>
         </div>

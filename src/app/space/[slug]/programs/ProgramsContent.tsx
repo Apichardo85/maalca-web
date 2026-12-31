@@ -284,7 +284,7 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
                 </button>
               )}
             </div>
-            <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">
+            <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">
               {getText('Se ve bien con o sin foto -- súbela solo si tienes una.', 'Looks good with or without a photo -- only add one if you have it.')}
             </p>
           </div>
@@ -437,7 +437,7 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{p.title}</span>
                     {!p.isActive && (
-                      <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 bg-gray-100 dark:bg-neutral-800 dark:text-neutral-400">
+                      <span className="rounded px-1.5 py-0.5 text-xs font-semibold text-gray-500 bg-gray-100 dark:bg-neutral-800 dark:text-neutral-400">
                         {getText('Oculto', 'Hidden')}
                       </span>
                     )}

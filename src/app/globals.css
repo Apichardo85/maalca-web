@@ -21,6 +21,18 @@
   --brand-primary: #045AFE;
   --brand-primary-hover: #0348CB;
   --brand-secondary: #02318B;
+
+  /* Biblia de diseño (docs/design/biblia.md §2) */
+  --page: #f5f7fa;
+  --brand-soft: #f2f6fe;
+  --border-strong: #d1d5db;
+  --success: #047857;
+  --success-soft: #e7f7ef;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
   
   /* Light gradients */
   --gradient-primary: linear-gradient(135deg, #fefefe 0%, #f8f9fa 100%);
@@ -31,18 +43,18 @@
 
 [data-theme="dark"] {
   /* Dark theme */
-  --background: #0a0a0a;
+  --background: #0b1020;   /* azul noche de la marca (biblia §2), antes #0a0a0a */
   --foreground: #ffffff;
   
   /* Dark theme tokens */
-  --surface: #1a1a1a;
-  --surface-elevated: #2a2a2a;
-  --surface-muted: #1a1a1a;
+  --surface: #141b2e;
+  --surface-elevated: #1e2742;
+  --surface-muted: #0f1526;
   --text-primary: #ffffff;
   --text-secondary: #d1d5db;
   --text-muted: #9ca3af;
-  --border: #374151;
-  --border-muted: #1f2937;
+  --border: #27325a;
+  --border-muted: #1e2742;
   
   /* Brand colors (same in both themes) */
   --brand-primary: #045AFE;
@@ -50,10 +62,22 @@
   --brand-secondary: #02318B;
   
   /* Dark gradients */
-  --gradient-primary: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-  --gradient-secondary: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  --gradient-primary: linear-gradient(135deg, #0b1020 0%, #141b2e 100%);
+  --gradient-secondary: linear-gradient(135deg, #141b2e 0%, #1e2742 100%);
   --gradient-accent: linear-gradient(135deg, #045AFE 0%, #02318B 100%);
-  --gradient-hero: linear-gradient(135deg, rgba(10,10,10,0.95) 0%, rgba(26,26,26,0.95) 100%);
+  --gradient-hero: linear-gradient(135deg, rgba(11,16,32,0.95) 0%, rgba(20,27,46,0.95) 100%);
+
+  /* Biblia de diseño (docs/design/biblia.md §2) */
+  --page: #0b1020;
+  --brand-soft: #0f1d3d;
+  --border-strong: #4a5578;
+  --success: #34d399;
+  --success-soft: #0b2e22;
+  --warning: #fbbf24;
+  --warning-soft: #3a2a07;
+  --danger: #f87171;
+  --danger-soft: #3b1212;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 @theme inline {
@@ -70,6 +94,16 @@
   --color-brand-primary: var(--brand-primary);
   --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-secondary: var(--brand-secondary);
+  --color-page: var(--page);
+  --color-brand-soft: var(--brand-soft);
+  --color-border-strong: var(--border-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-card: var(--shadow-card);
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
 
@@ -528,4 +562,65 @@ html.light-theme .from-gray-500 {
   height: 0;
   pointer-events: none;
   color: #9ca3af;
+}
+
+
+/* =============================================================================
+   PANEL DEL DUEÑO (.space-ui) — docs/design/biblia.md
+   Capa del sistema de diseño para /space/[slug]. Se aplica en el layout del panel.
+   - Letra DM Sans (decisión 1, 31 dic 2026).
+   - Una sola escala de grises: gray-* y neutral-* son el mismo gris en claro, y en oscuro los dos pasan al
+     azul noche de la marca (decisión 4). Así 266 usos de gray y 575 de neutral dejan de verse distintos sin
+     tocar cada pantalla; el código nuevo usa tokens o neutral-*.
+   - text-xs sube de 12 a 13 px: era el texto de lectura de medio panel (1,478 usos).
+   - En celular los campos van a 16 px para que iOS no haga zoom al tocarlos.
+   ============================================================================= */
+.space-ui {
+  font-family: var(--font-panel), ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f5f5f5;
+  --color-gray-200: #e5e5e5;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #737373;
+  --color-gray-600: #525252;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+  --color-gray-950: #0a0a0a;
+}
+
+[data-theme="dark"] .space-ui {
+  --color-gray-50: #f5f7fa;   --color-neutral-50: #f5f7fa;
+  --color-gray-100: #eef1f5;  --color-neutral-100: #eef1f5;
+  --color-gray-200: #e2e6ec;  --color-neutral-200: #e2e6ec;
+  --color-gray-300: #cbd2dc;  --color-neutral-300: #cbd2dc;
+  --color-gray-400: #9aa3b5;  --color-neutral-400: #9aa3b5;
+  --color-gray-500: #6b7489;  --color-neutral-500: #6b7489;
+  --color-gray-600: #4a5578;  --color-neutral-600: #4a5578;
+  --color-gray-700: #313c61;  --color-neutral-700: #313c61;
+  --color-gray-800: #1e2742;  --color-neutral-800: #1e2742;
+  --color-gray-900: #141b2e;  --color-neutral-900: #141b2e;
+  --color-gray-950: #0b1020;  --color-neutral-950: #0b1020;
+}
+
+@media (max-width: 767px) {
+  .space-ui input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  .space-ui select,
+  .space-ui textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* En pantallas táctiles, las filas de pestañas y categorías que se deslizan no muestran la barra gris
+   (biblia §4). Con ratón se deja, porque en tablas anchas es la forma de desplazarse. */
+@media (hover: none) {
+  .space-ui .overflow-x-auto {
+    scrollbar-width: none;
+  }
+  .space-ui .overflow-x-auto::-webkit-scrollbar {
+    display: none;
+  }
 }

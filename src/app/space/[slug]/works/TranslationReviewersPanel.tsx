@@ -6,6 +6,7 @@
 // capítulo por capítulo. Con revisora activa solo se publican capítulos validados. Cotización por palabra.
 import { useCallback, useEffect, useState } from 'react';
 import type { TranslationReviewPanel } from '@/lib/creator';
+import { formatDate } from '@/lib/format';
 
 interface Props {
   /** /api/space/{slug}/works/{workId}/translations/{lang} */
@@ -100,8 +101,8 @@ export function TranslationReviewersPanel({ url, getText, toastError, toastSucce
             </span>
           </div>
           <p className="text-xs text-gray-500 dark:text-neutral-400">
-            {active.lastSentAt ? `${getText('Enlace enviado', 'Link sent')} ${new Date(active.lastSentAt).toLocaleDateString()}` : getText('El correo no salió: copia el enlace y mándaselo.', 'The email did not go out: copy the link and send it.')}
-            {active.lastSeenAt && ` · ${getText('entró', 'last visit')} ${new Date(active.lastSeenAt).toLocaleDateString()}`}
+            {active.lastSentAt ? `${getText('Enlace enviado', 'Link sent')} ${formatDate(active.lastSentAt)}` : getText('El correo no salió: copia el enlace y mándaselo.', 'The email did not go out: copy the link and send it.')}
+            {active.lastSeenAt && ` · ${getText('entró', 'last visit')} ${formatDate(active.lastSeenAt)}`}
           </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={linkBtn} onClick={() => void copy(active.id, active.url)}>{copied === active.id ? getText('copiado ✓', 'copied ✓') : getText('Copiar enlace', 'Copy link')}</button>

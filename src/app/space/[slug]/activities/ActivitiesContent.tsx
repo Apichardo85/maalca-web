@@ -325,7 +325,7 @@ export function ActivitiesContent({ slug, initialActivities }: Props) {
               onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
               placeholder={getText('Sin límite', 'No limit')}
             />
-            <p className="mt-1 text-[11px] text-gray-400 dark:text-neutral-500">
+            <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">
               {getText(
                 'Quien se anote desde tu página queda confirmado hasta llenar el cupo; después aparece "Cupo lleno".',
                 'People who sign up from your page are confirmed until the capacity is reached; then it shows "Full".',
@@ -412,7 +412,7 @@ export function ActivitiesContent({ slug, initialActivities }: Props) {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{a.title}</span>
                   {isPast && (
-                    <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 bg-gray-100 dark:bg-neutral-800 dark:text-neutral-400">
+                    <span className="rounded px-1.5 py-0.5 text-xs font-semibold text-gray-500 bg-gray-100 dark:bg-neutral-800 dark:text-neutral-400">
                       {getText('Pasado', 'Past')}
                     </span>
                   )}

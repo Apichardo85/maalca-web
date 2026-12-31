@@ -696,18 +696,18 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                   <p className="min-w-0 truncate text-sm font-medium">
                     {a.customer?.name ?? getText('Cliente', 'Customer')} · {a.service?.name ?? '—'}
                   </p>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[a.status] ?? 'bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400'}`}>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[a.status] ?? 'bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400'}`}>
                     {STATUS_LABELS[a.status]?.[language] ?? a.status}
                   </span>
                   {a.isVirtual && (
-                    <span className="shrink-0 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-neutral-300">
+                    <span className="shrink-0 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300">
                       💻 {getText('Virtual', 'Virtual')}
                     </span>
                   )}
                 </div>
                 <p className="mt-0.5 text-xs text-gray-400 dark:text-neutral-500">
                   {apptKey(a) === todayStr && (
-                    <span className="mr-1.5 rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-semibold text-brand-primary">
+                    <span className="mr-1.5 rounded-full bg-brand-primary/10 px-2 py-0.5 text-xs font-semibold text-brand-primary">
                       {getText('Hoy', 'Today')}
                     </span>
                   )}

@@ -1,6 +1,8 @@
 // Contratos y cobros (clientes por contrato): tipos y helpers compartidos. Reflejan los DTO de maalca-api
 // (ContractDtos.cs, AccountsReceivableDtos.cs, CustomerImportDtos.cs); si cambian allá, cambian acá.
 
+import { formatDate as formatDateShared } from '@/lib/format';
+
 export type DeliveryFrequency = 'daily' | 'weekly' | 'on_demand';
 export type BillingCycle = 'weekly' | 'biweekly' | 'monthly';
 
@@ -180,13 +182,9 @@ export function moneyFormatter(currency: 'USD' | 'DOP') {
 
 // Fechas sin hora ('2026-10-02' o '...T00:00:00') se pintan con el calendario local: `new Date()` las lee
 // como UTC y en América se verían un día antes (mismo criterio que Facturas).
+/** Fecha corta en el idioma del panel (30 dic 2026). La lógica vive en lib/format.ts (biblia §3). */
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  if (/^\d{4}-\d{2}-\d{2}(T00:00:00(\.0+)?Z?)?$/.test(iso)) {
-    const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString();
-  }
-  return new Date(iso).toLocaleDateString();
+  return formatDateShared(iso);
 }
 
 /** Lee el mensaje de error del API ({ error: { message } }) o devuelve el texto de respaldo. */

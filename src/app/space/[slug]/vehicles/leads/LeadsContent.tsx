@@ -174,11 +174,11 @@ export function LeadsContent({ slug, currency, initialLeads }: Props) {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
                         {KIND_LABELS[l.kind]?.[lang] ?? l.kind}
                       </span>
                       {l.status === 'new' && (
-                        <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-bold text-white">{t('Nuevo', 'New')}</span>
+                        <span className="rounded-full bg-brand-primary px-2 py-0.5 text-xs font-bold text-white">{t('Nuevo', 'New')}</span>
                       )}
                     </div>
                     <p className="mt-1 text-base font-semibold">{l.name}</p>

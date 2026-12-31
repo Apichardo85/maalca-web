@@ -151,7 +151,7 @@ export function ChangeHistoryList({
         <li key={s.id} className={`rounded-xl border border-border bg-surface p-3 ${s.revertedAt ? 'opacity-70' : ''}`}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <p className="text-xs text-text-secondary">
-              <span className={`mr-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${IMPACT_STYLES[s.impactLevel ?? 'green']}`}>
+              <span className={`mr-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold ${IMPACT_STYLES[s.impactLevel ?? 'green']}`}>
                 {IMPACT_LABELS[s.impactLevel ?? 'green'][es ? 'es' : 'en']}
               </span>
               <span className="font-medium text-text-primary">{KIND_LABELS[s.actorKind][es ? 'es' : 'en']}</span>
@@ -176,7 +176,7 @@ export function ChangeHistoryList({
                   {r.entityName ? `: ${r.entityName}` : ''} <span className="text-xs text-text-muted">({opLabel(r.operation)})</span>
                 </p>
                 {(r.surfacesEs?.length ?? 0) > 0 && (
-                  <p className="mt-0.5 text-[11px] text-text-muted">
+                  <p className="mt-0.5 text-xs text-text-muted">
                     {getText('Se ve en', 'Shows in')}: {(es ? r.surfacesEs : r.surfacesEn).join(' · ')}
                     {(es ? r.noteEs : r.noteEn) && <span className="block">{es ? r.noteEs : r.noteEn}</span>}
                   </p>

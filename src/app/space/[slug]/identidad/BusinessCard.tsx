@@ -149,7 +149,7 @@ export function BusinessCard({ business, qrDataUrl }: Props) {
               style={{ background: '#ffffff', border: `1px solid ${pal.borderSoft}` }}
             />
           )}
-          <span className="text-[10px]" style={{ color: pal.accentText }}>maalca.com/{business.slug}</span>
+          <span className="text-xs" style={{ color: pal.accentText }}>maalca.com/{business.slug}</span>
         </div>
       </div>
 

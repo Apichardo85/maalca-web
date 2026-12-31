@@ -13,6 +13,9 @@ import { CustomerInsights } from './CustomerInsights';
 import { SalesReport } from './SalesReport';
 import { ImportTab } from '../contratos/ImportTab';
 import { Pagination } from '@/components/ui/Pagination';
+import { ChartColumn, Plus, Upload } from 'lucide-react';
+import { Button } from '@/components/ds/Button';
+import { PageHeader } from '@/components/ds/PageHeader';
 
 const PAGE_SIZE = 50;
 
@@ -395,40 +398,28 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-8">
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
 
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{getText('Clientes', 'Customers')}</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
-            {getText(
-              'Historial acumulado de citas, facturas, reservas y visitas — sin importar por dónde entraron.',
-              'Accumulated history of appointments, invoices, reservations, and visits — no matter which module they came through.',
-            )}
-          </p>
-        </div>
-        <div className="flex flex-shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={() => setShowImport(true)}
-            className="flex min-h-11 items-center justify-center rounded-full border border-gray-200 px-4 text-sm font-medium text-gray-700 transition hover:border-brand-primary dark:border-neutral-700 dark:text-neutral-300"
-          >
-            ⬆ {getText('Importar', 'Import')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowReport(true)}
-            className="flex min-h-11 items-center justify-center rounded-full border border-gray-200 px-4 text-sm font-medium text-gray-700 transition hover:border-brand-primary dark:border-neutral-700 dark:text-neutral-300"
-          >
-            📊 {getText('Reporte', 'Report')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowForm(true)}
-            className="flex min-h-11 items-center justify-center rounded-full bg-brand-primary px-4 text-sm font-medium text-white transition hover:bg-brand-primary-hover"
-          >
-            + {getText('Cliente', 'Customer')}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={getText('Clientes', 'Customers')}
+        description={getText(
+          'Historial acumulado de citas, facturas, reservas y visitas — sin importar por dónde entraron.',
+          'Accumulated history of appointments, invoices, reservations, and visits — no matter which module they came through.',
+        )}
+        primaryAction={
+          <Button icon={Plus} onClick={() => setShowForm(true)}>
+            {getText('Cliente', 'Customer')}
+          </Button>
+        }
+        actions={
+          <>
+            <Button variant="secondary" icon={Upload} onClick={() => setShowImport(true)}>
+              {getText('Importar', 'Import')}
+            </Button>
+            <Button variant="secondary" icon={ChartColumn} onClick={() => setShowReport(true)}>
+              {getText('Reporte', 'Report')}
+            </Button>
+          </>
+        }
+      />
       <Modal isOpen={showImport} onClose={() => setShowImport(false)} title={getText('Importar clientes', 'Import customers')} size="xl">
         <div className="overflow-y-auto p-4">
           <ImportTab slug={slug} onImported={refetch} />

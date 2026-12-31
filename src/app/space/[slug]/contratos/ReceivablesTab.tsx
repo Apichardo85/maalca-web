@@ -265,15 +265,15 @@ export function ReceivablesTab({
 
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-lg border border-gray-200 dark:border-neutral-800 p-2">
-                <p className="text-[11px] text-gray-500 dark:text-neutral-400">{getText('Facturado', 'Invoiced')}</p>
+                <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Facturado', 'Invoiced')}</p>
                 <p className="text-sm font-semibold">{fmt.format(statement.totalInvoiced)}</p>
               </div>
               <div className="rounded-lg border border-gray-200 dark:border-neutral-800 p-2">
-                <p className="text-[11px] text-gray-500 dark:text-neutral-400">{getText('Pagado', 'Paid')}</p>
+                <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Pagado', 'Paid')}</p>
                 <p className="text-sm font-semibold">{fmt.format(statement.totalPaid)}</p>
               </div>
               <div className="rounded-lg border border-gray-200 dark:border-neutral-800 p-2">
-                <p className="text-[11px] text-gray-500 dark:text-neutral-400">{getText('Saldo', 'Balance')}</p>
+                <p className="text-xs text-gray-500 dark:text-neutral-400">{getText('Saldo', 'Balance')}</p>
                 <p className="text-sm font-bold">{fmt.format(statement.balance)}</p>
               </div>
             </div>

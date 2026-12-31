@@ -70,7 +70,7 @@ export function NotificationBell({ slug }: { slug: string }) {
           <path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.7 20a2 2 0 01-3.4 0" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex min-w-[1.1rem] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-4 text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex min-w-[1.1rem] items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold leading-4 text-white">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -115,7 +115,7 @@ export function NotificationBell({ slug }: { slug: string }) {
                         {!n.read && <span className="h-2 w-2 flex-shrink-0 rounded-full bg-red-500" aria-hidden="true" />}
                       </span>
                       {body && <span className="block truncate text-xs text-gray-600 dark:text-neutral-400">{body}</span>}
-                      <span className="block text-[11px] text-gray-400 dark:text-neutral-500">{timeAgo(n.createdAt, language)}</span>
+                      <span className="block text-xs text-gray-400 dark:text-neutral-500">{timeAgo(n.createdAt, language)}</span>
                     </span>
                   </Link>
                 );
