@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type {
   CommunityInventoryItem,
   CommunityRecipe,
@@ -284,6 +285,20 @@ export function ImpactContent({ slug, initialInventoryItems, initialRecipes, ini
             )}
           </p>
         </div>
+
+        <ModuleIntro
+          id="impact"
+          summary={getText(
+            'Aquí registras lo que cocinas y sirves para que tu página muestre las comidas del mes y lo que cuesta cada plato.',
+            'Here you record what you cook and serve so your page shows the month’s meals and what each plate costs.',
+          )}
+          steps={[
+            getText('En 1. Insumos, pulsa + Agregar insumo con su cantidad y costo por unidad.', 'In 1. Items, press + Add item with its quantity and cost per unit.'),
+            getText('En 2. Recetas, pulsa + Agregar receta, di cuántas porciones rinde y ponle sus insumos con Insumos.', 'In 2. Recipes, press + Add recipe, say how many servings it makes and add its items with Ingredients.'),
+            getText('En 3. Combos y servir, pulsa + Agregar combo y elige las recetas que incluye.', 'In 3. Combos & serve, press + Add combo and choose the recipes it includes.'),
+            getText('Cada día pon los platos servidos hoy y pulsa Servir; eso suma a las comidas del mes.', 'Each day enter the plates served today and press Serve; that adds to the month’s meals.'),
+          ]}
+        />
 
         {/* ── Métricas ── */}
         <div className="grid grid-cols-2 gap-3">

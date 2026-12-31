@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNotifications } from '@/components/space/NotificationsProvider';
 import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { CustomerPicker } from '@/components/ui/CustomerPicker';
 import { Toast } from '@/components/ui/Toast';
@@ -256,6 +257,21 @@ export function ReservationsContent({ slug, initialReservations, customers }: Pr
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Agregar', '+ Add')}
           </button>
         </div>
+
+        <ModuleIntro
+          id="reservations"
+          className="mt-3"
+          summary={getText(
+            'Anota y sigue las reservas de mesa de tu restaurante, de la confirmación a la factura.',
+            'Record and track your restaurant’s table reservations, from confirmation to invoice.',
+          )}
+          steps={[
+            getText('Toca + Agregar, pon cliente, fecha, hora y personas, y toca Agregar reserva.', 'Tap + Add, enter customer, date, time and party size, and tap Add reservation.'),
+            getText('Usa Hoy, Mañana o 7 días para ver las que vienen.', 'Use Today, Tomorrow or Next 7 days to see what is coming.'),
+            getText('En cada reserva toca Confirmar, luego Sentar cuando llegue y Completar al terminar.', 'On each reservation tap Confirm, then Seat when they arrive and Complete when done.'),
+            getText('Si no viene, toca No llegó o Cancelar; las cerradas pasan a Historial.', 'If they do not come, tap No-show or Cancel; closed ones move to History.'),
+          ]}
+        />
 
         {showForm && (
           <div className="mt-4 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 space-y-3">

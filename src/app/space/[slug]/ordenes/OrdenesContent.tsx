@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { Modal } from '@/components/ui/Modal';
 import { WorkOrderSummary } from '@/components/equipment/WorkOrderCard';
 import { WorkOrderCompleteForm } from '@/components/equipment/WorkOrderCompleteForm';
@@ -102,6 +103,19 @@ export function OrdenesContent({ slug, canManage }: Props) {
           {canManage && <button type="button" className={ui.primary} onClick={() => setShowNew(true)}>+ {t('Nueva orden', 'New work order')}</button>}
         </div>
       </div>
+      <ModuleIntro
+        id="ordenes"
+        summary={t(
+          'Tablero con todas las órdenes de servicio de tus equipos, ordenadas por estado.',
+          'Board with all the work orders for your equipment, grouped by status.',
+        )}
+        steps={[
+          t('Toca + Nueva orden, elige el tipo, el equipo, la fecha y el técnico, y toca Crear orden.', 'Tap + New work order, choose the type, equipment, date and technician, then tap Create order.'),
+          t('Las órdenes pasan por Sin asignar, Asignada, En curso y Hecha.', 'Orders move through Unassigned, Assigned, In progress and Done.'),
+          t('Toca una orden para cambiar el técnico o la fecha, o para Terminar o Cancelar orden.', 'Tap an order to change the technician or date, or to Finish or Cancel order.'),
+          t('En Ajustes defines con cuántos días de anticipación se crean solas las preventivas.', 'In Settings you set how many days ahead preventive orders are created automatically.'),
+        ]}
+      />
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {loading ? <p className={ui.muted}>{t('Cargando…', 'Loading…')}</p> : (

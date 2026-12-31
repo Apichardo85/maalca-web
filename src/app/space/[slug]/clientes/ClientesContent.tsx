@@ -3,6 +3,7 @@
 import { formatPhoneInput, isValidPhone, normalizePhone, PHONE_INPUT_PROPS } from '@/lib/phone';
 import { useEffect, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
@@ -419,6 +420,20 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
             </Button>
           </>
         }
+      />
+      <ModuleIntro
+        id="clientes"
+        className="mb-4"
+        summary={getText(
+          'La ficha de cada cliente con todo su historial: citas, facturas, pedidos, reservas, fila y propuestas.',
+          'Each customer’s record with their full history: appointments, invoices, orders, reservations, queue and proposals.',
+        )}
+        steps={[
+          getText('Los clientes se agregan solos al reservar o entrar a la fila; también con + Cliente o Importar.', 'Customers are added on their own when they book or join the queue; also with + Customer or Import.'),
+          getText('Toca un cliente para abrir su ficha e historial; ahí está Editar cliente.', 'Tap a customer to open their record and history; Edit customer is there.'),
+          getText('Si sale un posible duplicado, toca Unir con… para juntarlos, o No es la misma.', 'If a possible duplicate shows up, tap Merge into… to join them, or Not the same.'),
+          getText('Toca Reporte para ver las ventas por cliente.', 'Tap Report to see sales by customer.'),
+        ]}
       />
       <Modal isOpen={showImport} onClose={() => setShowImport(false)} title={getText('Importar clientes', 'Import customers')} size="xl">
         <div className="overflow-y-auto p-4">

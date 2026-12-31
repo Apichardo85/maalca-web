@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { generateBrandedQrDataUrl, generateQrDataUrl, generateQrSvgDataUrl } from '@/lib/qr';
 import type { PublicTemplateProps } from '@/lib/templates/registry';
 import { deriveBrandPalette } from '@/lib/brand-palette';
@@ -61,6 +62,23 @@ export function IdentidadContent({ slug, publicUrl, qrTargetUrl, qrDataUrl, busi
 
   return (
     <>
+    <div className="mx-auto max-w-lg px-6 pt-6 lg:max-w-5xl">
+      <ModuleIntro
+        id="identidad"
+        summary={getText(
+          'Tu código QR y tu tarjeta de negocio, listos para imprimir o compartir.',
+          'Your QR code and business card, ready to print or share.',
+        )}
+        steps={[
+          getText('El QR lleva a tu página pública; ábrela con Ver mi página → para revisarla.', 'The QR leads to your public page; open it with View my page → to check it.'),
+          getText('Envía el enlace con Copiar link, o baja el QR con Descargar PNG o Descargar SVG.', 'Send the link with Copy link, or get the QR with Download PNG or Download SVG.'),
+          getText('Toca Descargar tarjeta para bajar tu tarjeta con logo, contacto y QR.', 'Tap Download card to get your card with logo, contact info and QR.'),
+          ...(business.business_type === 'restaurant'
+            ? [getText('En QR por mesa, pon el número de mesas y toca Imprimir / guardar PDF.', 'In Table QR codes, set the number of tables and tap Print / save as PDF.')]
+            : []),
+        ]}
+      />
+    </div>
     <div className="mx-auto flex max-w-lg flex-col items-center gap-10 p-6 lg:max-w-5xl lg:flex-row lg:items-start lg:justify-center lg:gap-8">
       <div className="flex w-full flex-col items-center lg:flex-1">
         <h2 className="self-start text-sm font-semibold text-gray-900 dark:text-white">

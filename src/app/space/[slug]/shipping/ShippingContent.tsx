@@ -6,6 +6,7 @@
 // el checkout solo ofrece estos métodos.
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { deliveryDaysLabel, type ShippingMethodRow } from '@/lib/commerce';
@@ -160,6 +161,21 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
           </button>
         )}
       </div>
+
+      <ModuleIntro
+        id="shipping"
+        className="mt-3"
+        summary={getText(
+          'Define cómo y cuánto cobras por enviar pedidos a domicilio, y con qué transportista los despachas.',
+          'Set how and how much you charge to ship orders to customers, and which carrier delivers them.',
+        )}
+        steps={[
+          getText('Toca + Nuevo método, pon nombre, costo y días hábiles, y toca Guardar.', 'Tap + New method, enter name, cost and business days, and tap Save.'),
+          getText('Usa Pausar o Activar para mostrar u ocultar cada método en la tienda.', 'Use Pause or Activate to show or hide each method on the store.'),
+          getText('En Transportistas propios, toca Agregar transportista y pon su enlace de rastreo si lo tiene.', 'In Your carriers, tap Add carrier and add its tracking link if it has one.'),
+          getText('En Pedidos anotas el número de rastreo y el cliente lo ve en su enlace de seguimiento.', 'In Orders you add the tracking number and the customer sees it on their tracking link.'),
+        ]}
+      />
 
       <p className="mt-4 rounded-lg border border-border bg-surface-elevated px-3 py-2 text-xs text-text-secondary">
         {getText(

@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { EventSummary, Signup } from './types';
 
 interface Props {
@@ -130,6 +131,21 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
           )}
         </p>
       </div>
+
+      <ModuleIntro
+        id="inscripciones"
+        className="mb-6"
+        summary={getText(
+          'Aquí llegan los voluntarios y las personas que se anotan a tus eventos desde tu página pública.',
+          'Volunteers and people who sign up for your events on your public page land here.',
+        )}
+        steps={[
+          getText('En la tarjeta de cada evento próximo ves cuántos van y si el cupo está lleno.', 'Each upcoming event card shows how many are going and whether it is full.'),
+          getText('Filtra con Voluntarios o Eventos, o por estado.', 'Filter with Volunteers or Events, or by status.'),
+          getText('Contacta a cada persona por WhatsApp, llamada o correo.', 'Contact each person by WhatsApp, phone or email.'),
+          getText('Cambia el Estado a Confirmada; si la pasas a Cancelada, libera su cupo.', 'Set the Status to Confirmed; setting it to Cancelled frees their spot.'),
+        ]}
+      />
 
       {eventSummaries.length > 0 && (
         <div className="mb-5 grid gap-2 sm:grid-cols-2">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { isPaidPlan } from '@/lib/plan-limits';
@@ -299,6 +300,21 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
         <h1 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
           {getText('Facturación y plan', 'Billing and plan')}
         </h1>
+
+        <ModuleIntro
+          id="settings"
+          className="mt-3 max-w-3xl"
+          summary={getText(
+            'Aquí manejas tu plan y lo básico de tu espacio: idioma, moneda, avisos y modo prueba.',
+            'Here you manage your plan and your space’s basics: language, currency, notifications and test mode.',
+          )}
+          steps={[
+            getText('En Plan actual ves tu plan; cámbialo en Elige tu plan o con Administrar suscripción y facturas.', 'Current plan shows your plan; change it under Choose your plan or with Manage subscription & invoices.'),
+            getText('Idioma del negocio y Moneda se guardan apenas eliges una opción.', 'Business language and Currency are saved as soon as you pick an option.'),
+            getText('En Avisos, pon tu Correo para avisos del negocio y toca Guardar correo.', 'In Notifications, enter your Business notification email and tap Save email.'),
+            getText('Para probar tu flujo, toca Encender modo prueba por 24 horas: los correos a clientes te llegan a ti.', 'To test your flow, tap Turn on test mode for 24 hours: customer emails come to you instead.'),
+          ]}
+        />
 
         {upgraded && (
           <div className="mt-6 max-w-3xl rounded-lg border border-green-200 dark:border-green-900/40 bg-green-50 dark:bg-green-900/20 px-4 py-3">

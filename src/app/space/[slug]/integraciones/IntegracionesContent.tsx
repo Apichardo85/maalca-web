@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { moneyFormatter } from '@/lib/receivables';
@@ -190,6 +191,17 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
       <h1 className="text-xl font-bold text-text-primary">{getText('Integraciones', 'Integrations')}</h1>
+      <ModuleIntro
+        id="integraciones"
+        summary={getText(
+          'Conecta MaalCa con el sistema de cobro que ya usa tu local y mira aquí sus ventas.',
+          'Connect MaalCa to the checkout system your store already uses and see its sales here.',
+        )}
+        steps={[
+          getText('Para Clover, sigue los pasos, pega el Merchant ID y el token, y toca Conectar Clover.', 'For Clover, follow the steps, paste the Merchant ID and token, and tap Connect Clover.'),
+          getText('Ya conectado, ves abajo las ventas del local, por día, cómo pagan y lo que más se vende.', 'Once connected, you see in-store sales below: by day, payment types and top sellers.'),
+        ]}
+      />
 
       <section className={card}>
         <div className="flex items-start justify-between gap-3">

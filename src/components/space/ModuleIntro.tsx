@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CircleQuestionMark } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 
 interface Props {
@@ -47,9 +48,9 @@ export function ModuleIntro({ id, summary, steps, className = '' }: Props) {
       <button
         type="button"
         onClick={() => set(true)}
-        className={`inline-flex items-center gap-1.5 rounded-full border border-gray-300 px-3 py-1 text-xs font-semibold text-gray-600 hover:border-[#045AFE] hover:text-[#045AFE] dark:border-neutral-700 dark:text-neutral-300 ${className}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover:border-brand-primary hover:text-brand-primary dark:border-neutral-700 dark:text-neutral-300 sm:min-h-8 ${className}`}
       >
-        <span aria-hidden="true">?</span>
+        <CircleQuestionMark className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         {getText('Cómo funciona', 'How it works')}
       </button>
     );
@@ -58,17 +59,17 @@ export function ModuleIntro({ id, summary, steps, className = '' }: Props) {
   return (
     <section
       aria-label={getText('Cómo funciona este módulo', 'How this module works')}
-      className={`rounded-xl border border-[#045AFE]/25 bg-[#045AFE]/[0.07] p-4 ${className}`}
+      className={`rounded-xl border border-brand-primary/25 bg-brand-primary/[0.07] p-4 ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm text-gray-800 dark:text-neutral-100">
-          <span className="font-semibold text-[#045AFE]">{getText('Cómo funciona. ', 'How it works. ')}</span>
+          <span className="font-semibold text-brand-primary">{getText('Cómo funciona. ', 'How it works. ')}</span>
           {summary}
         </p>
         <button
           type="button"
           onClick={() => set(false)}
-          className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-gray-600 hover:bg-black/5 dark:text-neutral-300 dark:hover:bg-white/10"
+          className="flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 hover:bg-black/5 dark:text-neutral-300 dark:hover:bg-white/10 sm:min-h-8"
         >
           {getText('Entendido', 'Got it')}
         </button>
@@ -77,7 +78,7 @@ export function ModuleIntro({ id, summary, steps, className = '' }: Props) {
         <ol className="mt-3 space-y-1.5 text-sm text-gray-700 dark:text-neutral-300">
           {steps.map((s, i) => (
             <li key={i} className="flex gap-2">
-              <span className="font-semibold text-[#045AFE]">{i + 1}.</span>
+              <span className="font-semibold text-brand-primary">{i + 1}.</span>
               <span>{s}</span>
             </li>
           ))}

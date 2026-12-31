@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useOrdersRealtime } from '@/hooks/useOrdersRealtime';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -224,6 +225,21 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
             )}
           </div>
         </div>
+
+        <ModuleIntro
+          id="kitchen"
+          className="mt-3"
+          summary={getText(
+            'Pantalla para dejar abierta en la cocina o el mostrador: muestra los pedidos pagados que hay que preparar y entregar.',
+            'A screen to leave open in the kitchen or at the counter: it shows paid orders to prepare and hand over.',
+          )}
+          steps={[
+            getText('Toca Activar sonido una vez para que suene la alarma con cada pedido nuevo.', 'Tap Enable sound once so the alarm rings on every new order.'),
+            getText('En Nuevo, toca Empezar y el pedido pasa a Preparando.', 'In New, tap Start and the order moves to Preparing.'),
+            getText('Cuando esté hecho, toca Listo; al entregarlo, toca Entregado.', 'When it is done, tap Ready; when you hand it over, tap Handed over.'),
+            getText('Los pedidos que llevan mucho esperando cambian a ámbar y luego a rojo.', 'Orders that have waited too long turn amber, then red.'),
+          ]}
+        />
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {COLUMNS.map((col) => (

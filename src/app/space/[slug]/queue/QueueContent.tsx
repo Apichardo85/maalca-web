@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { useQueueRealtime } from '@/hooks/useQueueRealtime';
@@ -159,6 +160,20 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Agregar', '+ Add')}
           </button>
         </div>
+
+        <ModuleIntro
+          id="queue"
+          className="mt-3"
+          summary={getText(
+            'Lleva el orden de los clientes que llegan sin cita y atiéndelos en su turno.',
+            'Keep track of walk-in customers and serve them in turn.',
+          )}
+          steps={[
+            getText('Toca + Agregar, pon el nombre del cliente y toca Agregar a la fila.', 'Tap + Add, enter the customer’s name and tap Add to queue.'),
+            getText('Cuando le toque, toca Llamar; si no aparece, toca No llegó.', 'When it is their turn, tap Call; if they do not show up, tap No-show.'),
+            getText('En Atendiendo ahora, toca Completar o Completar y facturar al terminar.', 'In Being served now, tap Complete or Complete & invoice when done.'),
+          ]}
+        />
 
         {showForm && (
           <div className="mt-4 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 space-y-3">

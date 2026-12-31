@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { WorkOrderSummary } from '@/components/equipment/WorkOrderCard';
 import { WorkOrderCompleteForm } from '@/components/equipment/WorkOrderCompleteForm';
 import { equipApi, ui, type WorkOrder } from '@/lib/equipment';
@@ -64,6 +65,19 @@ export function MisOrdenesContent({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-xl space-y-4 p-4">
       <h1 className="text-xl font-bold">{t('Mis órdenes', 'My work orders')}</h1>
+      <ModuleIntro
+        id="mis-ordenes"
+        summary={t(
+          'Aquí ves las órdenes de servicio que te asignaron y las cierras desde el teléfono.',
+          'Here you see the work orders assigned to you and close them from your phone.',
+        )}
+        steps={[
+          t('Toca una orden para ver el equipo, el cliente y qué hay que hacer.', 'Tap an order to see the equipment, the customer and what needs to be done.'),
+          t('Al llegar, toca Empezar.', 'When you arrive, tap Start.'),
+          t('Al acabar, toca Terminar y llena lo que aplique: lecturas, piezas usadas, fotos, firma del cliente y qué se hizo.', 'When you are done, tap Finish and fill in what applies: readings, parts used, photos, customer signature and what was done.'),
+          t('Toca Terminar orden para cerrarla.', 'Tap Finish work order to close it.'),
+        ]}
+      />
       {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">{message}</p>}
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {loading ? <p className={ui.muted}>{t('Cargando…', 'Loading…')}</p>

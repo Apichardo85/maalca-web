@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { isPaidPlan } from '@/lib/plan-limits';
@@ -51,6 +52,21 @@ export function StationSetup({ slug, plan, businessName }: { slug: string; plan:
           `Dedicated kitchen screen for ${businessName}: rings on every new order until someone accepts it, prints the ticket and tracks orders in progress. It runs in kiosk mode: staff can't leave it.`,
         )}
       </p>
+
+      <ModuleIntro
+        id="station"
+        className="mt-3"
+        summary={getText(
+          'Aquí preparas la tablet que hará de estación de pedidos de la cocina; la estación se abre en su propio link.',
+          'Here you set up the tablet that will be the kitchen order station; the station opens on its own link.',
+        )}
+        steps={[
+          getText('Copia el link con Copiar link o escanea el QR desde la tablet.', 'Copy the link with Copy link or scan the QR from the tablet.'),
+          getText('Configura la tablet con los pasos de Configurar la tablet (Fully Kiosk).', 'Set up the tablet with the steps under Set up the tablet (Fully Kiosk).'),
+          getText('Para probar aquí mismo, toca Usar esta pantalla como estación.', 'To try it right here, tap Use this screen as the station.'),
+          getText('Cada día, toca Iniciar turno en la tablet para que suene con los pedidos.', 'Each day, tap Start shift on the tablet so it rings with orders.'),
+        ]}
+      />
 
       {!isPaidPlan(plan as 'free' | 'entrepreneur' | 'enterprise') && (
         <p className="mt-4 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">

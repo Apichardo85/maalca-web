@@ -9,6 +9,7 @@ import type { ChangeEvent } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { sanitizeLiteraryHtml } from '@/lib/sanitize-html';
 import { ManuscriptImport, type ImportedChapter } from './ManuscriptImport';
@@ -279,6 +280,21 @@ export function WorksContent({ slug, initialWorks }: Props) {
             {getText('+ Nueva obra', '+ New work')}
           </button>
         </div>
+
+        <ModuleIntro
+          id="works"
+          className="mb-6"
+          summary={getText(
+            'Aquí cargas tus libros con sus capítulos y decides qué se puede leer en tu página.',
+            'Here you add your books with their chapters and decide what can be read on your page.',
+          )}
+          steps={[
+            getText('Pulsa + Nueva obra, llena título, sinopsis y portada, y pulsa Guardar.', 'Press + New work, fill in title, synopsis and cover, and press Save.'),
+            getText('Ya guardada, agrega el texto con + Capítulo o con Cargar manuscrito.', 'Once saved, add the text with + Chapter or with Load manuscript.'),
+            getText('En Lectura en tu página eliges si es Abierta, Muestra, Miembros o Cerrada.', 'In Reading on your page you choose Open, Sample, Members or Closed.'),
+            getText('Cambia el Estado a Publicada para que salga en tu página; en Borrador no se ve.', 'Set Status to Published so it shows on your page; Drafts stay hidden.'),
+          ]}
+        />
 
         <ImprintContractsCard slug={slug} getText={getText} onChange={loadImprintOptions} />
         <AuthorRoyalties slug={slug} getText={getText} lang={lang} />

@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { CustomerPicker } from '@/components/ui/CustomerPicker';
 import { Toast } from '@/components/ui/Toast';
@@ -487,6 +488,23 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Nueva', '+ New')}
           </button>
         </div>
+        )}
+
+        {!sourceFilter && (
+          <ModuleIntro
+            id="proposals"
+            className="mt-3"
+            summary={getText(
+              'Arma una propuesta o cotización con tus productos y manda el link para que el cliente la acepte en línea.',
+              'Build a proposal or quote with your products and send the link so the client accepts it online.',
+            )}
+            steps={[
+              getText('Toca + Nueva, elige el cliente, agrega las líneas y toca Crear propuesta.', 'Tap + New, pick the customer, add the lines and tap Create proposal.'),
+              getText('Toca Enviar y después Copiar link para mandársela al cliente.', 'Tap Send, then Copy link to share it with the customer.'),
+              getText('Cuando el cliente la acepta, pasa al Historial con el nombre de quien firmó.', 'When the customer accepts it, it moves to History with the name of who signed.'),
+              getText('En Ajustes de propuestas defines la vigencia y las condiciones por defecto.', 'In Proposal settings you set the default validity and terms.'),
+            ]}
+          />
         )}
 
         {!sourceFilter && settings && (
