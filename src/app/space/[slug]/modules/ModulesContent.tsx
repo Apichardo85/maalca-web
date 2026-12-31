@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { UpgradeModal } from '@/components/space/UpgradeModal';
@@ -122,6 +123,21 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
             "What's already running, and what you can add to your operation whenever you're ready.",
           )}
         </p>
+
+        <ModuleIntro
+          id="modules"
+          className="mt-3"
+          summary={getText(
+            'Aquí ves qué módulos tienes activos y cuáles puedes sumar a tu espacio.',
+            'Here you see which modules are active and which ones you can add to your space.',
+          )}
+          steps={[
+            getText('En Activos están los que ya usas.', 'Active shows the ones you already use.'),
+            getText('Tu próximo paso te recomienda el siguiente módulo para tu tipo de negocio.', 'Your next step recommends the next module for your type of business.'),
+            getText('En Disponibles para tu negocio, toca Solicitar y te contactamos para activarlo.', 'In Available for your business, tap Request and we will reach out to activate it.'),
+            getText('Si dice Disponible en otro plan, toca Ver plan para cambiar de plan.', 'If it says Available on another plan, tap See plan to upgrade.'),
+          ]}
+        />
 
         {trialActive && trialEnd && (
           <p className="mt-6 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-3 text-sm text-gray-700 dark:text-neutral-200">

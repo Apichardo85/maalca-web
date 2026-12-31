@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { getRoleSuggestions } from '@/lib/personal-roles';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -750,6 +751,21 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
             "The people who work at your business. Anyone can show up here and get assigned appointments — if they'll also use the dashboard (view orders, manage their schedule), grant access right from their card.",
           )}
         </p>
+
+        <ModuleIntro
+          id="equipo"
+          className="mt-4 max-w-3xl"
+          summary={getText(
+            'Las personas de tu negocio: a quién le asignas trabajo y quién entra al panel.',
+            'The people at your business: who you assign work to and who can use the dashboard.',
+          )}
+          steps={[
+            getText('En Agregar persona, pon nombre y rol (el correo es opcional) y toca Agregar.', 'In Add person, enter a name and role (email is optional) and tap Add.'),
+            getText('Si esa persona va a usar el panel, toca Dar acceso al dashboard en su tarjeta y envíale la invitación.', 'If that person will use the dashboard, tap Grant dashboard access on their card and send the invite.'),
+            getText('Usa Marcar no disponible cuando alguien no esté trabajando.', 'Use Mark unavailable when someone is not working.'),
+            getText('Con control de personal activo, usa Generar PIN para el ponche y las pestañas Horas, Nómina y Tareas.', 'With workforce turned on, use Generate PIN for clock-in and the Hours, Payroll and Tasks tabs.'),
+          ]}
+        />
 
         {!isEntrepreneur && (
           <p className="mt-3 max-w-2xl rounded-lg bg-brand-primary/5 px-3 py-2 text-sm text-brand-primary">

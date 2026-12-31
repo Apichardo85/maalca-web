@@ -9,6 +9,7 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { LiteraryProfile, Work } from '@/lib/creator';
 
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
@@ -109,6 +110,21 @@ export function LiteraryContent({ slug, isImprint }: { slug: string; isImprint: 
             : getText('Lo que tu página pública muestra además de Identidad y Obras: tu foto, tu texto y un fragmento. Lo que dejes vacío no sale.', 'What your public page shows besides Identity and Works: your photo, your text and an excerpt. Anything left empty is hidden.')}
         </p>
       </div>
+
+      <ModuleIntro
+        id="pagina"
+        summary={isImprint
+          ? getText('Aquí escribes los textos del sello que salen en tu página pública.', 'Here you write the imprint texts shown on your public page.')
+          : getText('Aquí escribes lo que tu página pública cuenta de ti: tu foto, tu texto y un fragmento de tu obra.', 'Here you write what your public page tells about you: your photo, your text and an excerpt of your work.')}
+        steps={[
+          getText('Usa los botones Español e Inglés para escribir el texto en cada idioma.', 'Use the Spanish and English buttons to write the text in each language.'),
+          isImprint
+            ? getText('Llena El sello y Publicar con nosotros, y pon el correo para escribir al sello.', 'Fill in The imprint and Publish with us, and add the email to write to the imprint.')
+            : getText('En El autor sube tu foto y tu texto; en El fragmento pega unos versos o un párrafo.', 'In The author upload your photo and text; in The excerpt paste a few lines or a paragraph.'),
+          getText('Pulsa Guardar; tu página se actualiza en un minuto.', 'Press Save; your page updates within a minute.'),
+          getText('Con Ver mi página revisas cómo quedó.', 'Use View my page to see how it looks.'),
+        ]}
+      />
 
       <div role="tablist" aria-label={getText('Idioma del texto', 'Text language')} className="inline-flex rounded-full border border-gray-300 p-1 dark:border-neutral-700">
         {(['es', 'en'] as const).map((l) => (

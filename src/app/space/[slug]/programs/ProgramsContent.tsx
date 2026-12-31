@@ -10,6 +10,7 @@ import type { ChangeEvent } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { WeekDayEditor } from '@/components/space/catalog/WeekDayEditor';
 import type { WeekDay } from '@/lib/types';
 import type { CommunityProgram } from './types';
@@ -216,6 +217,21 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
           </button>
         )}
       </div>
+
+      <ModuleIntro
+        id="programs"
+        className="mb-6"
+        summary={getText(
+          'Aquí cargas los programas que ofreces de forma regular para que salgan en tu página pública.',
+          'Here you add the programs you offer regularly so they show on your public page.',
+        )}
+        steps={[
+          getText('Pulsa + Nuevo programa y escribe el título y la descripción.', 'Press + New program and write the title and description.'),
+          getText('Si aplica, pon meta, cupos, voluntarios requeridos, horario y días de la semana.', 'If it applies, set the goal, capacity, volunteers needed, schedule and days of the week.'),
+          getText('Deja marcado Visible en la página pública para que salga, y pulsa Guardar.', 'Keep Visible on the public page checked so it shows, and press Save.'),
+          getText('En la lista usa Editar o Eliminar; filtra con Visibles y Ocultos.', 'In the list use Edit or Delete; filter with Visible and Hidden.'),
+        ]}
+      />
 
       {showForm && (
         <form onSubmit={handleSubmit} className={`${cardClass} mb-6 space-y-3`}>

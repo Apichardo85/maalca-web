@@ -9,6 +9,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { readApiError } from '@/lib/receivables';
 import {
   countKey,
@@ -266,6 +267,21 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
         <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
           {getText('Elige el servicio de hoy y toca un botón por cada persona que atiendes. Sin nombres.', "Pick today's service and tap a button for each person you serve. No names.")}
         </p>
+
+        <ModuleIntro
+          id="contador"
+          className="mt-4"
+          summary={getText(
+            'Cuenta en la tablet a cuántas personas atiendes en cada servicio, sin nombres. Si se va el internet, sigue contando y se guarda al volver.',
+            'Count on the tablet how many people you serve in each service, with no names. If the internet drops, keep counting and it saves when it returns.',
+          )}
+          steps={[
+            getText('En Abrir servicio de hoy, toca el servicio que vas a contar.', "In Open today's service, tap the service you are going to count."),
+            getText('Toca el botón de la categoría por cada persona; si te equivocas, usa −1 corregir.', 'Tap the category button for each person; if you make a mistake, use −1 correct.'),
+            getText('Si el servicio lleva repeticiones, toca ¿Repetición? antes de contarla.', 'If the service tracks repeats, tap A repeat? before counting it.'),
+            getText('Al final toca Terminar servicio, revisa el Resumen y toca Cerrar servicio.', 'At the end tap Finish service, check the Summary and tap Close service.'),
+          ]}
+        />
 
         {openHere.length > 0 && (
           <div className="mt-5">

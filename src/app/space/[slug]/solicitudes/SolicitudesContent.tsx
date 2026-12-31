@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { ProposalsContent } from '../proposals/ProposalsContent';
 import { MembersPanel, type StoreCustomerRow, type StoreSettings } from '../price-lists/MembersPanel';
 import type { PriceListRow } from '../price-lists/PriceListsContent';
@@ -50,6 +51,21 @@ export function SolicitudesContent({ slug, hasQuotes, hasMembers, proposals, lis
             'What your customers asked for on your page: quotes to answer and accounts to approve.',
           )}
         </p>
+
+        <ModuleIntro
+          id="solicitudes"
+          className="mt-4"
+          summary={getText(
+            'Aquí llegan las cotizaciones que tus clientes piden desde tu tienda y las cuentas de miembro que esperan tu aprobación.',
+            'Quote requests your customers send from your store and member accounts waiting for your approval land here.',
+          )}
+          steps={[
+            getText('En Cotizaciones, las que acaban de llegar salen como Nueva. Ábrela con Editar y complétala.', 'In Quotes, the ones that just arrived show as New. Open one with Edit and complete it.'),
+            getText('Pulsa Enviar para mandarle la cotización al cliente; queda como Respondida.', 'Press Send to send the quote to the customer; it shows as Answered.'),
+            getText('En Miembros, revisa cada solicitud, elige su lista de precios y pulsa Aprobar o Rechazar.', 'In Members, review each request, pick its price list and press Approve or Reject.'),
+            getText('Las propuestas que creas tú no salen aquí: están en Propuestas.', 'Proposals you create yourself are not here: they are in Proposals.'),
+          ]}
+        />
 
         <div className="mt-5 flex gap-2" role="tablist">
           {tabs.filter((t) => t.show).map((t) => (

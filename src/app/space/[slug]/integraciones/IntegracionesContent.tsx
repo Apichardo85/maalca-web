@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { moneyFormatter } from '@/lib/receivables';
@@ -191,6 +192,19 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
       <h1 className="text-xl font-bold text-text-primary">{getText('Integraciones', 'Integrations')}</h1>
+      <ModuleIntro
+        id="integraciones"
+        summary={getText(
+          'Las conexiones de MaalCa con los sistemas que ya usa tu negocio: si funcionan y qué falló.',
+          'MaalCa’s connections to the systems your business already uses: whether they work and what failed.',
+        )}
+        steps={[
+          getText('Cada tarjeta dice si está Conectada, Sin conectar, Pausada o Con error, y dónde se configura.', 'Each card shows whether it is Connected, Not connected, Paused or Error, and where it is set up.'),
+          getText('Para Clover, sigue los pasos, pega el Merchant ID y el token, y toca Conectar Clover.', 'For Clover, follow the steps, paste the Merchant ID and token, and tap Connect Clover.'),
+          getText('Ya conectado, ves abajo las ventas del local, por día, cómo pagan y lo que más se vende.', 'Once connected, you see in-store sales below: by day, payment types and top sellers.'),
+          getText('Si algo sale en Lo que falló, toca Reintentar.', 'If something shows up in What failed, tap Retry.'),
+        ]}
+      />
 
       <IntegracionesCatalogo slug={slug} />
 

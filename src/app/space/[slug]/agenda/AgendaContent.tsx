@@ -4,6 +4,7 @@ import { formatPhoneInput, isValidPhone, normalizePhone, PHONE_INPUT_PROPS } fro
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { buildInvoiceLink } from '@/lib/invoice-link';
@@ -457,6 +458,22 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
             'All your appointments — booked manually (phone, walk-in) or reserved by the customer from your public page.',
           )}
         </p>
+
+        <ModuleIntro
+          id="agenda"
+          className="mt-4"
+          summary={getText(
+            'Aquí agendas citas a mano y ves también las que tus clientes reservan desde tu página.',
+            'Book appointments by hand here and also see the ones customers reserve from your page.',
+          )}
+          steps={[
+            getText('Si no tienes servicios, toca + Crear servicio: cada cita se agenda sobre un servicio.', 'If you have no services, tap + Create service: every appointment is booked on a service.'),
+            getText('En Nueva cita, pon el cliente y el servicio, elige día y hora, y toca Agendar.', 'In New appointment, enter the customer and service, pick a day and time, then tap Book.'),
+            getText('Busca o filtra por Hoy, Mañana o 7 días, y cambia el estado de cada cita en su lista.', 'Search or filter by Today, Tomorrow or 7 days, and change each appointment’s status from its list.'),
+            getText('Con una cita completada, toca Generar factura para cobrarla.', 'Once an appointment is completed, tap Generate invoice to bill it.'),
+            getText('En Bloqueo de horario, marca con + Bloquear horario las horas en que no atiendes.', 'In Time blocking, use + Block time to mark the hours you are not available.'),
+          ]}
+        />
 
         {error && (
           <p className="mt-3 rounded-lg bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm text-red-600 dark:text-red-400">

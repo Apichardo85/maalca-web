@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { ExportPanel } from '../works/ExportPanel';
 import { DirectSalePanel } from '../works/DirectSalePanel';
 import { PrintSalePanel } from '../works/PrintSalePanel';
@@ -248,6 +249,21 @@ export function ImprintContent({ slug }: { slug: string }) {
             </button>
           )}
         </div>
+
+        <ModuleIntro
+          id="imprint"
+          className="mb-4"
+          summary={getText(
+            'Aquí manejas los autores que publica tu sello, su contrato y las obras que salen con el sello.',
+            'Here you manage the authors your imprint publishes, their contract and the works released under the imprint.',
+          )}
+          steps={[
+            getText('Pulsa + Invitar autor: por la dirección de su espacio o por correo si todavía no tiene.', 'Press + Invite author: by their space address, or by email if they have none yet.'),
+            getText('Pon las regalías, los derechos que cede y las fechas, y pulsa Enviar invitación. El autor firma el contrato en línea al aceptar.', 'Set the royalties, rights granted and dates, and press Send invitation. The author signs the agreement online when accepting.'),
+            getText('En Obras del sello revisas y exportas las obras de tus autores y las del propio sello.', 'In Imprint works you review and export your authors’ works and the imprint’s own.'),
+            getText('En la misma página ajustas el Contrato de edición, armas tus Colecciones y ves Ventas y regalías.', 'On the same page you adjust the Publishing agreement, build your Collections and see Sales and royalties.'),
+          ]}
+        />
 
         {editing && (
           <form onSubmit={saveTerms} className={`${cardClass} mb-4 space-y-4`}>

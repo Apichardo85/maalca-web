@@ -11,6 +11,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { formatPrice } from '@/lib/currency';
 import {
   BODY_LABELS, CONDITION_LABELS, DRIVETRAIN_LABELS, FUEL_LABELS, ORIGIN_LABELS, STATUS_LABELS,
@@ -320,6 +321,21 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
           )}
         </div>
       </div>
+
+      <ModuleIntro
+        id="vehicles"
+        className="mb-6"
+        summary={getText(
+          'Aquí manejas el inventario de vehículos que sale en tu página pública y cómo se muestra.',
+          'Here you manage the vehicle inventory shown on your public page and how it looks.',
+        )}
+        steps={[
+          getText('Pulsa + Nuevo vehículo, llena marca, modelo, año y precio, sube las fotos y pulsa Guardar.', 'Press + New vehicle, fill in make, model, year and price, upload the photos and press Save.'),
+          getText('En la lista, cambia el estado a Disponible, Reservado o Vendido; lo vendido se oculta solo.', 'In the list, set the status to Available, Reserved or Sold; sold vehicles hide automatically.'),
+          getText('En Configuración de la vitrina eliges moneda y millaje, y si ofreces financiamiento, trade-in o pruebas de manejo.', 'In Storefront settings you choose currency and mileage, and whether you offer financing, trade-in or test drives.'),
+          getText('En Interesados ves a quienes te escribieron desde tu página.', 'In Leads you see who reached out from your page.'),
+        ]}
+      />
 
       {/* Configuracion de la vitrina */}
       <div className={`${cardClass} mb-6`}>

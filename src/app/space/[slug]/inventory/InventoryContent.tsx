@@ -511,11 +511,12 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
         <ModuleIntro
           id="inventario"
           className="mt-4"
-          summary={getText('Lleva cuántas unidades tienes de cada artículo.', 'Track how many units you have of each item.')}
+          summary={getText('Lleva cuántas unidades tienes de cada artículo y, si lo necesitas, por lote con vencimiento o por número de serie.', 'Track how many units you have of each item and, if you need to, by lot with expiry date or by serial number.')}
           steps={[
-            getText('Agrega cada artículo con su cantidad y su mínimo.', 'Add each item with its quantity and minimum.'),
-            getText('Si baja del mínimo, aparece un aviso arriba.', 'If it drops below the minimum, a warning shows above.'),
-            getText('Las ventas del punto de venta descuentan existencias solas.', 'Point-of-sale sales deduct stock automatically.'),
+            getText('En Productos, agrega cada artículo con su cantidad y su mínimo; si baja del mínimo, sale un aviso arriba.', 'In Products, add each item with its quantity and minimum; if it drops below, a warning shows above.'),
+            getText('Con Lote o serie eliges cómo se lleva: sin rastreo, por lote (sale primero lo que vence antes) o por serie.', 'Use Lot or serial to choose how it is tracked: no tracking, by lot (what expires first goes out first) or by serial.'),
+            getText('En Recepciones registras lo que entra; en Por vencer ves los lotes que se acercan a su fecha.', 'Record what comes in under Receipts; Expiring shows the lots nearing their date.'),
+            getText('En Ajustes de lotes decides con cuántos días avisar y cuándo dejar de vender. Las ventas descuentan existencias solas.', 'In Lot settings choose how many days ahead to warn and when to stop selling. Sales deduct stock automatically.'),
           ]}
         />
 

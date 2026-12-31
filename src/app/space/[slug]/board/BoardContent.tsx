@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import {
@@ -585,6 +586,21 @@ export function BoardContent({
             {getText('Copiar link', 'Copy link')}
           </button>
         </p>
+
+        <ModuleIntro
+          id="board"
+          className="mt-4"
+          summary={getText(
+            'Tu menú en una TV, con comerciales que se intercalan. Lo configuras aquí y la TV se actualiza sola.',
+            'Your menu on a TV, with ads mixed in. You set it up here and the TV updates on its own.',
+          )}
+          steps={[
+            getText('Abre el link de tu pantalla en la Smart TV; usa Copiar link para enviarlo.', 'Open your screen link on the Smart TV; use Copy link to send it.'),
+            getText('Elige idioma, tema, efecto y diseño de la pantalla, y cada cuántos slides sale un comercial.', 'Choose the screen language, theme, effect and layout, and how many slides between ads.'),
+            getText('Toca + Subir comercial (imagen o video) y pausa o activa cada uno cuando quieras.', 'Tap + Upload ad (image or video) and pause or activate each one whenever you want.'),
+            getText('Para más TVs, usa + Agregar en Pantallas adicionales o + Nuevo muro para un muro sincronizado.', 'For more TVs, use + Add in Additional screens or + New wall for a synced wall.'),
+          ]}
+        />
 
         {/* Ningún plan incluye pantallas: cada TV se paga aparte. Sin pantalla pagada, el board
             público sale "en pausa"; aquí se contrata la 1.ª (con o sin plan). */}

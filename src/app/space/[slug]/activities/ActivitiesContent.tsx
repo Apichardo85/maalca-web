@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { Activity } from './types';
 
 interface Props {
@@ -223,6 +224,21 @@ export function ActivitiesContent({ slug, initialActivities }: Props) {
           </button>
         )}
       </div>
+
+      <ModuleIntro
+        id="activities"
+        className="mb-6"
+        summary={getText(
+          'Aquí cargas tus jornadas, voluntariados y talleres para que salgan en tu página pública.',
+          'Here you add your drives, volunteer days and workshops so they show on your public page.',
+        )}
+        steps={[
+          getText('Pulsa + Nuevo evento y llena título, ubicación y cuándo empieza.', 'Press + New event and fill in the title, location and when it starts.'),
+          getText('Si hay cupo, pon cuántas personas caben; vacío es Sin límite. Pulsa Guardar.', 'If there is a capacity, enter how many people fit; empty means No limit. Press Save.'),
+          getText('En la lista filtra entre Próximos y Pasados, y usa Editar o Eliminar.', 'In the list filter between Upcoming and Past, and use Edit or Delete.'),
+          getText('Con Ver inscritos vas a Inscripciones para ver quién se apuntó.', 'Use View sign-ups to go to Sign-ups and see who registered.'),
+        ]}
+      />
 
       {showForm && (
         <form onSubmit={handleSubmit} className={`${cardClass} mb-6 space-y-3`}>

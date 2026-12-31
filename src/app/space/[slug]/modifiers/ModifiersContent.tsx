@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 
@@ -214,6 +215,20 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
           </button>
         )}
       </div>
+
+      <ModuleIntro
+        id="modifiers"
+        className="mt-3"
+        summary={getText(
+          'Crea grupos de guarniciones o extras una vez y úsalos en varios platos.',
+          'Create groups of sides or extras once and use them on several dishes.',
+        )}
+        steps={[
+          getText('Toca + Nuevo grupo, ponle nombre y marca si es obligatorio y cuántas opciones se pueden elegir.', 'Tap + New group, name it and mark whether it is required and how many options can be picked.'),
+          getText('Con + Agregar opción, pon cada opción con su precio real y marca la de defecto.', 'With + Add option, enter each option with its real price and mark the default one.'),
+          getText('Toca Guardar. Después asígnalo a cada plato al editarlo en Catálogo.', 'Tap Save. Then assign it to each dish when you edit it in Catalog.'),
+        ]}
+      />
 
       {showForm && (
         <div className="mt-5 rounded-xl border border-border bg-surface p-4">

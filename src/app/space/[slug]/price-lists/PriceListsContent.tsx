@@ -7,6 +7,7 @@
 // paga el precio público.
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { MembersPanel, type StoreCustomerRow, type StoreSettings } from './MembersPanel';
@@ -177,6 +178,21 @@ export function PriceListsContent({ slug, initialLists, currency, initialMembers
           </button>
         )}
       </div>
+
+      <ModuleIntro
+        id="price-lists"
+        className="mt-3"
+        summary={getText(
+          'Crea precios especiales para miembros o mayoristas y decide qué cliente compra con cada lista.',
+          'Create special prices for members or wholesalers and decide which customer buys with each list.',
+        )}
+        steps={[
+          getText('Toca + Nueva lista, ponle nombre, descuento general y pedido mínimo si aplica.', 'Tap + New list, give it a name, an overall discount and a minimum order if needed.'),
+          getText('Pon precio fijo a los productos que lo necesiten y toca Crear y poner precios.', 'Set a fixed price on the products that need it and tap Create and set prices.'),
+          getText('En Clientes y su lista, toca Ver clientes, selecciónalos y pásalos a una lista con Aplicar.', 'In Customers and their list, tap View customers, select them and move them to a list with Apply.'),
+          getText('En Miembros de la tienda, revisa cada solicitud y toca Aprobar o Rechazar.', 'In Store members, review each request and tap Approve or Reject.'),
+        ]}
+      />
 
 
       {showForm && (

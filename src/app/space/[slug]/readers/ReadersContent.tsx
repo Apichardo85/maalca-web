@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
+import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 
 export interface ReaderClubSettings {
@@ -115,6 +116,21 @@ export function ReadersContent({ slug, initialSettings, initialList, initialLett
           )}
         </p>
       </div>
+
+      <ModuleIntro
+        id="readers"
+        className="mb-5"
+        summary={getText(
+          'Tu club de lectores: la gente que se suscribe desde tu página, las cartas que les mandas por correo y la membresía.',
+          'Your readers club: the people who subscribe on your page, the letters you email them and the membership.',
+        )}
+        steps={[
+          getText('En Ajustes activa el formulario de las cartas en tu página y, si quieres, la membresía mensual. Pulsa Guardar ajustes.', 'In Settings turn on the letters form on your page and, if you want, the monthly membership. Press Save settings.'),
+          getText('Quien se suscribe sale en Lectores; ahí lo buscas o bajas la lista con Exportar CSV.', 'Subscribers show up in Readers; search them there or download the list with Export CSV.'),
+          getText('En Cartas, pulsa + Nueva carta, escribe el asunto y el texto, y elige Para quién va.', 'In Letters, press + New letter, write the subject and text, and choose who it goes To.'),
+          getText('Revisa con Mandar prueba y, cuando esté lista, pulsa Enviar.', 'Check it with Send test and, when it is ready, press Send.'),
+        ]}
+      />
 
       <div role="tablist" className="mb-5 flex gap-1 rounded-full bg-gray-100 p-1 dark:bg-neutral-800">
         {tabs.map((t) => (
