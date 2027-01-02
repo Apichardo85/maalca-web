@@ -6,6 +6,7 @@
 // cambios solas en su próximo poll (≤ 1 min): nadie tiene que tocar el TV ni recordar rutas.
 
 import { useState } from 'react';
+import { ChevronDown, ChevronRight, Square } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import QRCode from 'qrcode';
 import { ApiError, readApiError } from '@/lib/billing';
@@ -286,12 +287,13 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
                     onClick={() => patchWall(w, { calibrate: !w.calibrate })}
                     disabled={busy === w.id}
                     className={w.calibrate
-                      ? 'rounded-full bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50'
+                      ? buttonClasses('secondary', 'sm', 'border-warning/50 text-warning hover:bg-warning-soft')
                       : btn}
                   >
-                    {w.calibrate ? getText('■ Terminar calibración', '■ Stop calibration') : getText('Calibrar', 'Calibrate')}
+                    {w.calibrate && <Square className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                    {w.calibrate ? getText('Terminar calibración', 'Stop calibration') : getText('Calibrar', 'Calibrate')}
                   </button>
-                  <button onClick={() => deleteWall(w)} disabled={busy === w.id} className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}>
+                  <button onClick={() => deleteWall(w)} disabled={busy === w.id} className={buttonClasses('danger-outline', 'sm')}>
                     {getText('Eliminar', 'Delete')}
                   </button>
                 </div>
@@ -434,8 +436,9 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
 
       {walls.length > 0 && (
         <div className="mt-4">
-          <button onClick={() => setHelpOpen((v) => !v)} className="text-xs font-medium text-brand-primary">
-            {helpOpen ? '▾' : '▸'} {getText('Cómo instalar las TVs', 'How to set up the TVs')}
+          <button onClick={() => setHelpOpen((v) => !v)} className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary">
+            {helpOpen ? <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> : <ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            {getText('Cómo instalar las TVs', 'How to set up the TVs')}
           </button>
           {helpOpen && (
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-gray-600 dark:text-neutral-400">

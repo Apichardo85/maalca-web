@@ -2,6 +2,7 @@
 // src/app/space/[slug]/works/TranslationPanel.tsx — traducción de una obra a otro idioma (hoy: inglés).
 // El modelo hace un borrador por capítulo en segundo plano (WorkTranslationWorker en maalca-api); el autor lo
 // revisa lado a lado con el original, lo corrige y decide qué se publica. Nada se publica solo.
+import { ArrowLeft } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
@@ -156,8 +157,9 @@ export function TranslationPanel({
     return (
       <section className={`${cardClass} mt-6 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" className={linkBtn} onClick={() => { setOpen(null); void load(false); }}>
-            ← {getText('Volver a la traducción', 'Back to translation')}
+          <button type="button" className={`${linkBtn} inline-flex items-center gap-1.5`} onClick={() => { setOpen(null); void load(false); }}>
+            <ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {getText('Volver a la traducción', 'Back to translation')}
           </button>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.cls}`}>{st.text}</span>
         </div>

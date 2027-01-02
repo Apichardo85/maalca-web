@@ -333,7 +333,7 @@ export function PriceListsContent({ slug, initialLists, currency, initialMembers
                   <button type="button" onClick={() => startEdit(l)} className={buttonClasses('secondary', 'sm')}>
                     {getText('Editar precios', 'Edit prices')}
                   </button>
-                  <button type="button" onClick={() => remove(l)} className="min-h-9 rounded-full border border-red-300 px-3 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950">
+                  <button type="button" onClick={() => remove(l)} className={buttonClasses('danger-outline', 'sm')}>
                     {getText('Eliminar', 'Delete')}
                   </button>
                 </div>

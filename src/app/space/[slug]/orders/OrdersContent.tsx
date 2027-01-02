@@ -603,7 +603,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       type="button"
                       disabled={updatingId === order.id}
                       onClick={() => setEta(order.id, Math.max(1, Math.ceil((new Date(order.estimatedReadyAt!).getTime() - Date.now()) / 60000)) + 5)}
-                      className="rounded-full border border-gray-300 px-2.5 py-1 font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50 dark:border-neutral-700"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       +5 min
                     </button>
@@ -679,7 +679,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           type="button"
                           disabled={labelBusy}
                           onClick={() => labelCall(order.id, 'label-quote')}
-                          className="min-h-11 rounded-full border border-emerald-600 px-4 text-sm font-semibold text-emerald-700 disabled:opacity-50 dark:text-emerald-300"
+                          className={buttonClasses('secondary', 'md')}
                         >
                           {getText('Ver costo real', 'Get real cost')}
                         </button>
@@ -706,7 +706,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           onClick={() => {
                             if (window.confirm(getText('Esto compra la etiqueta y descuenta el saldo de tu cuenta de United Bridge. ¿Continuar?', 'This buys the label and charges your United Bridge balance. Continue?'))) labelCall(order.id, 'label');
                           }}
-                          className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-emerald-600 px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                          className={buttonClasses('primary', 'md', 'flex-1')}
                         >
                           {labelBusy ? getText('Procesando…', 'Working…') : getText('Comprar etiqueta', 'Buy label')}
                         </button>
@@ -719,7 +719,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       type="button"
                       onClick={() => { setLabelId(order.id); setLabelQuote(null); setLabelLb(''); }}
-                      className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-emerald-600 px-4 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/30"
+                      className={buttonClasses('secondary', 'md', 'mt-3 w-full')}
                     >
                       <Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Comprar etiqueta (United Bridge)', 'Buy label (United Bridge)')}
                     </button>
@@ -829,7 +829,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       onClick={() => setNoShow(order, false)}
                       disabled={updatingId === order.id}
-                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-red-300 px-4 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950"
+                      className={buttonClasses('danger-outline', 'sm')}
                     >
                       <Ban className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('No vino', 'No-show')}
                     </button>
@@ -873,7 +873,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                             key={m}
                             type="button"
                             onClick={() => setAcceptEta(m)}
-                            className={`min-h-9 rounded-full border px-3 text-xs font-medium ${acceptEta === m ? 'border-brand-primary bg-brand-primary text-white' : 'border-gray-300 dark:border-neutral-700'}`}
+                            className={`min-h-9 rounded-full border px-3 text-xs font-medium ${acceptEta === m ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700'}`}
                           >
                             {m}′
                           </button>

@@ -4,7 +4,7 @@
 // qué se cuenta. Genérico para cualquier negocio; en Community nace con una demo (Comida sentada + Ropero).
 
 import { buttonClasses } from '@/components/ds/Button';
-import { Calculator, StickyNote, Globe, X } from 'lucide-react';
+import { Calculator, StickyNote, Globe, X, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -358,9 +358,9 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
       {tab === 'history' && (
         <div className="mt-4">
           <div className="flex items-center justify-between">
-            <button type="button" className={ghost} onClick={() => loadMonth(shiftMonth(month, -1))} disabled={loadingMonth}>←</button>
+            <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" onClick={() => loadMonth(shiftMonth(month, -1))} disabled={loadingMonth} aria-label={getText('Mes anterior', 'Previous month')}><ChevronLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
             <p className="text-sm font-semibold capitalize">{monthLabel}{loadingMonth ? ' …' : ''}</p>
-            <button type="button" className={ghost} onClick={() => loadMonth(shiftMonth(month, 1))} disabled={loadingMonth}>→</button>
+            <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" onClick={() => loadMonth(shiftMonth(month, 1))} disabled={loadingMonth} aria-label={getText('Mes siguiente', 'Next month')}><ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
           </div>
 
           {monthSummary.length > 0 && (
@@ -523,8 +523,8 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <button type="button" className="px-2 text-gray-500 disabled:opacity-30" disabled={i === 0} onClick={() => moveType(t.id, -1)} aria-label={getText('Subir', 'Move up')}>↑</button>
-                      <button type="button" className="px-2 text-gray-500 disabled:opacity-30" disabled={i === sortedTypes.length - 1} onClick={() => moveType(t.id, 1)} aria-label={getText('Bajar', 'Move down')}>↓</button>
+                      <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" disabled={i === 0} onClick={() => moveType(t.id, -1)} aria-label={getText('Subir', 'Move up')}><ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+                      <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" disabled={i === sortedTypes.length - 1} onClick={() => moveType(t.id, 1)} aria-label={getText('Bajar', 'Move down')}><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
                       <button type="button" className={ghost} onClick={() => setTypeForm({
                         id: t.id, name: t.name, nameEn: t.nameEn ?? '', unit: t.unit, categoryGroupId: t.categoryGroupId ?? '',
                         communityProgramId: t.communityProgramId ?? '', tracksRepeats: t.tracksRepeats, isPublicCounter: t.isPublicCounter, isActive: t.isActive,

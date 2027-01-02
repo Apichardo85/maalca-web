@@ -4,6 +4,7 @@
 // Venta directa del EPUB en la página de la obra. Lo ven el autor y el sello; el precio lo pone quien vende (el
 // sello si la obra sale con sello, si no el autor) y el cobro entra a su cuenta Stripe. Abajo, las compras con
 // "Reenviar enlace". Mismo `base` que ExportPanel: `/api/space/{slug}/works`.
+import { X } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import type { WorkDirectSale, WorkPurchaseRow } from '@/lib/creator';
@@ -159,7 +160,7 @@ export function DirectSalePanel({ base, slug, workId, getText, refreshKey }: Pro
       ) : !sale.ready && !selling ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
           <p className="font-medium">{getText('Antes de venderlo, el EPUB tiene que pasar la revisión:', 'Before selling it, the EPUB must pass the check:')}</p>
-          <ul className="mt-1 space-y-1">{sale.issues.map((i) => <li key={i}>✕ {i}</li>)}</ul>
+          <ul className="mt-1 space-y-1">{sale.issues.map((i) => <li key={i} className="flex gap-1.5"><X className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-danger" strokeWidth={2} aria-hidden="true" />{i}</li>)}</ul>
         </div>
       ) : (
         <div className="flex flex-wrap items-end gap-3">

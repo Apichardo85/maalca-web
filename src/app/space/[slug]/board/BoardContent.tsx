@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { TriangleExclamationPoint, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, TriangleExclamationPoint, X } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -858,17 +858,17 @@ export function BoardContent({
                         onClick={() => moveScreen(screenIndex, -1)}
                         disabled={screenIndex === 0}
                         aria-label={getText('Subir', 'Move up')}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-30"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"
                       >
-                        ↑
+                        <ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => moveScreen(screenIndex, 1)}
                         disabled={screenIndex === screens.length - 1}
                         aria-label={getText('Bajar', 'Move down')}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-30"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"
                       >
-                        ↓
+                        <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => copyLink(`/${slug}/board/${screen.id}`)}
@@ -886,7 +886,7 @@ export function BoardContent({
                         onClick={() => deleteScreen(screen.id, screen.name)}
                         disabled={screenBusyId === screen.id || !!screen.wallId}
                         title={screen.wallId ? getText('Es parte de un muro: achica o elimina el muro abajo.', 'Part of a wall: shrink or delete the wall below.') : undefined}
-                        className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}
+                        className={buttonClasses('danger-outline', 'sm')}
                       >
                         {getText('Eliminar', 'Delete')}
                       </button>
@@ -1194,7 +1194,7 @@ export function BoardContent({
                   <button
                     onClick={() => deleteAd(ad.id)}
                     disabled={busyId === ad.id}
-                    className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}
+                    className={buttonClasses('danger-outline', 'sm')}
                   >
                     {getText('Eliminar', 'Delete')}
                   </button>

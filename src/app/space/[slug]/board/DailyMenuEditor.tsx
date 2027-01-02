@@ -7,6 +7,7 @@
 //  - Destacado (Sopa del día, Desayuno): tarjeta grande con el precio del plato enlazado; puede tener horario.
 // Los precios NUNCA se escriben acá: salen del catálogo, así un cambio de precio llega solo a la TV.
 import { useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -173,7 +174,7 @@ export function DailyMenuEditor({ slug, initialMenu, products, getText }: Props)
               type="button"
               onClick={() => setDay(d)}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
-                d === day ? 'border-brand-primary bg-brand-primary text-white' : 'border-gray-300 dark:border-neutral-700 hover:border-gray-400'
+                d === day ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700 hover:border-gray-400'
               }`}
             >
               {DAY_LABEL[d][lang]}{count > 0 && <span className="ml-1 opacity-70">· {count}</span>}
@@ -218,9 +219,9 @@ export function DailyMenuEditor({ slug, initialMenu, products, getText }: Props)
                 </span>
                 <span className="text-xs text-gray-400">{KIND_LABEL[s.kind].hint[lang]}</span>
                 <div className="ml-auto flex gap-1">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="rounded-full border border-gray-300 px-2 py-0.5 text-xs disabled:opacity-30 dark:border-neutral-700">↑</button>
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === sections.length - 1} className="rounded-full border border-gray-300 px-2 py-0.5 text-xs disabled:opacity-30 dark:border-neutral-700">↓</button>
-                  <button type="button" onClick={() => setSections(sections.filter((_, k) => k !== i))} className="rounded-full border border-gray-300 px-2 py-0.5 text-xs text-gray-500 hover:border-red-400 hover:text-red-500 dark:border-neutral-700">
+                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => move(i, 1)} disabled={i === sections.length - 1} aria-label={getText('Bajar', 'Move down')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => setSections(sections.filter((_, k) => k !== i))} className={buttonClasses('danger-outline', 'sm')}>
                     {getText('Quitar', 'Remove')}
                   </button>
                 </div>

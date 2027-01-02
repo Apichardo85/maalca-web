@@ -70,7 +70,7 @@ export function SalesReport({ slug, open, onClose, getText, currency = 'USD' }: 
   }
 
   const input = 'rounded-lg border border-gray-200 px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-white';
-  const chip = 'rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-600 hover:border-brand-primary dark:border-neutral-700 dark:text-neutral-300';
+  const chip = buttonClasses('secondary', 'sm');
 
   return (
     <Modal isOpen={open} onClose={onClose} title={getText('Ventas por cliente', 'Sales by customer')} size="lg">

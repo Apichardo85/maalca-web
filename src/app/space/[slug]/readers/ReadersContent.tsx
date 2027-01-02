@@ -5,7 +5,7 @@
 // ajustes (formulario de cartas en tu página, membresía mensual con Stripe). Ver ReaderClub.cs en maalca-api.
 import { buttonClasses } from '@/components/ds/Button';
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -73,7 +73,7 @@ const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutr
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const primaryBtn = buttonClasses('primary', 'md');
 const secondaryBtn = buttonClasses('secondary', 'md');
-const dangerBtn = buttonClasses('secondary', 'sm', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
+const dangerBtn = buttonClasses('danger-outline', 'sm');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string }> {
   try {
@@ -337,7 +337,7 @@ function LettersTab({ base, initial, stats, getText, lang, toast, fail }: { base
     const count = audienceCount(open.audience);
     return (
       <div className={`${cardClass} space-y-3`}>
-        <button type="button" onClick={() => setOpen(null)} className="text-sm text-gray-500">← {getText('Cartas', 'Letters')}</button>
+        <button type="button" onClick={() => setOpen(null)} className="inline-flex items-center gap-1.5 text-sm text-gray-500"><ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Cartas', 'Letters')}</button>
         <div>
           <label className={labelClass}>{getText('Asunto', 'Subject')}</label>
           <input className={inputClass} value={open.subject} maxLength={200} onChange={(e) => setOpen({ ...open, subject: e.target.value })} />

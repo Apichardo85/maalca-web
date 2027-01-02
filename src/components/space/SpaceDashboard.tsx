@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Calculator, Clock, ExternalLink, Hourglass, Share2, MessageCircle, Monitor, PackageX, Plus, TriangleExclamationPoint, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Calculator, ChevronDown, ChevronUp, Clock, ExternalLink, Hourglass, Share2, MessageCircle, Monitor, PackageX, Plus, TriangleExclamationPoint, type LucideIcon } from 'lucide-react';
 import { ModuleIcon } from '@/lib/module-icons';
 import { buttonClasses } from '@/components/ds/Button';
 import { track } from '@/lib/analytics';
@@ -290,7 +290,7 @@ export function SpaceDashboard({
                 href={`/${business.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-amber-300 dark:border-amber-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-neutral-700"
+                className={buttonClasses('secondary', 'sm', 'border-warning/50 text-warning hover:bg-warning-soft flex-shrink-0')}
               >
                 {getText('Ver', 'View')}
                 <ExternalLink className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
@@ -318,9 +318,10 @@ export function SpaceDashboard({
                   </div>
                   <Link
                     href={`/space/${business.slug}/catalog/${item.id}/edit`}
-                    className="flex-shrink-0 text-xs font-medium text-brand-primary hover:underline"
+                    className="inline-flex flex-shrink-0 items-center gap-1.5 text-xs font-medium text-brand-primary hover:underline"
                   >
-                    {getText('Editar →', 'Edit →')}
+                    {getText('Editar', 'Edit')}
+                    <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </Link>
                 </div>
               ))}
@@ -351,9 +352,10 @@ export function SpaceDashboard({
                   track('upgrade_clicked', { source: 'warning_banner', business_id: business.id });
                   setShowUpgrade(true);
                 }}
-                className="mt-1 text-sm font-medium text-brand-primary hover:underline"
+                className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline"
               >
-                {getText('Mejorar a Growth →', 'Upgrade to Growth →')}
+                {getText('Mejorar a Growth', 'Upgrade to Growth')}
+                <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -399,9 +401,10 @@ export function SpaceDashboard({
                   track('upgrade_clicked', { source: 'trial_warning_banner', business_id: business.id });
                   setShowUpgrade(true);
                 }}
-                className="mt-1 text-sm font-medium text-brand-primary hover:underline"
+                className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline"
               >
-                {getText('Mejorar a Growth →', 'Upgrade to Growth →')}
+                {getText('Mejorar a Growth', 'Upgrade to Growth')}
+                <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -448,9 +451,10 @@ export function SpaceDashboard({
               </p>
               <Link
                 href={`/space/${business.slug}/inventory`}
-                className="mt-1 inline-block text-sm font-medium text-brand-primary hover:underline"
+                className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:underline"
               >
-                {getText('Ver inventario →', 'View inventory →')}
+                {getText('Ver inventario', 'View inventory')}
+                <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -564,8 +568,9 @@ export function SpaceDashboard({
               {checklistDone && ` · ${getText('Completado', 'Done')} ✓`}
             </h2>
             {checklistDone && (
-              <span className="text-xs text-neutral-400 dark:text-neutral-500">
-                {checklistOpen ? getText('Ocultar ▲', 'Hide ▲') : getText('Ver ▼', 'Show ▼')}
+              <span className="inline-flex items-center gap-1.5 text-xs text-neutral-400 dark:text-neutral-500">
+                {checklistOpen ? getText('Ocultar', 'Hide') : getText('Ver', 'Show')}
+                {checklistOpen ? <ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> : <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
               </span>
             )}
           </button>
@@ -696,7 +701,7 @@ function ChecklistItem({ done, label, description, href, onClick, cta }: Checkli
         <p className="text-xs text-neutral-500 dark:text-neutral-400">{description}</p>
       </div>
       {!done && cta && (
-        <span className="flex-shrink-0 text-xs font-medium text-brand-primary">{cta} →</span>
+        <span className="inline-flex flex-shrink-0 items-center gap-1.5 text-xs font-medium text-brand-primary">{cta}<ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></span>
       )}
     </div>
   );

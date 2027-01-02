@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Armchair, BellRing, Blocks, BookOpen, Calculator, CalendarDays, Car, ChartColumn, ChefHat, ClipboardList,
   Clock, Droplets, FilePen, FileText, Globe, ListPlus, Mail, Monitor, NotebookText, Package, PenLine,
-  ReceiptText, Ship, Tags, Truck, Users, UtensilsCrossed, Wallet, Wrench,
+  ReceiptText, Ship, Tags, Truck, Users, UtensilsCrossed, Wallet, Wrench, Scissors, ShoppingBag, HandHeart,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -60,4 +60,21 @@ export function ModuleIcon({ token, size = 'md', className }: { token: string; s
       <Icon className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} strokeWidth={1.75} />
     </span>
   );
+}
+
+// Icono por tipo de negocio (lib/templates/registry.ts). BUSINESS_TYPE_ICONS (emoji) queda para la tarjeta pública.
+const BUSINESS_TYPE_LUCIDE: Record<string, LucideIcon> = {
+  restaurant: UtensilsCrossed,
+  barber: Scissors,
+  service: Wrench,
+  retail: ShoppingBag,
+  community: HandHeart,
+  dealer: Car,
+  creator: PenLine,
+  publisher: BookOpen,
+  embarque: Ship,
+};
+
+export function businessTypeIcon(type: string | null | undefined): LucideIcon {
+  return (type && BUSINESS_TYPE_LUCIDE[type]) || Blocks;
 }

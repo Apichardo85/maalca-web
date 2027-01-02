@@ -6,6 +6,7 @@ import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { WorkOrderSummary } from '@/components/equipment/WorkOrderCard';
 import { WorkOrderCompleteForm } from '@/components/equipment/WorkOrderCompleteForm';
 import { equipApi, ui, type WorkOrder } from '@/lib/equipment';
+import { ArrowLeft } from 'lucide-react';
 
 // Hoja del técnico: sus órdenes abiertas por fecha; abrir una, empezarla y terminarla con lecturas, piezas, fotos y firma.
 export function MisOrdenesContent({ slug }: { slug: string }) {
@@ -44,7 +45,7 @@ export function MisOrdenesContent({ slug }: { slug: string }) {
   if (open) {
     return (
       <div className="mx-auto max-w-xl space-y-4 p-4">
-        <button type="button" className="text-sm font-semibold underline" onClick={() => { setOpen(null); setCompleting(false); }}>← {t('Mis órdenes', 'My work orders')}</button>
+        <button type="button" className="inline-flex items-center gap-1.5 text-sm font-semibold underline" onClick={() => { setOpen(null); setCompleting(false); }}><ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {t('Mis órdenes', 'My work orders')}</button>
         <div className={ui.card}><WorkOrderSummary order={open} language={language} full /></div>
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         {completing ? (

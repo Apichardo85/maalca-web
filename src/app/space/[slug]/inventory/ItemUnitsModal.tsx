@@ -39,7 +39,7 @@ interface Props {
 }
 
 const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-const chip = 'flex min-h-9 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const chip = buttonClasses('secondary', 'sm');
 
 // Rastreo de un producto (sin rastreo / por lote / por serie), sus lotes con sus acciones y sus unidades por serie.
 export function ItemUnitsModal({ slug, item, onClose, onChanged, notify }: Props) {

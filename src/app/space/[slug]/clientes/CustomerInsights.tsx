@@ -143,7 +143,7 @@ export function CustomerInsights({ slug, customerId, customerName, getText, lang
             {getText(`Tiene ${data.noShows} marca(s) "No vino". Si el negocio exige pago adelantado tras un No vino, no podrá pedir pagando al recoger.`,
               `${data.noShows} no-show mark(s). If the business requires prepayment after a no-show, they cannot order with pay-at-pickup.`)}
           </p>
-          <button onClick={clearNoShows} className="rounded-lg border border-red-300 px-3 py-1 font-semibold text-red-700 dark:border-red-800 dark:text-red-300">
+          <button onClick={clearNoShows} className={buttonClasses('danger-outline', 'sm')}>
             {getText('Quitar marcas', 'Clear marks')}
           </button>
         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { buttonClasses } from '@/components/ds/Button';
-import { X, Trash } from 'lucide-react';
+import { X, Trash, MessageCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -854,7 +854,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                       setFromDate(first.toISOString().slice(0, 10));
                       setToDate(now.toISOString().slice(0, 10));
                     }}
-                    className="min-h-9 rounded-full border border-gray-300 px-3 text-xs font-medium dark:border-neutral-700"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     {getText('Este mes', 'This month')}
                   </button>
@@ -1030,7 +1030,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         <button
                           type="button"
                           onClick={() => setVoidModalFor(invoice)}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-red-300 dark:border-red-900/50 px-3 text-xs font-semibold text-red-600 dark:text-red-400"
+                          className={buttonClasses('danger-outline', 'sm')}
                         >
                           {getText('Anular', 'Void')}
                         </button>
@@ -1097,9 +1097,9 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         href={whatsappHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 rounded-full bg-green-600 px-2.5 py-1 text-xs font-semibold text-white"
+                        className={buttonClasses('secondary', 'sm', 'shrink-0')}
                       >
-                        WhatsApp
+                        <MessageCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp
                       </a>
                     )}
                   </div>

@@ -7,7 +7,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 import type { DriverOption, RouteTemplate, Vehicle } from '@/lib/delivery';
 import { buttonClasses } from '@/components/ds/Button';
-import { Truck, User, X } from 'lucide-react';
+import { Truck, User, X, ChevronUp, ChevronDown } from 'lucide-react';
 
 interface Customer {
   id: string;
@@ -216,7 +216,7 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
                     type="button"
                     onClick={() => toggleDay(d)}
                     aria-pressed={on}
-                    className={`h-10 min-w-[3rem] rounded-full border px-3 text-sm font-semibold ${on ? 'border-transparent bg-brand-primary text-white' : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'}`}
+                    className={`h-10 min-w-[3rem] rounded-full border px-3 text-sm font-semibold ${on ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'}`}
                   >
                     {dayShort(d)}
                   </button>
@@ -270,8 +270,8 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
                   <li key={cid} className="flex items-center gap-2 rounded-lg bg-gray-50 px-2 py-1.5 dark:bg-neutral-900">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">{i + 1}</span>
                     <span className="min-w-0 flex-1 break-words text-sm">{byId.get(cid)?.name ?? '—'}</span>
-                    <button type="button" aria-label={getText('Subir', 'Move up')} disabled={i === 0} onClick={() => move(i, -1)} className="h-8 w-8 rounded-full text-sm disabled:opacity-30">↑</button>
-                    <button type="button" aria-label={getText('Bajar', 'Move down')} disabled={i === form.stops.length - 1} onClick={() => move(i, 1)} className="h-8 w-8 rounded-full text-sm disabled:opacity-30">↓</button>
+                    <button type="button" aria-label={getText('Subir', 'Move up')} disabled={i === 0} onClick={() => move(i, -1)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+                    <button type="button" aria-label={getText('Bajar', 'Move down')} disabled={i === form.stops.length - 1} onClick={() => move(i, 1)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
                     <button type="button" aria-label={getText('Quitar', 'Remove')} onClick={() => setForm({ ...form, stops: form.stops.filter((x) => x !== cid) })} className="flex h-8 w-8 items-center justify-center rounded-full text-sm text-red-600"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
                   </li>
                 ))}

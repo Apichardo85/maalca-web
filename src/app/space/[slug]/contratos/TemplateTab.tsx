@@ -138,7 +138,7 @@ export function TemplateTab({ slug }: { slug: string }) {
             type="button"
             onClick={() => insertTag(t.key)}
             title={getText(t.labelEs, t.labelEn)}
-            className="rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-1 text-xs"
+            className={buttonClasses('secondary', 'sm')}
           >
             {getText(t.labelEs, t.labelEn)}
           </button>

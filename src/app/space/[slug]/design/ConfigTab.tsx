@@ -1,10 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Camera } from 'lucide-react';
+import { ArrowRight, Camera } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
-import { BUSINESS_TYPE_LABELS, BUSINESS_TYPE_LABELS_EN, BUSINESS_TYPE_ICONS, type BusinessType } from '@/lib/templates/registry';
+import { BUSINESS_TYPE_LABELS, BUSINESS_TYPE_LABELS_EN, type BusinessType } from '@/lib/templates/registry';
+import { businessTypeIcon } from '@/lib/module-icons';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import type { ProfileFormState, CanalDto } from './types';
 
@@ -247,7 +248,7 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
           {getText('Tipo de negocio', 'Business type')}
         </label>
         <div className="flex items-center gap-2 rounded-lg border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/50 px-3 py-2.5 text-sm text-gray-700 dark:text-neutral-300">
-          <span className="text-base">{BUSINESS_TYPE_ICONS[businessType]}</span>
+          {(() => { const TypeIcon = businessTypeIcon(businessType); return <TypeIcon className="h-4 w-4 flex-shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />; })()}
           <span>{getText(BUSINESS_TYPE_LABELS[businessType], BUSINESS_TYPE_LABELS_EN[businessType])}</span>
         </div>
         <p className="mt-1 text-xs text-gray-400 dark:text-neutral-500">
@@ -469,8 +470,9 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
             // eslint-disable-next-line @next/next/no-img-element
             <img src={form.coverImageUrl} alt="Cover" className="h-full w-full object-contain" />
           ) : (
-            <span className="text-sm text-gray-400 dark:text-neutral-500">
-              {getText('Subir imagen de header →', 'Upload header image →')}
+            <span className="inline-flex items-center gap-1.5 text-sm text-gray-400 dark:text-neutral-500">
+              {getText('Subir imagen de header', 'Upload header image')}
+              <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </span>
           )}
           {coverUploading && (
@@ -572,12 +574,13 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
         <button
           type="button"
           onClick={onGoToContenido}
-          className="w-full rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-left text-xs text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/30"
+          className="flex w-full items-center gap-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-left text-xs text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/30"
         >
           {getText(
-            'Horario de atención — se configura desde la pestaña Contenido →',
-            'Business hours — set this from the Content tab →',
+            'Horario de atención — se configura desde la pestaña Contenido',
+            'Business hours — set this from the Content tab',
           )}
+          <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
 

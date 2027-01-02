@@ -91,12 +91,14 @@ Ninguna pantalla nueva arma a mano un botón, una cabecera, una pestaña o una v
 
 | Componente | Regla |
 | --- | --- |
-| `Button` | Variantes `primary` (azul), `secondary` (borde), `ghost` (texto), `danger` (rojo). Alto 40 en escritorio, 44 en táctil. Radio 8. Uno `primary` por vista. Icono opcional a la izquierda. |
+| `Button` | Variantes `primary` (azul), `secondary` (borde), `ghost` (texto), `danger` (rojo), `danger-outline` (borde rojo, para Eliminar o Anular que no son la acción principal). Acción dentro de un aviso ámbar: `secondary` con `border-warning/50 text-warning`. Alto 40 en escritorio, 44 en táctil. Radio 8. Uno `primary` por vista. Icono opcional a la izquierda. |
 | `IconButton` | 44 × 44 en táctil, `aria-label` obligatorio. |
 | `PageHeader` | Título, descripción de una línea, acción principal y acciones secundarias. En celular apila: título arriba, acción principal a lo ancho, secundarias debajo con salto de línea. Nunca desborda. |
 | `Card` | `surface`, radio 12, sombra sm, relleno 16/24. |
 | `Tabs` | Un solo estilo: subrayado azul. En celular se deslizan sin barra visible. |
 | `SegmentedControl` | 2–4 opciones excluyentes (ES/EN, Mensual/Anual, Sin rastreo/Lote/Serie). |
+| Selección | Filtros, chips y pestañas en píldora: seleccionado con `border-brand-primary bg-brand-primary/10 text-brand-primary` (nunca negro). Solo el `SegmentedControl` y los selectores grandes del chofer van rellenos en `bg-brand-primary text-white`. |
+| Flechas | Reordenar y paginar con `ChevronUp/Down/Left/Right` en botón de 36 px con `aria-label`; volver con `ArrowLeft`; abrir en otra pestaña con `ExternalLink`. Nada de ↑ ↓ ← → ▾ como texto. |
 | `StatusChip` | Mapa único estado → tono (success, warning, danger, info, neutral). |
 | `DataList` | Columnas que se dibujan como tabla desde 1024 y como tarjetas en celular; por fila una acción visible y el resto en menú. |
 | `FilterBar` | Buscador y filtros en una línea desde 768; en celular buscador y botón "Filtros" que abre una hoja. |

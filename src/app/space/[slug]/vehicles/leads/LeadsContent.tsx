@@ -12,6 +12,7 @@ import { formatPrice } from '@/lib/currency';
 import type { Currency } from '@/lib/dealer';
 import type { LeadKind, LeadStatus, VehicleLead } from '../types';
 import { buttonClasses } from '@/components/ds/Button';
+import { MessageCircle, ArrowLeft } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -125,8 +126,8 @@ export function LeadsContent({ slug, currency, initialLeads }: Props) {
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
 
       <div className="mb-6">
-        <Link href={`/space/${slug}/vehicles`} className="text-xs font-medium text-brand-primary hover:underline">
-          ← {t('Vehículos', 'Vehicles')}
+        <Link href={`/space/${slug}/vehicles`} className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary hover:underline">
+          <ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {t('Vehículos', 'Vehicles')}
         </Link>
         <h1 className="mt-1 text-xl font-bold">{t('Interesados', 'Leads')}</h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
@@ -137,12 +138,12 @@ export function LeadsContent({ slug, currency, initialLeads }: Props) {
 
       <div className="mb-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => setStatusFilter('all')} aria-pressed={statusFilter === 'all'}
-          className={`${secondaryBtn} ${statusFilter === 'all' ? 'border-brand-primary text-brand-primary' : ''}`}>
+          className={`${secondaryBtn} ${statusFilter === 'all' ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : ''}`}>
           {t('Todos', 'All')} ({leads.length})
         </button>
         {STATUSES.map((s) => (
           <button key={s} type="button" onClick={() => setStatusFilter(s)} aria-pressed={statusFilter === s}
-            className={`${secondaryBtn} ${statusFilter === s ? 'border-brand-primary text-brand-primary' : ''}`}>
+            className={`${secondaryBtn} ${statusFilter === s ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : ''}`}>
             {STATUS_LABELS[s][lang]} ({countStatus(s)})
           </button>
         ))}
@@ -191,7 +192,7 @@ export function LeadsContent({ slug, currency, initialLeads }: Props) {
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
                   {l.phone && (
                     <>
-                      <a href={waLink(l.phone)} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}>WhatsApp · {l.phone}</a>
+                      <a href={waLink(l.phone)} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}><MessageCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp · {l.phone}</a>
                       <a href={`tel:${l.phone}`} className={buttonClasses('secondary', 'sm')}>{t('Llamar', 'Call')}</a>
                     </>
                   )}

@@ -19,7 +19,7 @@ import {
 } from '@/lib/dealer';
 import type { DealerSettings, VehicleListing, VehicleStatus } from './types';
 import { buttonClasses } from '@/components/ds/Button';
-import { Car } from 'lucide-react';
+import { Car, ChevronDown, ChevronRight } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -347,7 +347,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
               {getText('Moneda, millaje, reservados, financiamiento, trade-in y pruebas de manejo', 'Currency, mileage, reserved, financing, trade-in and test drives')}
             </span>
           </span>
-          <span aria-hidden>{settingsOpen ? '▾' : '▸'}</span>
+          {settingsOpen ? <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> : <ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
         </button>
 
         {settingsOpen && (

@@ -13,6 +13,7 @@ import {
   type WorkOrder,
 } from '@/lib/equipment';
 import { X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -142,7 +143,7 @@ export function WorkOrderCompleteForm({ slug, order, language, onDone, onCancel 
       <section>
         <div className="mb-2 flex items-center justify-between">
           <h4 className="text-sm font-semibold">{t('Piezas usadas', 'Parts used')}</h4>
-          <button type="button" className={ui.chip} onClick={() => setParts((p) => [...p, { key: nextKey++, itemId: '', quantity: '1' }])}>+ {t('Pieza', 'Part')}</button>
+          <button type="button" className={buttonClasses('secondary', 'sm')} onClick={() => setParts((p) => [...p, { key: nextKey++, itemId: '', quantity: '1' }])}>+ {t('Pieza', 'Part')}</button>
         </div>
         {parts.length === 0 && <p className={ui.muted}>{t('Sin piezas. Las que agregues salen del inventario al terminar.', 'No parts. Any you add leave inventory when you finish.')}</p>}
         <div className="space-y-2">
@@ -168,7 +169,7 @@ export function WorkOrderCompleteForm({ slug, order, language, onDone, onCancel 
             <img key={url} src={url} alt="" className="h-16 w-16 rounded-lg object-cover" />
           ))}
           {photos.length < 10 && (
-            <label className={`${ui.chip} cursor-pointer`}>
+            <label className={buttonClasses('secondary', 'sm', 'cursor-pointer')}>
               {uploading ? t('Subiendo…', 'Uploading…') : `+ ${t('Foto', 'Photo')}`}
               <input type="file" accept="image/*" capture="environment" className="hidden" disabled={uploading}
                 onChange={(e) => { void addPhoto(e.target.files?.[0]); e.target.value = ''; }} />

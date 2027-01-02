@@ -220,6 +220,7 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
                 type="button"
                 onClick={toggleMuted}
                 title={muted ? getText('Sonido silenciado — click para activar', 'Sound muted — click to enable') : getText('Sonido activado — click para silenciar', 'Sound on — click to mute')}
+                aria-label={muted ? getText('Sonido silenciado — click para activar', 'Sound muted — click to enable') : getText('Sonido activado — click para silenciar', 'Sound on — click to mute')}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-gray-200 dark:border-neutral-700 text-lg"
               >
                 {muted ? <BellOff className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" /> : <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />}

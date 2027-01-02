@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { sanitizeContactValue } from '@/lib/public-contact';
@@ -550,7 +551,7 @@ export function CanalesTab({ slug, canales, onChange }: Props) {
                       {getText('Selecciona un canal', 'Pick a channel')}
                     </span>
                   )}
-                  <span className="ml-auto text-gray-400">▾</span>
+                  <span className="ml-auto text-gray-400"><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></span>
                 </button>
                 {pickerOpen && (
                   <div

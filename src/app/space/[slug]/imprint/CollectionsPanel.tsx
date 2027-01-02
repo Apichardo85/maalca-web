@@ -13,7 +13,7 @@ const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutr
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const primaryBtn = buttonClasses('primary', 'md');
 const secondaryBtn = buttonClasses('secondary', 'md');
-const dangerBtn = buttonClasses('secondary', 'md', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
+const dangerBtn = buttonClasses('danger-outline', 'md');
 
 /** Colores de lomo sugeridos (todos con texto claro encima). */
 const SWATCHES = ['#6B2630', '#2F4A5C', '#4B562C', '#3A3740', '#8A5A1C', '#5B3A5E'];

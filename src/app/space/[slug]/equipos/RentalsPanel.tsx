@@ -17,6 +17,7 @@ import {
   type Rental,
   type RentalPeriod,
 } from '@/lib/equipment';
+import { buttonClasses } from '@/components/ds/Button';
 
 const STATUS_LABEL: Record<string, { es: string; en: string }> = {
   active: { es: 'Activa', en: 'Active' },
@@ -134,7 +135,7 @@ export function RentalsPanel({ slug, canManage }: { slug: string; canManage: boo
           {canManage && (
             <div className="flex gap-2 pt-1">
               <button type="button" className={ui.secondary} onClick={() => setEnding(r)}>{t('Terminar', 'End')}</button>
-              {r.charges.length === 0 && <button type="button" className={ui.chip} onClick={() => cancel(r)}>{t('Anular', 'Cancel')}</button>}
+              {r.charges.length === 0 && <button type="button" className={buttonClasses('danger-outline', 'sm')} onClick={() => cancel(r)}>{t('Anular', 'Cancel')}</button>}
             </div>
           )}
         </div>

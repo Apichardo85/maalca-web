@@ -4,6 +4,7 @@
 // Venta impresa directa: el lector compra la tapa blanda en la página de la obra, Lulu la imprime y la envía.
 // Quien vende (el sello si sale con sello, si no el autor) sube los dos PDF (interior y portada completa), elige
 // tamaño/papel/acabado y pone el precio. Lulu revisa los archivos; el panel muestra cómo va y cuánto cuesta imprimir.
+import { X } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -186,7 +187,7 @@ export function PrintSalePanel({ base, slug, workId, getText }: Props) {
 
           {ed.errors.length > 0 && (
             <ul className="space-y-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-              {ed.errors.map((e) => <li key={e}>✕ {e}</li>)}
+              {ed.errors.map((e) => <li key={e} className="flex gap-1.5"><X className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-danger" strokeWidth={2} aria-hidden="true" />{e}</li>)}
             </ul>
           )}
           {pending && (

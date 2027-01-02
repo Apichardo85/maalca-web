@@ -4,10 +4,11 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Botón del sistema de diseño (docs/design/biblia.md §3). Una sola jerarquía en todo el panel:
-// primary (azul, uno por vista), secondary (borde), ghost (solo texto), danger (rojo).
+// primary (azul, uno por vista), secondary (borde), ghost (solo texto), danger (rojo),
+// danger-outline (borde rojo: acción destructiva que no es la principal, p. ej. Eliminar en una fila).
 // Alto 44 px en táctil y 40 px desde sm; radio 8; sin escalas ni sombras al pasar el ratón.
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-outline';
 export type ButtonSize = 'md' | 'sm';
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -16,6 +17,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
     'border border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800',
   ghost: 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800',
   danger: 'bg-red-600 text-white hover:bg-red-700',
+  'danger-outline': 'border border-danger/40 bg-transparent text-danger hover:bg-danger-soft',
 };
 
 const SIZES: Record<ButtonSize, string> = {

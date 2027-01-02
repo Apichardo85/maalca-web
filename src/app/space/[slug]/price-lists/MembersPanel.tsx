@@ -241,7 +241,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
                         role="radio"
                         aria-checked={settings.fields![row.key] === st}
                         onClick={() => setField(row.key, st)}
-                        className={`min-h-9 rounded-full border px-3 text-xs font-medium ${settings.fields![row.key] === st ? 'border-brand-primary bg-brand-primary text-white' : 'border-border text-text-primary'}`}
+                        className={`min-h-9 rounded-full border px-3 text-xs font-medium ${settings.fields![row.key] === st ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-border text-text-primary'}`}
                       >
                         {STATE_LABEL[st]}
                       </button>
@@ -273,7 +273,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`min-h-9 rounded-full border px-3 text-xs font-medium ${filter === f ? 'border-brand-primary bg-brand-primary text-white' : 'border-border text-text-primary'}`}
+              className={`min-h-9 rounded-full border px-3 text-xs font-medium ${filter === f ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-border text-text-primary'}`}
             >
               {f === 'all' ? getText('Todos', 'All') : STATUS_LABEL[f]}
             </button>
@@ -387,7 +387,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
                     type="button"
                     disabled={busyId === m.id}
                     onClick={() => patch(m.id, { status: 'rejected' }, m.status === 'approved' ? getText('Acceso retirado.', 'Access removed.') : getText('Solicitud rechazada.', 'Request rejected.'))}
-                    className="min-h-10 rounded-full border border-red-300 px-4 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950"
+                    className={buttonClasses('danger-outline', 'sm')}
                   >
                     {m.status === 'approved' ? getText('Quitar acceso', 'Remove access') : getText('Rechazar', 'Reject')}
                   </button>

@@ -7,7 +7,7 @@
 import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { BookOpen, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -37,7 +37,7 @@ const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutr
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const primaryBtn = buttonClasses('primary', 'md');
 const secondaryBtn = buttonClasses('secondary', 'md');
-const dangerBtn = buttonClasses('secondary', 'md', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
+const dangerBtn = buttonClasses('danger-outline', 'md');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string; status?: number }> {
   try {
@@ -343,8 +343,9 @@ export function WorksContent({ slug, initialWorks }: Props) {
   return (
     <div className="mx-auto max-w-3xl p-4 md:p-6">
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
-      <button type="button" onClick={close} className="mb-4 text-sm text-gray-500 hover:text-gray-800 dark:text-neutral-400 dark:hover:text-white">
-        ← {getText('Obras', 'Works')}
+      <button type="button" onClick={close} className="mb-4 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 dark:text-neutral-400 dark:hover:text-white">
+        <ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        {getText('Obras', 'Works')}
       </button>
 
       <form onSubmit={handleSave} className={`${cardClass} space-y-4`}>
@@ -847,8 +848,8 @@ function ChaptersPanel({
               </button>
               {c.isSample && <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800 dark:bg-green-900/40 dark:text-green-300">{getText('muestra', 'sample')}</span>}
               <span className="hidden text-xs text-gray-400 sm:inline">{c.wordCount.toLocaleString()} {getText('palabras', 'words')} · {readingMinutes(c.wordCount)} min</span>
-              <button type="button" aria-label={getText('Subir', 'Move up')} className="px-1 text-gray-400 hover:text-gray-700 disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-              <button type="button" aria-label={getText('Bajar', 'Move down')} className="px-1 text-gray-400 hover:text-gray-700 disabled:opacity-30" disabled={i === chapters.length - 1} onClick={() => move(i, 1)}>↓</button>
+              <button type="button" aria-label={getText('Subir', 'Move up')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+              <button type="button" aria-label={getText('Bajar', 'Move down')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" disabled={i === chapters.length - 1} onClick={() => move(i, 1)}><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
               {confirmId === c.id ? (
                 <span className="flex gap-1">
                   <button type="button" className="text-xs text-red-600" onClick={() => remove(c.id)}>{getText('Eliminar', 'Delete')}</button>

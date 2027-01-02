@@ -572,7 +572,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
               <button
                 type="button"
                 onClick={() => setOnlyLowStock(true)}
-                className="shrink-0 rounded-full border border-amber-400 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:border-amber-600 dark:text-amber-200"
+                className={buttonClasses('secondary', 'sm', 'border-warning/50 text-warning hover:bg-warning-soft shrink-0')}
               >
                 {getText('Ver solo estos', 'View only these')}
               </button>
@@ -867,7 +867,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                       type="button"
                       onClick={() => handleDelete(item.id)}
                       disabled={actingOn === item.id}
-                      className={buttonClasses('secondary', 'sm', 'border-red-200 text-red-600 dark:border-red-900/50 dark:text-red-400')}
+                      className={buttonClasses('danger-outline', 'sm')}
                     >
                       {getText('Eliminar', 'Delete')}
                     </button>

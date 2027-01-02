@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { equipApi, ui, type CustomerSite } from '@/lib/equipment';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Draft {
   id: string | null;
@@ -69,7 +70,7 @@ export function CustomerSitesPanel({ slug, customerId }: { slug: string; custome
     <section className="mb-6">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold">{t('Sedes', 'Sites')}</h3>
-        {!draft && <button type="button" className={ui.chip} onClick={() => setDraft({ ...empty })}>+ {t('Sede', 'Site')}</button>}
+        {!draft && <button type="button" className={buttonClasses('secondary', 'sm')} onClick={() => setDraft({ ...empty })}>+ {t('Sede', 'Site')}</button>}
       </div>
       {sites.length === 0 && !draft && <p className={ui.muted}>{t('Sin sedes. Agrega una si el cliente tiene sucursales o lugares a donde se va.', 'No sites. Add one if the customer has branches or places to visit.')}</p>}
       <ul className="space-y-1 text-sm">
@@ -93,7 +94,7 @@ export function CustomerSitesPanel({ slug, customerId }: { slug: string; custome
           <div className="flex gap-2">
             <input className={ui.input} placeholder="Lat" inputMode="decimal" value={draft.gpsLat} onChange={(e) => setDraft({ ...draft, gpsLat: e.target.value })} />
             <input className={ui.input} placeholder="Lng" inputMode="decimal" value={draft.gpsLng} onChange={(e) => setDraft({ ...draft, gpsLng: e.target.value })} />
-            <button type="button" className={ui.chip} onClick={useMyLocation}>{t('Aquí', 'Here')}</button>
+            <button type="button" className={buttonClasses('secondary', 'sm')} onClick={useMyLocation}>{t('Aquí', 'Here')}</button>
           </div>
           <div className="flex gap-2">
             <input className={ui.input} placeholder={t('Contacto', 'Contact')} value={draft.contactName} onChange={(e) => setDraft({ ...draft, contactName: e.target.value })} />

@@ -26,7 +26,7 @@ import { PickupSummary } from './PickupSummary';
 import { VehiclePanel } from './VehiclePanel';
 import { StopProofView } from '@/components/fleet/StopProofView';
 import { buttonClasses } from '@/components/ds/Button';
-import { MapPin } from 'lucide-react';
+import { MapPin, ArrowLeft } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -430,7 +430,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
           </p>
           {!online && <p className="mt-0.5">{getText('Sigue registrando: se guarda en el teléfono y se envía sola cuando vuelva la señal.', 'Keep recording: it is saved on the phone and sent when the signal returns.')}</p>}
           {online && pendingSend.length > 0 && (
-            <button type="button" onClick={() => void syncNow()} disabled={syncing} className="mt-2 rounded-full border border-amber-400 px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+            <button type="button" onClick={() => void syncNow()} disabled={syncing} className={buttonClasses('secondary', 'sm', 'border-warning/50 text-warning hover:bg-warning-soft mt-2')}>
               {syncing ? getText('Enviando…', 'Sending…') : getText('Enviar ahora', 'Send now')}
             </button>
           )}
@@ -452,8 +452,8 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
         </div>
       )}
 
-      <Link href={`/space/${slug}/ruta`} className="text-sm text-gray-500 dark:text-neutral-400">
-        ← {getText('Mis rutas', 'My routes')}
+      <Link href={`/space/${slug}/ruta`} className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-neutral-400">
+        <ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Mis rutas', 'My routes')}
       </Link>
       <div className="mt-2 flex items-start justify-between gap-2">
         <h1 className="break-words text-xl font-bold">{sheet.name}</h1>

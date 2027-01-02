@@ -1,7 +1,7 @@
 'use client';
 
 import { buttonClasses } from '@/components/ds/Button';
-import { X } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -242,9 +242,9 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
       />
 
       <div className="mt-3 flex items-center justify-between">
-        <button type="button" onClick={() => go(-1)} aria-label={getText('Mes anterior', 'Previous month')} className="h-10 w-10 rounded-full border border-gray-300 dark:border-neutral-700 text-lg">‹</button>
+        <button type="button" onClick={() => go(-1)} aria-label={getText('Mes anterior', 'Previous month')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
         <p className="text-base font-semibold">{monthTitle(month)}</p>
-        <button type="button" onClick={() => go(1)} aria-label={getText('Mes siguiente', 'Next month')} className="h-10 w-10 rounded-full border border-gray-300 dark:border-neutral-700 text-lg">›</button>
+        <button type="button" onClick={() => go(1)} aria-label={getText('Mes siguiente', 'Next month')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
       </div>
 
       {profit && (

@@ -12,6 +12,7 @@ import { Toast } from '@/components/ui/Toast';
 import { buildInvoiceLink } from '@/lib/invoice-link';
 import { formatPhoneInput, isValidPhone, normalizePhone, PHONE_INPUT_PROPS } from '@/lib/phone';
 import { formatHour } from '@/lib/business-hours';
+import { ChevronDown } from 'lucide-react';
 
 export interface ReservationRow {
   id: string;
@@ -521,9 +522,7 @@ function ReservationCard({
             <p className="mt-0.5 line-clamp-1 text-xs text-gray-500 dark:text-neutral-400">{r.notes}</p>
           )}
         </div>
-        <span className={`mt-1 shrink-0 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden>
-          ▾
-        </span>
+        <ChevronDown aria-hidden="true" strokeWidth={1.75} className={`mt-1 h-4 w-4 shrink-0 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
       </button>
 
       {expanded && (
