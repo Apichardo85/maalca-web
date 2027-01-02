@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { MessageCircle, X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { apiErrorMessage, type SupportSpaceOverview } from '@/lib/support/types';
 
@@ -27,10 +29,10 @@ export function SupportButton({ slug }: { slug: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-brand-primary px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-brand-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 print:hidden [body:has([data-bottom-bar])_&]:hidden"
+        className={buttonClasses('primary', 'md', 'fixed bottom-4 right-4 z-30 shadow-lg print:hidden [body:has([data-bottom-bar])_&]:hidden')}
         aria-haspopup="dialog"
       >
-        <span aria-hidden="true">💬</span>
+        <MessageCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {getText('Pedir ayuda', 'Get help')}
       </button>
       {open && <SupportRequestDialog slug={slug} pathname={pathname} onClose={() => setOpen(false)} />}
@@ -117,7 +119,7 @@ export function SupportRequestDialog({ slug, pathname, onClose }: { slug: string
             {created ? getText('Solicitud enviada', 'Request sent') : getText('¿En qué te ayudamos?', 'How can we help?')}
           </h2>
           <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-secondary hover:bg-black/5 dark:hover:bg-white/10" aria-label={getText('Cerrar', 'Close')}>
-            ✕
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
@@ -133,11 +135,11 @@ export function SupportRequestDialog({ slug, pathname, onClose }: { slug: string
               <Link
                 href={`/space/${slug}/soporte?ticket=${created.id}`}
                 onClick={onClose}
-                className="rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+                className={buttonClasses('primary', 'md')}
               >
                 {getText('Ver mi solicitud', 'View my request')}
               </Link>
-              <button type="button" onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-primary">
+              <button type="button" onClick={onClose} className={buttonClasses('secondary', 'md')}>
                 {getText('Listo', 'Done')}
               </button>
             </div>
@@ -223,7 +225,7 @@ export function SupportRequestDialog({ slug, pathname, onClose }: { slug: string
               <button
                 type="submit"
                 disabled={sending || !typeKey || !subject.trim() || !description.trim()}
-                className="rounded-lg bg-brand-primary px-5 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50"
+                className={buttonClasses('primary', 'md')}
               >
                 {sending ? getText('Enviando…', 'Sending…') : getText('Enviar', 'Send')}
               </button>

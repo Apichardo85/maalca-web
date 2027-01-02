@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { generateBrandedQrDataUrl } from '@/lib/qr';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   publicUrl: string;
@@ -126,7 +127,7 @@ export function TableQrSheet({ publicUrl, businessName, logoUrl, primaryColor }:
           </label>
           <button
             onClick={() => printOnly(sheetRef.current)}
-            className="rounded-full bg-gray-900 dark:bg-white px-4 py-2 text-sm font-medium text-white dark:text-gray-900"
+            className={buttonClasses('primary', 'md')}
           >
             {getText('Imprimir / guardar PDF', 'Print / save as PDF')}
           </button>

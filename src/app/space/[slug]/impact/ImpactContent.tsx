@@ -8,6 +8,7 @@
 // publica (Community.tsx, Calculadora de impacto) via /community-metrics y
 // /public/affiliates/{slug}/community-metrics — ver CommunityService.cs.
 import { useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -34,10 +35,8 @@ const inputClass =
   'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const cardClass =
   'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn =
-  'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn =
-  'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string }> {
   try {
@@ -520,7 +519,7 @@ export function ImpactContent({ slug, initialInventoryItems, initialRecipes, ini
                   <span className="text-xs text-gray-500 dark:text-neutral-400">{getText('platos servidos hoy', 'plates served today')}</span>
                   <button
                     type="button"
-                    className={primaryBtn + ' ml-auto'}
+                    className={buttonClasses('primary', 'md', 'ml-auto')}
                     disabled={servingComboId === combo.id || combo.costPerPlate <= 0}
                     onClick={() => serveCombo(combo)}
                     title={combo.costPerPlate <= 0 ? getText('Agrega recetas con costo primero', 'Add recipes with cost first') : undefined}

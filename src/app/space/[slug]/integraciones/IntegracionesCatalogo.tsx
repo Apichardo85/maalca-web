@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Clover, Megaphone, Package, Plug, type LucideIcon } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -64,11 +66,16 @@ const CAPABILITY: Record<string, [string, string]> = {
   FiscalDocuments: ['e-CF', 'e-invoices'],
   SocialPublish: ['Publicaciones', 'Posts'],
 };
-const LOGO: Record<string, string> = { clover: '🍀', unitedbridge: '📦', facebook: '📣' };
+const LOGO: Record<string, LucideIcon> = { clover: Clover, unitedbridge: Package, facebook: Megaphone };
+
+function ProviderLogo({ providerKey }: { providerKey: string }) {
+  const Icon = LOGO[providerKey] ?? Plug;
+  return <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />;
+}
 
 const card = 'rounded-2xl border border-border bg-surface p-4';
 const h2 = 'text-xs font-bold uppercase tracking-widest text-text-muted';
-const ghostBtn = 'rounded-lg border border-border px-3 py-2 text-sm text-text-secondary hover:text-text-primary disabled:opacity-50';
+const ghostBtn = buttonClasses('secondary', 'md');
 
 export function IntegracionesCatalogo({ slug }: { slug: string }) {
   const { language } = useSimpleLanguage();
@@ -147,7 +154,7 @@ export function IntegracionesCatalogo({ slug }: { slug: string }) {
     return (
       <section className={card}>
         <p className="text-sm text-text-secondary">{getText('No se pudo cargar el estado de las integraciones.', "Couldn't load integration status.")}</p>
-        <button className={`${ghostBtn} mt-3`} onClick={load}>{getText('Reintentar', 'Retry')}</button>
+        <button className={buttonClasses('secondary', 'md', 'mt-3')} onClick={load}>{getText('Reintentar', 'Retry')}</button>
       </section>
     );
   }
@@ -174,7 +181,7 @@ export function IntegracionesCatalogo({ slug }: { slug: string }) {
               <div key={p.key} className={card}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-base font-semibold text-text-primary">{LOGO[p.key] ?? '🔌'} {p.name}</p>
+                    <p className="flex items-center gap-1.5 text-base font-semibold text-text-primary"><ProviderLogo providerKey={p.key} />{p.name}</p>
                     <p className="mt-0.5 text-xs text-text-muted">{p.capabilities.map((c) => pair(CAPABILITY[c], c)).join(' · ')}</p>
                   </div>
                   {statusBadge(p.connection)}

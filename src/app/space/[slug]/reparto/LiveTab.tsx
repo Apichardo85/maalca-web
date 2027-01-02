@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import type { LiveRoute } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
 
 // Camiones en ruta: parada actual, progreso y última ubicación del teléfono del conductor. Se actualiza solo cada 15 s.
 const POLL_MS = 15000;
@@ -75,7 +76,7 @@ export function LiveTab({ slug }: { slug: string }) {
             </div>
 
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
-              <div className="h-full" style={{ width: `${pct}%`, backgroundColor: 'var(--brand-primary, #045AFE)' }} />
+              <div className="h-full bg-brand-primary" style={{ width: `${pct}%` }} />
             </div>
             <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
               {r.stopsDone}/{r.stopsTotal} {getText('paradas', 'stops')}
@@ -101,10 +102,10 @@ export function LiveTab({ slug }: { slug: string }) {
 
             {hasPos && (
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => setMapOpen(mapOpen === r.routeId ? null : r.routeId)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+                <button type="button" onClick={() => setMapOpen(mapOpen === r.routeId ? null : r.routeId)} className={buttonClasses('secondary', 'sm')}>
                   {mapOpen === r.routeId ? getText('Ocultar mapa', 'Hide map') : getText('Ver mapa', 'View map')}
                 </button>
-                <a href={`https://www.google.com/maps?q=${r.lat},${r.lng}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+                <a href={`https://www.google.com/maps?q=${r.lat},${r.lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}>
                   {getText('Abrir en Maps', 'Open in Maps')}
                 </a>
               </div>

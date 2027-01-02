@@ -5,6 +5,7 @@
 // - Estados de cuenta: por autor, lo devengado según su contrato, lo pagado y el saldo; registrar un pago.
 // - Ventas: el libro de ventas (las directas de MaalCa entran solas), cargar una línea a mano o importar el CSV
 //   del reporte de la tienda (KDP, IngramSpark, Lulu) eligiendo qué columna es qué.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseAmount, parseCsv } from '@/lib/csv';
 import {
@@ -21,8 +22,8 @@ interface Props {
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 const IMPORT_FIELDS = ['isbn', 'title', 'period', 'format', 'quantity', 'gross', 'net', 'currency'] as const;
 type ImportField = typeof IMPORT_FIELDS[number];

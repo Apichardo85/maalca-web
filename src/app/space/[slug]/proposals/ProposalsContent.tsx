@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import { X, Paperclip } from 'lucide-react';
 import { useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -482,8 +484,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
           <button
             type="button"
             onClick={toggleForm}
-            className="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-            style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Nueva', '+ New')}
           </button>
@@ -562,8 +563,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                   type="button"
                   onClick={saveSettings}
                   disabled={savingSettings}
-                  className="rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
-                  style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {savingSettings ? getText('Guardando…', 'Saving…') : getText('Guardar ajustes', 'Save settings')}
                 </button>
@@ -691,14 +691,14 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
               </label>
               {attachmentUrl ? (
                 <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-gray-300 dark:border-neutral-700 px-3 py-2 text-sm">
-                  <span className="truncate">📎 {attachmentName}</span>
+                  <span className="flex min-w-0 items-center gap-1.5"><Paperclip className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> <span className="truncate">{attachmentName}</span></span>
                   <button
                     type="button"
                     onClick={() => { setAttachmentUrl(null); setAttachmentName(null); }}
                     className="shrink-0 min-h-8 min-w-8 rounded-full text-gray-400 hover:text-red-600"
                     aria-label={getText('Quitar adjunto', 'Remove attachment')}
                   >
-                    ✕
+                    <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
               ) : (
@@ -718,8 +718,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
               type="button"
               onClick={handleSave}
               disabled={!canSave}
-              className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+              className={buttonClasses('primary', 'md', 'w-full')}
             >
               {saving
                 ? getText('Guardando…', 'Saving…')
@@ -834,9 +833,9 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                       href={p.attachmentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-block text-xs font-medium text-brand-primary hover:underline"
+                      className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary hover:underline"
                     >
-                      📎 {getText('Ver documento adjunto', 'View attached document')}
+                      <Paperclip className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Ver documento adjunto', 'View attached document')}
                     </a>
                   )}
                 </div>
@@ -845,7 +844,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     <button
                       type="button"
                       onClick={() => startEdit(p)}
-                      className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-2 text-xs font-semibold"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Editar', 'Edit')}
                     </button>
@@ -855,8 +854,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                       type="button"
                       onClick={() => handleSend(p.id)}
                       disabled={actingOn === p.id}
-                      className="rounded-full px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
-                      style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                      className={buttonClasses('primary', 'sm')}
                     >
                       {getText('Enviar', 'Send')}
                     </button>
@@ -865,7 +863,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     <button
                       type="button"
                       onClick={() => copyLink(p.token)}
-                      className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-2 text-xs font-semibold"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Copiar link', 'Copy link')}
                     </button>
@@ -873,7 +871,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                   <button
                     type="button"
                     onClick={() => handleDownloadPdf(p)}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-2 text-xs font-semibold text-gray-500 dark:text-neutral-400"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     PDF
                   </button>
@@ -881,7 +879,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     type="button"
                     onClick={() => handleDelete(p.id)}
                     disabled={actingOn === p.id}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-2 text-xs font-semibold text-gray-500 dark:text-neutral-400 disabled:opacity-40"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     {getText('Eliminar', 'Delete')}
                   </button>
@@ -913,9 +911,9 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                         href={p.attachmentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-medium text-brand-primary hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary hover:underline"
                       >
-                        📎 {getText('Ver adjunto', 'View attachment')}
+                        <Paperclip className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Ver adjunto', 'View attachment')}
                       </a>
                     )}
                   </div>
@@ -925,7 +923,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                         type="button"
                         onClick={() => handleConvert(p.id)}
                         disabled={actingOn === p.id}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Pasar a pedido', 'Turn into order')}
                       </button>
@@ -933,7 +931,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     {p.status === 'Accepted' && p.customerId && (
                       <Link
                         href={buildInvoiceLink(slug, { customerId: p.customerId, desc: p.title, amount: p.amount })}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Generar factura', 'Generate invoice')}
                       </Link>
@@ -941,7 +939,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     <button
                       type="button"
                       onClick={() => handleDownloadPdf(p)}
-                      className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-0.5 text-xs font-medium text-gray-500 dark:text-neutral-400"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       PDF
                     </button>

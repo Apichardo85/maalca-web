@@ -5,6 +5,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { moneyFormatter, readApiError } from '@/lib/receivables';
 import { CHANNEL_LABELS, fromTimeInput, toTimeInput, type CargoRate, type PickupChannel, type PickupRequest, type ServiceZone } from '@/lib/embarques';
 import { card, hint, input, jsonInit, label, outlineBtn, parseAmount, primaryBtn, type Notify } from './ui';
+import { X } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -250,7 +251,7 @@ export function RequestForm({ slug, currency, zones, rates, request, idRequired,
                     <input inputMode="decimal" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} className={`${input} mt-1`} />
                   </label>
                   <button type="button" onClick={() => setLines(lines.filter((x) => x.key !== l.key))} disabled={lines.length === 1} aria-label={getText('Quitar línea', 'Remove line')} className={`${outlineBtn} h-11`}>
-                    ✕
+                    <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                   {isQuoted(l) && (
                     <div className="col-span-3 grid grid-cols-[1fr_8rem] gap-2">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 
@@ -107,7 +108,7 @@ export function ReceivablesSettingsCard({ slug }: { slug: string }) {
         )}
       </p>
 
-      <button onClick={save} disabled={saving} className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50">
+      <button onClick={save} disabled={saving} className={buttonClasses('secondary', 'md', 'mt-4 w-full')}>
         {saving ? getText('Guardando...', 'Saving...') : getText('Guardar', 'Save')}
       </button>
       {message && <p className={`mt-2 text-xs ${message.ok ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>{message.text}</p>}

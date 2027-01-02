@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
@@ -238,7 +239,7 @@ export function ReceivablesTab({
                   type="button"
                   onClick={() => openStatement(r.customerId)}
                   disabled={loadingStatementId === r.customerId}
-                  className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   {getText('Estado de cuenta', 'Statement')}
                 </button>
@@ -294,17 +295,16 @@ export function ReceivablesTab({
                   suggested: 0,
                 })
               }
-              className="mt-4 w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-              style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+              className={buttonClasses('primary', 'md', 'mt-4 w-full')}
             >
               {getText('Abono a cuenta', 'Payment on account')}
             </button>
 
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => downloadStatement(statement)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+              <button type="button" onClick={() => downloadStatement(statement)} className={buttonClasses('secondary', 'md')}>
                 {getText('Descargar PDF', 'Download PDF')}
               </button>
-              <button type="button" onClick={() => whatsappStatement(statement)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+              <button type="button" onClick={() => whatsappStatement(statement)} className={buttonClasses('secondary', 'md')}>
                 WhatsApp
               </button>
             </div>
@@ -336,7 +336,7 @@ export function ReceivablesTab({
                             suggested: inv.open,
                           })
                         }
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1 text-xs font-semibold"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Cobrar', 'Collect')}
                       </button>
@@ -393,7 +393,7 @@ export function ReceivablesTab({
                 type="button"
                 onClick={() => setPay(null)}
                 disabled={saving}
-                className="flex-1 rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold"
+                className={buttonClasses('secondary', 'md', 'flex-1')}
               >
                 {getText('Cancelar', 'Cancel')}
               </button>
@@ -401,8 +401,7 @@ export function ReceivablesTab({
                 type="button"
                 onClick={submitPay}
                 disabled={saving}
-                className="flex-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-                style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                className={buttonClasses('primary', 'md', 'flex-1')}
               >
                 {saving ? getText('Guardando…', 'Saving…') : getText('Registrar', 'Record')}
               </button>

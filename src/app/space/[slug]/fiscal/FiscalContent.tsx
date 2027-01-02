@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -65,8 +66,8 @@ export function FiscalContent({ slug, currency, initialOverview, initialInvoices
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
 
   const input = 'w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm';
-  const ghost = 'rounded-full border border-border px-3 py-1.5 text-xs font-semibold';
-  const primary = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50';
+  const ghost = buttonClasses('secondary', 'sm');
+  const primary = buttonClasses('primary', 'md');
   const card = 'mt-4 rounded-xl border border-border bg-surface p-4';
 
   const locked = !!p && p.status !== 'draft';

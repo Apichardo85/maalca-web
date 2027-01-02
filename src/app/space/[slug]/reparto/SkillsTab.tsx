@@ -8,6 +8,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 import type { DriverOption } from '@/lib/delivery';
 import type { Skill } from '@/lib/fleet';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -26,7 +27,7 @@ export function SkillsTab({ slug, drivers, notify }: Props) {
   const [busy, setBusy] = useState(false);
 
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const outlineBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
+  const outlineBtn = buttonClasses('secondary', 'sm');
   const label = (s: Skill) => (language === 'en' && s.nameEn) || s.name;
 
   async function loadSkills() {
@@ -135,7 +136,7 @@ export function SkillsTab({ slug, drivers, notify }: Props) {
             )}
             <div className="flex gap-2">
               <button type="button" disabled={busy} onClick={() => setForm(null)} className={outlineBtn}>{t('Cancelar', 'Cancel')}</button>
-              <button type="button" disabled={busy} onClick={saveSkill} className="rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+              <button type="button" disabled={busy} onClick={saveSkill} className={buttonClasses('primary', 'sm')}>
                 {t('Guardar', 'Save')}
               </button>
             </div>

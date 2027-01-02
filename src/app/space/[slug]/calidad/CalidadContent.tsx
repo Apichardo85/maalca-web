@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -57,8 +58,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
   const [publicUrl, setPublicUrl] = useState('');
 
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const ghost = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
-  const brand = { backgroundColor: 'var(--brand-primary, #045AFE)' };
+  const ghost = buttonClasses('secondary', 'sm');
 
   useEffect(() => {
     const url = `${window.location.origin}/${slug}/calidad`;
@@ -233,8 +233,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
       <div className="mt-4 flex gap-2">
         {(['tests', 'maintenance'] as const).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? 'text-white' : 'border border-gray-300 dark:border-neutral-700'}`}
-            style={tab === t ? brand : undefined}>
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? 'bg-brand-primary text-white' : 'border border-gray-300 dark:border-neutral-700'}`}>
             {t === 'tests' ? getText('Análisis', 'Tests') : getText('Mantenimiento', 'Maintenance')}
           </button>
         ))}
@@ -243,7 +242,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
       {tab === 'tests' && (
         <section className="mt-3">
           {!testForm && (
-            <button type="button" onClick={newTest} className="rounded-full px-4 py-2 text-sm font-semibold text-white" style={brand}>
+            <button type="button" onClick={newTest} className={buttonClasses('primary', 'md')}>
               + {getText('Nuevo análisis', 'New test')}
             </button>
           )}
@@ -300,7 +299,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={testForm.isPublic} onChange={(e) => setTestForm({ ...testForm, isPublic: e.target.checked })} />{getText('Mostrar en la página pública', 'Show on the public page')}</label>
 
               <div className="flex gap-2">
-                <button type="button" onClick={saveTest} disabled={saving || uploading} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={brand}>{saving ? '…' : getText('Guardar', 'Save')}</button>
+                <button type="button" onClick={saveTest} disabled={saving || uploading} className={buttonClasses('primary', 'md')}>{saving ? '…' : getText('Guardar', 'Save')}</button>
                 <button type="button" onClick={() => setTestForm(null)} className={ghost}>{getText('Cancelar', 'Cancel')}</button>
               </div>
             </div>
@@ -339,7 +338,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
       {tab === 'maintenance' && (
         <section className="mt-3">
           {!maintForm && (
-            <button type="button" onClick={() => setMaintForm({ id: null, date: today(), kind: 'cambio_filtro', description: '', by: '', isPublic: true })} className="rounded-full px-4 py-2 text-sm font-semibold text-white" style={brand}>
+            <button type="button" onClick={() => setMaintForm({ id: null, date: today(), kind: 'cambio_filtro', description: '', by: '', isPublic: true })} className={buttonClasses('primary', 'md')}>
               + {getText('Nuevo registro', 'New entry')}
             </button>
           )}
@@ -357,7 +356,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
               <label className="block text-xs">{getText('Hecho por', 'Done by')}<input className={input} value={maintForm.by} onChange={(e) => setMaintForm({ ...maintForm, by: e.target.value })} /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={maintForm.isPublic} onChange={(e) => setMaintForm({ ...maintForm, isPublic: e.target.checked })} />{getText('Mostrar en la página pública', 'Show on the public page')}</label>
               <div className="flex gap-2">
-                <button type="button" onClick={saveMaint} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={brand}>{saving ? '…' : getText('Guardar', 'Save')}</button>
+                <button type="button" onClick={saveMaint} disabled={saving} className={buttonClasses('primary', 'md')}>{saving ? '…' : getText('Guardar', 'Save')}</button>
                 <button type="button" onClick={() => setMaintForm(null)} className={ghost}>{getText('Cancelar', 'Cancel')}</button>
               </div>
             </div>

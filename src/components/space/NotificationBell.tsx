@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Bell, BellOff, Calendar, ClipboardList, CreditCard, Hand, IdCard, MessageCircle, PenLine, Receipt, Utensils, type LucideIcon } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useNotifications } from './NotificationsProvider';
 
-const TYPE_ICON: Record<string, string> = {
-  order: '🧾',
-  reservation: '🍽️',
-  appointment: '🗓️',
-  invoice_paid: '💳',
-  proposal_accepted: '✍️',
-  signup: '🙋',
-  member_request: '🪪',
-  support: '💬',
-  quote_request: '📋',
+const TYPE_ICON: Record<string, LucideIcon> = {
+  order: Receipt,
+  reservation: Utensils,
+  appointment: Calendar,
+  invoice_paid: CreditCard,
+  proposal_accepted: PenLine,
+  signup: Hand,
+  member_request: IdCard,
+  support: MessageCircle,
+  quote_request: ClipboardList,
 };
 
 function timeAgo(iso: string, language: 'es' | 'en'): string {
@@ -101,6 +103,7 @@ export function NotificationBell({ slug }: { slug: string }) {
                 const title = language === 'en' ? n.titleEn : n.title;
                 const body = language === 'en' ? n.bodyEn : n.body;
                 const href = n.url ? `/space/${slug}/${n.url}` : `/space/${slug}`;
+                const Icon = TYPE_ICON[n.type] ?? Bell;
                 return (
                   <Link
                     key={n.id}
@@ -108,7 +111,7 @@ export function NotificationBell({ slug }: { slug: string }) {
                     onClick={() => { if (!n.read) markRead({ ids: [n.id] }); setOpen(false); }}
                     className={`flex gap-3 border-b border-gray-50 px-4 py-3 transition-colors last:border-b-0 hover:bg-gray-50 dark:border-neutral-800 dark:hover:bg-neutral-800 ${n.read ? '' : 'bg-brand-primary/5'}`}
                   >
-                    <span className="mt-0.5 text-lg">{TYPE_ICON[n.type] ?? '🔔'}</span>
+                    <Icon className="mt-0.5 h-5 w-5 flex-shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium text-gray-900 dark:text-white">{title}</span>
@@ -134,11 +137,19 @@ export function NotificationBell({ slug }: { slug: string }) {
                   type="button"
                   onClick={togglePush}
                   disabled={busy}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  className={buttonClasses('secondary', 'sm', 'w-full')}
                 >
-                  {push === 'on'
-                    ? getText('🔕 Desactivar avisos en este dispositivo', '🔕 Turn off alerts on this device')
-                    : getText('🔔 Avisarme en este dispositivo', '🔔 Alert me on this device')}
+                  {push === 'on' ? (
+                    <>
+                      <BellOff className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      {getText('Desactivar avisos en este dispositivo', 'Turn off alerts on this device')}
+                    </>
+                  ) : (
+                    <>
+                      <Bell className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      {getText('Avisarme en este dispositivo', 'Alert me on this device')}
+                    </>
+                  )}
                 </button>
               )}
             </div>

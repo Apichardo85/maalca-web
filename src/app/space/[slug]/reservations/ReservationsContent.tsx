@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNotifications } from '@/components/space/NotificationsProvider';
 import Link from 'next/link';
@@ -251,8 +252,7 @@ export function ReservationsContent({ slug, initialReservations, customers }: Pr
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-            style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Agregar', '+ Add')}
           </button>
@@ -354,8 +354,7 @@ export function ReservationsContent({ slug, initialReservations, customers }: Pr
               type="button"
               onClick={handleAdd}
               disabled={!name.trim() || !isValidPhone(phone) || !date || !time || saving}
-              className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+              className={buttonClasses('primary', 'md', 'w-full')}
             >
               {saving ? getText('Agregando…', 'Adding…') : getText('Agregar reserva', 'Add reservation')}
             </button>
@@ -490,15 +489,13 @@ function ReservationCard({
   invoiceHref?: string;
 }) {
   const closed = ['Completed', 'Cancelled', 'NoShow'].includes(r.status);
-  const primary = 'var(--brand-primary, #045AFE)';
-  const ghost =
-    'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-neutral-300 disabled:opacity-40';
+  const ghost = buttonClasses('secondary', 'sm');
   const phoneDigits = r.customerPhone.replace(/\D/g, '');
 
   return (
     <div
       className={`rounded-2xl border bg-white dark:bg-neutral-900 ${
-        isToday ? 'border-[var(--brand-primary,#045AFE)]' : 'border-gray-200/70 dark:border-neutral-800'
+        isToday ? 'border-brand-primary' : 'border-gray-200/70 dark:border-neutral-800'
       } ${closed ? 'opacity-80' : ''}`}
     >
       <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex w-full items-start gap-3 p-4 text-left">
@@ -508,7 +505,7 @@ function ReservationCard({
               {STATUS_LABELS[r.status][language]}
             </span>
             {isToday && (
-              <span className="shrink-0 rounded-full bg-gray-900 px-2 py-0.5 text-xs font-semibold text-white dark:bg-white dark:text-gray-900">
+              <span className="shrink-0 rounded-full bg-brand-primary/10 px-2 py-0.5 text-xs font-semibold text-brand-primary">
                 {getText('Hoy', 'Today')}
               </span>
             )}
@@ -567,12 +564,12 @@ function ReservationCard({
       {(!closed || invoiceHref) && (
         <div className="flex flex-wrap gap-2 border-t border-gray-100 dark:border-neutral-800 px-4 py-3">
           {r.status === 'Requested' && (
-            <button type="button" onClick={() => onStatus(r.id, 'Confirmed')} disabled={acting} className="rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" style={{ backgroundColor: primary }}>
+            <button type="button" onClick={() => onStatus(r.id, 'Confirmed')} disabled={acting} className={buttonClasses('primary', 'sm')}>
               {getText('Confirmar', 'Confirm')}
             </button>
           )}
           {r.status === 'Confirmed' && (
-            <button type="button" onClick={() => onStatus(r.id, 'Seated')} disabled={acting} className="rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" style={{ backgroundColor: primary }}>
+            <button type="button" onClick={() => onStatus(r.id, 'Seated')} disabled={acting} className={buttonClasses('primary', 'sm')}>
               {getText('Sentar', 'Seat')}
             </button>
           )}
@@ -610,7 +607,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       aria-pressed={active}
       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
         active
-          ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+          ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
           : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
       }`}
     >

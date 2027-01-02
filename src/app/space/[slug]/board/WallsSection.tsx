@@ -6,6 +6,7 @@
 // cambios solas en su próximo poll (≤ 1 min): nadie tiene que tocar el TV ni recordar rutas.
 
 import { useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import QRCode from 'qrcode';
 import { ApiError, readApiError } from '@/lib/billing';
 import type { ScreenLimitDetails } from '@/components/space/billing/ScreenLimitNotice';
@@ -44,8 +45,7 @@ interface Props {
 const MIRROR_COUNTS = [2, 3, 4, 5, 6, 8];
 const mirrorShape = (n: number) => ({ cols: Math.min(n, 4), rows: Math.ceil(n / 4) });
 
-const btn =
-  'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50';
+const btn = buttonClasses('secondary', 'sm');
 const input =
   'rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-1.5 text-sm text-gray-900 dark:text-white';
 
@@ -203,7 +203,7 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
             )}
           </p>
         </div>
-        <button onClick={() => setCreating((v) => !v)} className={`shrink-0 ${btn}`}>
+        <button onClick={() => setCreating((v) => !v)} className={buttonClasses('secondary', 'sm', 'shrink-0')}>
           {creating ? getText('Cancelar', 'Cancel') : getText('+ Nuevo muro', '+ New wall')}
         </button>
       </div>
@@ -248,7 +248,7 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
             <button
               onClick={createWall}
               disabled={busy === 'new' || !newName.trim() || (newMode === 'Span' && newCols * newRows < 2)}
-              className="rounded-full bg-brand-primary px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+              className={buttonClasses('primary', 'sm')}
             >
               {busy === 'new' ? getText('Creando…', 'Creating…') : getText('Crear muro y sus TVs', 'Create wall and its TVs')}
             </button>
@@ -291,7 +291,7 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
                   >
                     {w.calibrate ? getText('■ Terminar calibración', '■ Stop calibration') : getText('Calibrar', 'Calibrate')}
                   </button>
-                  <button onClick={() => deleteWall(w)} disabled={busy === w.id} className={`${btn} text-gray-500 hover:border-red-400 hover:text-red-500`}>
+                  <button onClick={() => deleteWall(w)} disabled={busy === w.id} className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}>
                     {getText('Eliminar', 'Delete')}
                   </button>
                 </div>
@@ -391,9 +391,9 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
                         {isSpan ? contentLabel(s.screenId) : getText('Igual a TV 1', 'Same as TV 1')}
                       </p>
                       <div className="flex flex-wrap gap-1">
-                        <button onClick={() => copy(tvUrl(s.screenId))} className={`${btn} px-2 py-1`}>{getText('Copiar link', 'Copy link')}</button>
-                        <button onClick={() => showQr(`${w.name} · TV ${i + 1}`, tvUrl(s.screenId))} className={`${btn} px-2 py-1`}>QR</button>
-                        <a href={`/${slug}/board/${s.screenId}`} target="_blank" rel="noopener" className={`${btn} px-2 py-1`}>{getText('Abrir', 'Open')}</a>
+                        <button onClick={() => copy(tvUrl(s.screenId))} className={buttonClasses('secondary', 'sm', 'px-2')}>{getText('Copiar link', 'Copy link')}</button>
+                        <button onClick={() => showQr(`${w.name} · TV ${i + 1}`, tvUrl(s.screenId))} className={buttonClasses('secondary', 'sm', 'px-2')}>QR</button>
+                        <a href={`/${slug}/board/${s.screenId}`} target="_blank" rel="noopener" className={buttonClasses('secondary', 'sm', 'px-2')}>{getText('Abrir', 'Open')}</a>
                       </div>
                     </div>
                   );
@@ -460,7 +460,7 @@ export function WallsSection({ slug, initialWalls, screens, getText, onScreensCh
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr.dataUrl} alt="QR" className="mx-auto mt-3 w-60 rounded-lg bg-white p-1" />
             <p className="mt-2 break-all text-xs text-gray-500 dark:text-neutral-400">{qr.url}</p>
-            <button onClick={() => setQr(null)} className={`mt-3 ${btn}`}>{getText('Cerrar', 'Close')}</button>
+            <button onClick={() => setQr(null)} className={buttonClasses('secondary', 'sm', 'mt-3')}>{getText('Cerrar', 'Close')}</button>
           </div>
         </div>
       )}

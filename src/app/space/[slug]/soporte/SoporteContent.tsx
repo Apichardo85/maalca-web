@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { SupportRequestDialog, UsageBar } from '@/components/space/support/SupportButton';
@@ -140,7 +142,7 @@ function NewRequestTrigger({ slug, onCreated }: { slug: string; onCreated: () =>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+        className={buttonClasses('primary', 'md')}
       >
         {language === 'es' ? 'Pedir ayuda' : 'Get help'}
       </button>
@@ -224,8 +226,8 @@ function TicketThread({ slug, ticketId, onChanged, onClose }: { slug: string; ti
             {STATUS_LABELS[t.status][language === 'es' ? 'es' : 'en']}
           </span>
         </div>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-text-secondary hover:bg-black/5 lg:hidden dark:hover:bg-white/10">
-          ✕
+        <button type="button" onClick={onClose} aria-label={getText('Cerrar', 'Close')} className="rounded-md px-2 py-1 text-sm text-text-secondary hover:bg-black/5 lg:hidden dark:hover:bg-white/10">
+          <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
@@ -272,7 +274,7 @@ function TicketThread({ slug, ticketId, onChanged, onClose }: { slug: string; ti
                 {getText('Ya no la necesito', 'I no longer need it')}
               </button>
             ) : <span />}
-            <button type="submit" disabled={busy || !reply.trim()} className="rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50">
+            <button type="submit" disabled={busy || !reply.trim()} className={buttonClasses('primary', 'md')}>
               {busy ? getText('Enviando…', 'Sending…') : getText('Responder', 'Reply')}
             </button>
           </div>

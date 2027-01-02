@@ -3,14 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDay, stockApi, StockError, type ExpiringLot, type StockSettings, type Supplier } from '@/lib/inventory-units';
+import { buttonClasses } from '@/components/ds/Button';
 
 type Notify = (kind: 'success' | 'error', message: string) => void;
 
 const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const chip = 'flex min-h-9 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40';
 const card = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primary = 'rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-40';
-const brand = { backgroundColor: 'var(--brand-primary, #045AFE)' };
+const primary = buttonClasses('primary', 'md');
 
 // Lotes con existencia que vencen dentro de N días (o ya vencieron). Tocar uno abre su producto.
 export function ExpiringPanel({ slug, notify, onOpenItem }: { slug: string; notify: Notify; onOpenItem: (itemId: string, itemName: string) => void }) {
@@ -111,7 +111,7 @@ export function SuppliersPanel({ slug, notify }: { slug: string; notify: Notify 
 
   return (
     <div className="space-y-3">
-      <button type="button" className={primary} style={brand} onClick={() => { setForm(emptySupplier); setEditing('new'); }}>
+      <button type="button" className={primary} onClick={() => { setForm(emptySupplier); setEditing('new'); }}>
         {t('+ Proveedor', '+ Supplier')}
       </button>
       {editing && (
@@ -125,7 +125,7 @@ export function SuppliersPanel({ slug, notify }: { slug: string; notify: Notify 
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={saving || !form.name.trim()} onClick={() => save(true)} className={primary} style={brand}>
+            <button type="button" disabled={saving || !form.name.trim()} onClick={() => save(true)} className={primary}>
               {saving ? t('Guardando…', 'Saving…') : t('Guardar', 'Save')}
             </button>
             {editing !== 'new' && (
@@ -199,7 +199,7 @@ export function StockSettingsPanel({ slug, notify }: { slug: string; notify: Not
       <p className="text-xs text-gray-500 dark:text-neutral-400">
         {t('Cada producto puede tener sus propios días en su ficha de lotes.', 'Each product can have its own days in its lots sheet.')}
       </p>
-      <button type="button" onClick={save} disabled={saving} className={primary} style={brand}>
+      <button type="button" onClick={save} disabled={saving} className={primary}>
         {saving ? t('Guardando…', 'Saving…') : t('Guardar ajustes', 'Save settings')}
       </button>
     </div>

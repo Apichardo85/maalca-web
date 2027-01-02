@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import type { RouteSummary, RouteStatus } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
 
 const STATUS_ES: Record<RouteStatus, [string, string]> = {
   planned: ['Por salir', 'Not started'],
@@ -75,7 +76,7 @@ export function RutaContent({ slug, routes: initialRoutes }: { slug: string; rou
           type="button"
           onClick={refresh}
           disabled={refreshing}
-          className="mt-1 shrink-0 rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold disabled:opacity-50 dark:border-neutral-700"
+          className={buttonClasses('secondary', 'sm', 'mt-1 shrink-0')}
         >
           {refreshing ? getText('Actualizando…', 'Refreshing…') : getText('Actualizar', 'Refresh')}
         </button>

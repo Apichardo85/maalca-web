@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { buttonClasses } from '@/components/ds/Button';
 import { IMPACT_LABELS, IMPACT_STYLES, apiErrorMessage, type ImpactLevel } from '@/lib/support/types';
 
 export interface ChangeField { field: string; before: string | null; after: string | null }
@@ -162,7 +163,7 @@ export function ChangeHistoryList({
             {s.revertedAt ? (
               <span className="text-xs text-text-muted">{getText('Revertido', 'Reverted')}{s.revertedBy ? ` · ${s.revertedBy}` : ''}</span>
             ) : canRevert ? (
-              <button type="button" disabled={busy !== null} onClick={() => revert(s.id, false)} className="rounded-full border border-border px-3 py-1 text-xs font-medium text-text-primary hover:border-brand-primary disabled:opacity-50">
+              <button type="button" disabled={busy !== null} onClick={() => revert(s.id, false)} className={buttonClasses('secondary', 'sm')}>
                 {busy === s.id ? '…' : getText('Revertir', 'Revert')}
               </button>
             ) : null}

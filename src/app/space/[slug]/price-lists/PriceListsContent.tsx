@@ -5,6 +5,8 @@
 // ese mismo cálculo, así lo que ves aquí es lo que se cobra.
 // Quién compra con qué lista lo decide la cuenta de cliente de la tienda (MembersPanel, abajo): un invitado siempre
 // paga el precio público.
+import { buttonClasses } from '@/components/ds/Button';
+import { Tag } from 'lucide-react';
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -172,7 +174,7 @@ export function PriceListsContent({ slug, initialLists, currency, initialMembers
           <button
             type="button"
             onClick={startCreate}
-            className="min-h-11 shrink-0 rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {getText('+ Nueva lista', '+ New list')}
           </button>
@@ -292,7 +294,7 @@ export function PriceListsContent({ slug, initialLists, currency, initialMembers
               type="button"
               onClick={save}
               disabled={saving}
-              className="min-h-11 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50"
+              className={buttonClasses('primary', 'md')}
             >
               {saving ? getText('Guardando…', 'Saving…') : editingId ? getText('Guardar', 'Save') : getText('Crear y poner precios', 'Create and set prices')}
             </button>
@@ -315,8 +317,8 @@ export function PriceListsContent({ slug, initialLists, currency, initialMembers
             <li key={l.id} className={`rounded-xl border border-border bg-surface p-4 ${l.isActive ? '' : 'opacity-60'}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-semibold text-text-primary">
-                    🏷️ {l.name}
+                  <p className="flex flex-wrap items-center gap-x-1.5 font-semibold text-text-primary">
+                    <Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {l.name}
                     {!l.isActive && <span className="ml-2 text-xs font-normal text-text-muted">({getText('pausada', 'paused')})</span>}
                   </p>
                   {l.description && <p className="mt-0.5 text-sm text-text-muted">{l.description}</p>}
@@ -328,7 +330,7 @@ export function PriceListsContent({ slug, initialLists, currency, initialMembers
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => startEdit(l)} className="min-h-9 rounded-full border border-border px-3 text-xs font-medium text-text-primary hover:border-brand-primary">
+                  <button type="button" onClick={() => startEdit(l)} className={buttonClasses('secondary', 'sm')}>
                     {getText('Editar precios', 'Edit prices')}
                   </button>
                   <button type="button" onClick={() => remove(l)} className="min-h-9 rounded-full border border-red-300 px-3 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950">

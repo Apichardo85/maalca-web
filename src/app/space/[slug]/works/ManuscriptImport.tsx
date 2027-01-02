@@ -6,6 +6,7 @@
 // Sin dependencias nuevas: el corte se hace en el navegador y el autor revisa los títulos antes de cargar.
 import { useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 
 export interface ImportedChapter {
   title: string;
@@ -158,7 +159,7 @@ export function ManuscriptImport({
           'Paste the full text from Word or Google Docs (italics and headings are kept) or upload a .txt, .md or .html file. Check the chapters before loading.',
         )}
       </p>
-      <label className="inline-block cursor-pointer rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+      <label className={buttonClasses('secondary', 'md', 'cursor-pointer')}>
         {getText('Subir archivo', 'Upload file')}
         <input type="file" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/html,text/markdown" className="hidden" onChange={onFile} />
       </label>
@@ -243,7 +244,7 @@ export function ManuscriptImport({
           type="button"
           onClick={run}
           disabled={busy || chapters.length === 0}
-          className="min-h-11 rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className={buttonClasses('primary', 'md')}
         >
           {busy
             ? getText('Cargando…', 'Loading…')
@@ -251,7 +252,7 @@ export function ManuscriptImport({
               ? getText('Sí, borrar los actuales y cargar', 'Yes, delete the current ones and load')
               : getText(`Cargar ${chapters.length} capítulos`, `Load ${chapters.length} chapters`)}
         </button>
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+        <button type="button" onClick={onCancel} className={buttonClasses('secondary', 'md')}>
           {getText('Cancelar', 'Cancel')}
         </button>
       </div>

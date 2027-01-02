@@ -8,6 +8,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError, formatDate } from '@/lib/receivables';
 import type { AdminRoute, CrewMember, DriverOption } from '@/lib/delivery';
 import type { RouteCrewCheck, Unrouted } from '@/lib/fleet';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -63,7 +64,7 @@ export function RouteLinksPanel({ slug, route, drivers, notify, onChange }: Prop
   const roleLabel: Record<Role, string> = { driver: t('Chofer', 'Driver'), technician: t('Técnico', 'Technician'), helper: t('Ayudante', 'Helper') };
   const nameOf = (id: string) => drivers.find((d) => d.id === id)?.name ?? (route.crew ?? []).find((c) => c.teamMemberId === id)?.name ?? '—';
   const input = 'rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const outlineBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
+  const outlineBtn = buttonClasses('secondary', 'sm');
 
   async function send(url: string, method: string, body?: unknown, ok?: string) {
     setBusy(true);

@@ -2,6 +2,8 @@
 
 // Reporte de ventas por cliente: rango de fechas, tabla ordenada por lo comprado y descarga en CSV.
 import { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { Modal } from '@/components/ui/Modal';
 import { downloadCsv } from './csv';
 
@@ -115,8 +117,9 @@ export function SalesReport({ slug, open, onClose, getText, currency = 'USD' }: 
                 ))}
               </tbody>
             </table>
-            <button type="button" onClick={exportCsv} className="mt-4 rounded-full bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary-hover">
-              ⬇ {getText('Descargar CSV', 'Download CSV')}
+            <button type="button" onClick={exportCsv} className={buttonClasses('primary', 'md', 'mt-4')}>
+              <Download className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              {getText('Descargar CSV', 'Download CSV')}
             </button>
           </>
         )}

@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import { Monitor, Phone, Trash } from 'lucide-react';
 import { formatPhoneInput, isValidPhone, normalizePhone, PHONE_INPUT_PROPS } from '@/lib/phone';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -499,7 +501,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
             {canManage ? (
               <Link
                 href={`/space/${slug}/catalog/new?from=catalog`}
-                className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-full bg-brand-primary px-6 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+                className={buttonClasses('primary', 'md', 'mt-4 min-h-12 sm:min-h-12')}
               >
                 {getText('+ Crear servicio', '+ Create service')}
               </Link>
@@ -634,7 +636,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
               <button
                 onClick={createAppointment}
                 disabled={saving || !customerName.trim() || !serviceId || !date || !time}
-                className="mt-4 rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className={buttonClasses('primary', 'md', 'mt-4')}
               >
                 {saving
                   ? getText('Agendando…', 'Booking…')
@@ -717,8 +719,8 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                     {STATUS_LABELS[a.status]?.[language] ?? a.status}
                   </span>
                   {a.isVirtual && (
-                    <span className="shrink-0 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300">
-                      💻 {getText('Virtual', 'Virtual')}
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300">
+                      <Monitor className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Virtual', 'Virtual')}
                     </span>
                   )}
                 </div>
@@ -736,10 +738,10 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                 {a.customer?.phone && (
                   <a
                     href={`tel:${a.customer.phone}`}
-                    className="flex items-center gap-1 rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary"
+                    className={buttonClasses('secondary', 'sm')}
                     title={getText('Llamar al cliente', 'Call customer')}
                   >
-                    📞 {a.customer.phone}
+                    <Phone className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {a.customer.phone}
                   </a>
                 )}
                 {a.isVirtual && zoomLink && ['Scheduled', 'Confirmed', 'InProgress'].includes(a.status) && (
@@ -747,10 +749,10 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                     href={zoomLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                    className={buttonClasses('primary', 'sm')}
                     title={getText('Abrir la sala de la reunión', 'Open the meeting room')}
                   >
-                    💻 {getText('Entrar a la reunión', 'Join meeting')}
+                    <Monitor className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Entrar a la reunión', 'Join meeting')}
                   </a>
                 )}
                 {canManage ? (
@@ -770,7 +772,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                 {canManage && a.status === 'Completed' && a.customer && a.service && (
                   <Link
                     href={buildInvoiceLink(slug, { customerId: a.customer.id, desc: a.service.name, amount: a.service.price })}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     {getText('Generar factura', 'Generate invoice')}
                   </Link>
@@ -779,7 +781,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                   <button
                     onClick={() => remove(a.id)}
                     disabled={busyId === a.id}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     {getText('Cancelar', 'Cancel')}
                   </button>
@@ -804,9 +806,9 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                 ) : (
                   <button
                     onClick={() => setDeleteTargetId(a.id)}
-                    className="mt-2 text-xs font-medium text-gray-400 hover:text-red-500 dark:text-neutral-600"
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 dark:text-neutral-600"
                   >
-                    🗑️ {getText('Borrar permanentemente', 'Delete permanently')}
+                    <Trash className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Borrar permanentemente', 'Delete permanently')}
                   </button>
                 )
               )}
@@ -939,7 +941,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
             <button
               onClick={createTimeBlock}
               disabled={savingBlock || !blockDate || !blockStart || !blockEnd || blockRangeInvalid}
-              className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand-primary px-6 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-40 sm:w-auto"
+              className={buttonClasses('primary', 'md', 'mt-4 w-full min-h-12 sm:w-auto sm:min-h-12')}
             >
               {savingBlock ? getText('Guardando…', 'Saving…') : getText('+ Bloquear horario', '+ Block time')}
             </button>

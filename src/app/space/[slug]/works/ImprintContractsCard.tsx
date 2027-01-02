@@ -4,6 +4,7 @@
 // Lado del autor del sello editorial: invitaciones de sellos (leer y firmar el contrato / rechazar) y contratos
 // activos (ver la copia firmada).
 // Con un contrato activo, el sello aparece para elegirlo en la ficha de cada obra. Ver ImprintService en el API.
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { ImprintAgreementModal } from './ImprintAgreementModal';
 import { IMPRINT_RIGHTS, IMPRINT_STATUS_LABELS, type ImprintContract } from '@/lib/creator';
@@ -16,8 +17,8 @@ interface Props {
 }
 
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 export function rightsLabel(rights: string[], getText: (es: string, en: string) => string): string {
   return IMPRINT_RIGHTS.filter((r) => rights.includes(r.value)).map((r) => getText(r.es, r.en)).join(', ');

@@ -6,6 +6,7 @@
 // (mismo criterio que Causas). El dueño pega el link tal como lo copia (de Zeffy o de un post); el API lo
 // limpia, lo valida contra su lista blanca y devuelve las URLs con las que se arma el iframe.
 import { useEffect, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 
 type DisplayMode = 'modal' | 'embedded' | 'link';
 type ProgressSource = 'hidden' | 'maalca';
@@ -200,7 +201,7 @@ export function CobroExternoSection({
           type="button"
           onClick={validate}
           disabled={!url.trim() || busy !== null}
-          className="shrink-0 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200"
+          className={buttonClasses('secondary', 'md', 'shrink-0')}
         >
           {busy === 'validate' ? getText('Comprobando…', 'Checking…') : getText('Comprobar', 'Check')}
         </button>
@@ -271,7 +272,7 @@ export function CobroExternoSection({
           type="button"
           onClick={save}
           disabled={!url.trim() || busy !== null}
-          className="rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className={buttonClasses('primary', 'md')}
         >
           {busy === 'save' ? getText('Guardando…', 'Saving…') : getText('Guardar cobro', 'Save')}
         </button>
@@ -280,7 +281,7 @@ export function CobroExternoSection({
             type="button"
             onClick={remove}
             disabled={busy !== null}
-            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200"
+            className={buttonClasses('secondary', 'md')}
           >
             {busy === 'remove' ? getText('Quitando…', 'Removing…') : getText('Quitar y volver al cobro normal', 'Remove and go back to normal collection')}
           </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
@@ -149,22 +150,21 @@ export function TemplateTab({ slug }: { slug: string }) {
           type="button"
           onClick={save}
           disabled={saving || !dirty}
-          className="rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-          style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+          className={buttonClasses('primary', 'md')}
         >
           {saving ? getText('Guardando…', 'Saving…') : getText('Guardar plantilla', 'Save template')}
         </button>
         {tpl.isCustom && !confirmReset && (
-          <button type="button" onClick={() => setConfirmReset(true)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold">
+          <button type="button" onClick={() => setConfirmReset(true)} className={buttonClasses('secondary', 'md')}>
             {getText('Volver a la plantilla base', 'Restore default')}
           </button>
         )}
         {confirmReset && (
           <>
-            <button type="button" onClick={reset} disabled={saving} className="rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="button" onClick={reset} disabled={saving} className={buttonClasses('danger', 'md')}>
               {getText('Sí, descartar mi plantilla', 'Yes, discard my template')}
             </button>
-            <button type="button" onClick={() => setConfirmReset(false)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold">
+            <button type="button" onClick={() => setConfirmReset(false)} className={buttonClasses('secondary', 'md')}>
               {getText('Cancelar', 'Cancel')}
             </button>
           </>

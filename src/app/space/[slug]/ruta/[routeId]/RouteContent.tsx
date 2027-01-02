@@ -25,6 +25,8 @@ import { PickupForm } from './PickupForm';
 import { PickupSummary } from './PickupSummary';
 import { VehiclePanel } from './VehiclePanel';
 import { StopProofView } from '@/components/fleet/StopProofView';
+import { buttonClasses } from '@/components/ds/Button';
+import { MapPin } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -413,9 +415,8 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
   }
 
   const done = sheet.stops.filter((s) => s.stop.status !== 'pending').length;
-  const btn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold disabled:opacity-50';
-  const primary = 'rounded-full px-4 py-3 text-base font-semibold text-white disabled:opacity-50';
-  const brand = { backgroundColor: 'var(--brand-primary, #045AFE)' };
+  const btn = buttonClasses('secondary', 'md');
+  const primary = buttonClasses('primary', 'md', 'min-h-12 text-base');
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-5">
@@ -456,7 +457,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
       </Link>
       <div className="mt-2 flex items-start justify-between gap-2">
         <h1 className="break-words text-xl font-bold">{sheet.name}</h1>
-        <button type="button" onClick={printSheet} className="shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+        <button type="button" onClick={printSheet} className={buttonClasses('secondary', 'sm', 'shrink-0')}>
           {getText('Imprimir hoja', 'Print sheet')}
         </button>
       </div>
@@ -465,7 +466,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
         {sheet.vehiclePlate ? ` · ${sheet.vehiclePlate}` : ''} · {done}/{sheet.stops.length}
       </p>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
-        <div className="h-full" style={{ width: `${sheet.stops.length ? (done / sheet.stops.length) * 100 : 0}%`, ...brand }} />
+        <div className="h-full bg-brand-primary" style={{ width: `${sheet.stops.length ? (done / sheet.stops.length) * 100 : 0}%` }} />
       </div>
 
       {editable && gps !== 'off' && (
@@ -507,7 +508,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
           {fleet && (
             <VehiclePanel slug={slug} routeId={sheet.routeId} fleet={fleet} currency={currency} mode="inspection" notify={{ success: toast.success, error: toast.error }} onDone={refresh} />
           )}
-          <button type="button" onClick={startRoute} disabled={busy} className={`${primary} mt-3 w-full`} style={brand}>
+          <button type="button" onClick={startRoute} disabled={busy} className={`${primary} mt-3 w-full`}>
             {getText('Iniciar ruta', 'Start route')}
           </button>
         </div>
@@ -541,10 +542,9 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                     href={mapsUrl(s.stop.customerAddress ?? '', s.stop.customerLat, s.stop.customerLng)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border-2 px-4 py-3.5 text-base font-bold"
-                    style={{ borderColor: 'var(--brand-primary, #045AFE)', color: 'var(--brand-primary, #045AFE)' }}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border-2 border-brand-primary px-4 py-3.5 text-base font-bold text-brand-primary"
                   >
-                    <span aria-hidden="true">📍</span>
+                    <MapPin className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     {getText('Navegar hasta aquí', 'Navigate here')}
                   </a>
                 ) : (
@@ -587,7 +587,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
               )}
 
               {editable && s.stop.status === 'pending' && !open && s.stop.kind !== 'service' && (
-                <button type="button" onClick={() => { setOpenStop(s.stop.id); setDelivering(s.stop.id); }} className={`${primary} mt-2 w-full py-4 text-lg`} style={brand}>
+                <button type="button" onClick={() => { setOpenStop(s.stop.id); setDelivering(s.stop.id); }} className={buttonClasses('primary', 'md', 'mt-2 w-full min-h-14 text-lg')}>
                   {s.stop.kind === 'pickup' ? getText('Registrar recogida', 'Record pickup') : getText('Registrar entrega', 'Record delivery')}
                 </button>
               )}
@@ -661,7 +661,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
                   {editable && s.stop.status === 'pending' && !isDelivering && (
                     <div className="flex gap-2">
                       {s.stop.kind !== 'service' && (
-                      <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`} style={brand}>
+                      <button type="button" onClick={() => setDelivering(s.stop.id)} className={`${primary} flex-1`}>
                         {s.stop.kind === 'pickup' ? getText('Registrar recogida', 'Record pickup') : getText('Registrar entrega', 'Record delivery')}
                       </button>
                       )}
@@ -719,7 +719,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
       )}
 
       {editable && !closing && (
-        <button type="button" onClick={() => (fleet?.vehicleId ? setClosing(true) : closeRoute())} disabled={busy} className={`${primary} mt-6 w-full`} style={brand}>
+        <button type="button" onClick={() => (fleet?.vehicleId ? setClosing(true) : closeRoute())} disabled={busy} className={`${primary} mt-6 w-full`}>
           {getText('Cerrar ruta', 'Close route')}
         </button>
       )}
@@ -733,7 +733,7 @@ export function RouteContent({ slug, currency, brand: brandInfo, initialSheet, p
             className="mt-2 w-full rounded-xl border-2 border-gray-400 bg-transparent px-3 py-3 text-center text-2xl font-bold dark:border-neutral-600" />
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={() => setClosing(false)} disabled={busy} className={`${btn} flex-1`}>{getText('Volver', 'Back')}</button>
-            <button type="button" onClick={closeRoute} disabled={busy} className={`${primary} flex-[2]`} style={brand}>{getText('Cerrar ruta', 'Close route')}</button>
+            <button type="button" onClick={closeRoute} disabled={busy} className={`${primary} flex-[2]`}>{getText('Cerrar ruta', 'Close route')}</button>
           </div>
         </div>
       )}

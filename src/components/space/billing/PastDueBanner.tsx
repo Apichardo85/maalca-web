@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { TriangleExclamationPoint } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/billing';
 
@@ -36,10 +37,11 @@ export function PastDueBanner({ slug, canManage }: { slug: string; canManage: bo
   return (
     <div className="border-b border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/30 px-4 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-amber-900 dark:text-amber-300">
+        <p className="flex items-start gap-1.5 text-sm font-medium text-amber-900 dark:text-amber-300">
+          <TriangleExclamationPoint className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
           {canManage
-            ? getText('⚠️ El último cobro de tu plan falló. Actualiza tu tarjeta para no perder el servicio.', '⚠️ Your last plan payment failed. Update your card to keep your service.')
-            : getText('⚠️ El último cobro del plan falló. Avísale al dueño del negocio.', '⚠️ The last plan payment failed. Let the business owner know.')}
+            ? getText('El último cobro de tu plan falló. Actualiza tu tarjeta para no perder el servicio.', 'Your last plan payment failed. Update your card to keep your service.')
+            : getText('El último cobro del plan falló. Avísale al dueño del negocio.', 'The last plan payment failed. Let the business owner know.')}
         </p>
         {canManage && (
           <button

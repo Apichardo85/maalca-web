@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Monitor, Smartphone } from 'lucide-react';
+import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { TEMPLATES, type PublicTemplateProps } from '@/lib/templates/registry';
 
 interface Props {
@@ -28,6 +30,8 @@ const NATURAL_WIDTHS: Record<PreviewMode, number> = { desktop: 1280, mobile: 390
  * because every field had to be duplicated by hand instead of coming from the same component.
  */
 export function PreviewFrame({ business, capabilities, items = [] }: Props) {
+  const { language } = useSimpleLanguage();
+  const getText = (es: string, en: string) => (language === 'es' ? es : en);
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<PreviewMode>('desktop');
@@ -78,25 +82,27 @@ export function PreviewFrame({ business, capabilities, items = [] }: Props) {
           type="button"
           onClick={() => setMode('desktop')}
           aria-pressed={mode === 'desktop'}
+          aria-label={getText('Vista de escritorio', 'Desktop view')}
           className={`rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
             mode === 'desktop'
               ? 'bg-brand-primary/10 text-brand-primary'
               : 'text-gray-500 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800'
           }`}
         >
-          🖥️
+          <Monitor className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => setMode('mobile')}
           aria-pressed={mode === 'mobile'}
+          aria-label={getText('Vista de celular', 'Mobile view')}
           className={`rounded-lg px-2.5 py-1.5 text-sm transition-colors ${
             mode === 'mobile'
               ? 'bg-brand-primary/10 text-brand-primary'
               : 'text-gray-500 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800'
           }`}
         >
-          📱
+          <Smartphone className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 

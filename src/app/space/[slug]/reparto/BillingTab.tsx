@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, moneyFormatter, readApiError } from '@/lib/receivables';
 import type { BillResult, UnbilledReport } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -90,10 +91,10 @@ export function BillingTab({ slug, currency, report, onChange, notify }: Props) 
       ) : (
         <>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => { setPreview(null); setSelected(new Set(ready.map((c) => c.customerId))); }} className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+            <button type="button" onClick={() => { setPreview(null); setSelected(new Set(ready.map((c) => c.customerId))); }} className={buttonClasses('secondary', 'sm')}>
               {getText('Elegir todos', 'Select all')}
             </button>
-            <button type="button" onClick={() => { setPreview(null); setSelected(new Set()); }} className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+            <button type="button" onClick={() => { setPreview(null); setSelected(new Set()); }} className={buttonClasses('secondary', 'sm')}>
               {getText('Ninguno', 'None')}
             </button>
           </div>
@@ -131,14 +132,14 @@ export function BillingTab({ slug, currency, report, onChange, notify }: Props) 
             ))}
           </ul>
           <p className="mt-2 text-right text-sm font-bold">{fmt.format(preview.rows.reduce((s, r) => s + r.total, 0))}</p>
-          <button type="button" onClick={() => run(false)} disabled={busy} className="mt-3 w-full rounded-full px-4 py-3 text-base font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+          <button type="button" onClick={() => run(false)} disabled={busy} className={buttonClasses('primary', 'md', 'mt-3 w-full min-h-12 text-base')}>
             {getText('Confirmar y crear facturas', 'Confirm and create invoices')}
           </button>
         </div>
       )}
 
       {!preview && ready.length > 0 && (
-        <button type="button" onClick={() => run(true)} disabled={busy || selected.size === 0} className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-3 text-base font-semibold disabled:opacity-50">
+        <button type="button" onClick={() => run(true)} disabled={busy || selected.size === 0} className={buttonClasses('secondary', 'md', 'mt-4 w-full min-h-12 text-base')}>
           {getText('Ver vista previa', 'Preview')}
         </button>
       )}

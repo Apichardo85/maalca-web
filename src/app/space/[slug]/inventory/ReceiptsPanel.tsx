@@ -12,6 +12,7 @@ import {
   type Supplier,
   type TrackingMode,
 } from '@/lib/inventory-units';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface PickItem {
   id: string;
@@ -180,7 +181,7 @@ export function ReceiptsPanel({ slug, notify, onChanged }: Props) {
     <div className="space-y-3">
       <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={onFile} />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setShowNew((v) => !v)} className="rounded-full px-4 py-2 text-sm font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+        <button type="button" onClick={() => setShowNew((v) => !v)} className={buttonClasses('primary', 'md')}>
           {showNew ? t('Cerrar', 'Close') : t('+ Nueva recepción', '+ New receipt')}
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} disabled={csvBusy} className={chip}>
@@ -259,7 +260,7 @@ export function ReceiptsPanel({ slug, notify, onChanged }: Props) {
           ))}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setLines((prev) => [...prev, emptyLine()])} className={chip}>{t('+ Otra línea', '+ Another line')}</button>
-            <button type="button" onClick={save} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-40" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+            <button type="button" onClick={save} disabled={saving} className={buttonClasses('primary', 'md')}>
               {saving ? t('Guardando…', 'Saving…') : t('Registrar entrada', 'Save receipt')}
             </button>
           </div>
@@ -349,11 +350,11 @@ export function ReceiptsPanel({ slug, notify, onChanged }: Props) {
             )}
             <div className="flex flex-col gap-2 pt-1">
               {csv.result.errors.length === 0 && (
-                <button type="button" onClick={confirmCsv} disabled={csvBusy} className="rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+                <button type="button" onClick={confirmCsv} disabled={csvBusy} className={buttonClasses('primary', 'md')}>
                   {csvBusy ? t('Guardando…', 'Saving…') : t('Registrar la entrada', 'Save the receipt')}
                 </button>
               )}
-              <button type="button" onClick={() => setCsv(null)} disabled={csvBusy} className="rounded-full border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+              <button type="button" onClick={() => setCsv(null)} disabled={csvBusy} className={buttonClasses('secondary', 'md')}>
                 {t('Cerrar', 'Close')}
               </button>
             </div>

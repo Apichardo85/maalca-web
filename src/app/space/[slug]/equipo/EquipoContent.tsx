@@ -8,6 +8,8 @@ import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { isPaidPlan } from '@/lib/plan-limits';
 import { ACCESS_CHOICES, accessLabel, accessValue, parseAccess, suggestedAccess } from '@/lib/access-profiles';
+import { buttonClasses } from '@/components/ds/Button';
+import { Camera, KeyRound, X } from 'lucide-react';
 
 export interface PersonalMember {
   id: string;
@@ -852,7 +854,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                   <img src={newPhotoUrl} alt="" className="h-12 w-12 rounded-full object-cover" />
                 ) : (
                   <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-gray-300 dark:border-neutral-700 text-lg text-gray-300 dark:text-neutral-600">
-                    📷
+                    <Camera className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                 )}
                 <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-[9px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
@@ -891,7 +893,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                     title={getText('Volver a la lista de roles', 'Back to role list')}
                     className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-neutral-800"
                   >
-                    ✕
+                    <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
               ) : (
@@ -929,7 +931,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
               <button
                 onClick={addMember}
                 disabled={saving || !name.trim() || !newRole.trim()}
-                className="rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className={buttonClasses('primary', 'md')}
               >
                 {saving ? getText('Agregando…', 'Adding…') : getText('Agregar', 'Add')}
               </button>
@@ -1032,13 +1034,13 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                         >
                           {ACCESS_CHOICES.map((o) => (
                             <option key={o.value} value={o.value}>
-                              🔑 {o[language]}
+                              {o[language]}
                             </option>
                           ))}
                         </select>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-900/30 px-2 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-400">
-                          🔑 {accessLabel(link.role, link.profile, language)}
+                          <KeyRound className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{accessLabel(link.role, link.profile, language)}
                           {link.pending && ` · ${getText('pendiente', 'pending')}`}
                         </span>
                       )
@@ -1048,7 +1050,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                         {!link && isEntrepreneur && (
                           <button
                             onClick={() => openInvite(member)}
-                            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50"
+                            className={buttonClasses('secondary', 'sm')}
                           >
                             {getText('Dar acceso al dashboard', 'Grant dashboard access')}
                           </button>
@@ -1057,7 +1059,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                           <button
                             onClick={() => removeAccess(link.id, member.name)}
                             disabled={busyId === link.id}
-                            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                            className={buttonClasses('secondary', 'sm')}
                           >
                             {getText('Quitar acceso', 'Remove access')}
                           </button>
@@ -1065,14 +1067,14 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                         <button
                           onClick={() => toggleAvailable(member)}
                           disabled={busyId === member.id}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {member.isActive ? getText('Marcar no disponible', 'Mark unavailable') : getText('Marcar disponible', 'Mark available')}
                         </button>
                         <button
                           onClick={() => removePersonal(member.id, member.name)}
                           disabled={busyId === member.id}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {getText('Quitar', 'Remove')}
                         </button>
@@ -1098,7 +1100,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                       <button
                         onClick={() => saveHourlyRate(member)}
                         disabled={savingRateId === member.id}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {savingRateId === member.id ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
                       </button>
@@ -1112,7 +1114,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                       <button
                         onClick={() => generatePin(member)}
                         disabled={generatingPinId === member.id}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {generatingPinId === member.id
                           ? getText('Generando…', 'Generating…')
@@ -1157,7 +1159,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                     <button
                       onClick={() => sendInvite(member)}
                       disabled={inviting || !inviteEmail.trim()}
-                      className="rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                      className={buttonClasses('primary', 'sm')}
                     >
                       {inviting ? getText('Enviando…', 'Sending…') : getText('Enviar invitación', 'Send invite')}
                     </button>
@@ -1229,7 +1231,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                       <button
                         onClick={() => removeAccess(c.id, c.email)}
                         disabled={busyId === c.id}
-                        className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Quitar', 'Remove')}
                       </button>
@@ -1269,7 +1271,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                     <button
                       onClick={sendStandaloneInvite}
                       disabled={standaloneSaving || !standaloneEmail.trim()}
-                      className="rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+                      className={buttonClasses('primary', 'md')}
                     >
                       {standaloneSaving ? getText('Invitando…', 'Inviting…') : getText('Invitar', 'Invite')}
                     </button>
@@ -1283,7 +1285,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                 ) : (
                   <button
                     onClick={() => setStandaloneOpen(true)}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-gray-400"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     + {getText('Agregar cuenta sin vincular', 'Add standalone account')}
                   </button>
@@ -1307,7 +1309,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
               <button
                 onClick={loadTimeEntries}
                 disabled={teLoading}
-                className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+                className={buttonClasses('secondary', 'sm')}
               >
                 {teLoading ? getText('Cargando…', 'Loading…') : getText('Actualizar', 'Refresh')}
               </button>
@@ -1347,14 +1349,14 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                   <div className="flex shrink-0 items-center gap-2">
                     <button
                       onClick={() => openEditTimeEntry(entry)}
-                      className="flex min-h-9 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-gray-400"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Corregir', 'Fix')}
                     </button>
                     <button
                       onClick={() => deleteTimeEntry(entry)}
                       disabled={busyId === entry.id}
-                      className="flex min-h-9 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Borrar', 'Delete')}
                     </button>
@@ -1412,7 +1414,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                     <button
                       onClick={saveTimeEntry}
                       disabled={teSaving || !teEditIn}
-                      className="rounded-full bg-brand-primary px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                      className={buttonClasses('primary', 'sm')}
                     >
                       {teSaving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
                     </button>
@@ -1447,14 +1449,14 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
               <button
                 onClick={loadPayroll}
                 disabled={payrollLoading}
-                className="rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className={buttonClasses('primary', 'md')}
               >
                 {payrollLoading ? getText('Calculando…', 'Calculating…') : getText('Calcular', 'Calculate')}
               </button>
               {payroll && (
                 <button
                   onClick={exportPayrollCsv}
-                  className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 hover:border-gray-400"
+                  className={buttonClasses('secondary', 'md')}
                 >
                   {getText('Exportar CSV', 'Export CSV')}
                 </button>
@@ -1540,7 +1542,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                 <button
                   onClick={createTask}
                   disabled={taskSaving || !taskTitle.trim()}
-                  className="rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className={buttonClasses('primary', 'md')}
                 >
                   {taskSaving ? getText('Creando…', 'Creating…') : getText('Crear tarea', 'Create task')}
                 </button>
@@ -1576,7 +1578,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => updateTaskStatus(t, 'Pending')}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                              className={buttonClasses('secondary', 'sm')}
                             >
                               {getText('← Pendiente', '← Pending')}
                             </button>
@@ -1585,7 +1587,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => updateTaskStatus(t, 'InProgress')}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                              className={buttonClasses('secondary', 'sm')}
                             >
                               {status === 'Pending' ? getText('En progreso →', 'In progress →') : getText('← En progreso', '← In progress')}
                             </button>
@@ -1594,7 +1596,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => updateTaskStatus(t, 'Done')}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-gray-400 disabled:opacity-50"
+                              className={buttonClasses('secondary', 'sm')}
                             >
                               {getText('Hecho →', 'Done →')}
                             </button>
@@ -1603,7 +1605,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                             <button
                               onClick={() => deleteTask(t)}
                               disabled={taskBusyId === t.id}
-                              className="rounded-full border border-gray-300 dark:border-neutral-700 px-2 py-1 text-xs text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                              className={buttonClasses('secondary', 'sm')}
                             >
                               {getText('Borrar', 'Delete')}
                             </button>

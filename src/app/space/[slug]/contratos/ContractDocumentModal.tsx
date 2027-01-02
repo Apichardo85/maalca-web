@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { type ContractDocument, readApiError } from '@/lib/receivables';
@@ -49,12 +50,11 @@ export function ContractDocumentModal({ slug, contractId, onClose }: { slug: str
             type="button"
             onClick={() => window.print()}
             disabled={!doc}
-            className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-            style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+            className={buttonClasses('primary', 'md')}
           >
             {getText('Imprimir / PDF', 'Print / PDF')}
           </button>
-          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-800">
+          <button type="button" onClick={onClose} className={buttonClasses('secondary', 'md')}>
             {getText('Cerrar', 'Close')}
           </button>
         </div>

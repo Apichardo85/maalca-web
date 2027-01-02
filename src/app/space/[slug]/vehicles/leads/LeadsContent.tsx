@@ -11,6 +11,7 @@ import { Toast } from '@/components/ui/Toast';
 import { formatPrice } from '@/lib/currency';
 import type { Currency } from '@/lib/dealer';
 import type { LeadKind, LeadStatus, VehicleLead } from '../types';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -190,11 +191,11 @@ export function LeadsContent({ slug, currency, initialLeads }: Props) {
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
                   {l.phone && (
                     <>
-                      <a href={waLink(l.phone)} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>WhatsApp · {l.phone}</a>
-                      <a href={`tel:${l.phone}`} className={secondaryBtn}>{t('Llamar', 'Call')}</a>
+                      <a href={waLink(l.phone)} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}>WhatsApp · {l.phone}</a>
+                      <a href={`tel:${l.phone}`} className={buttonClasses('secondary', 'sm')}>{t('Llamar', 'Call')}</a>
                     </>
                   )}
-                  {l.email && <a href={`mailto:${l.email}`} className={secondaryBtn}>{l.email}</a>}
+                  {l.email && <a href={`mailto:${l.email}`} className={buttonClasses('secondary', 'sm')}>{l.email}</a>}
                 </div>
 
                 {l.kind === 'financing' && l.monthlyEstimate != null && (
@@ -229,20 +230,20 @@ export function LeadsContent({ slug, currency, initialLeads }: Props) {
                 <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                   {notesChanged && (
                     <button type="button" disabled={busyId === l.id} onClick={() => save(l, l.status, noteValue.trim() || null)}
-                      className="rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
+                      className={buttonClasses('primary', 'sm')}>
                       {t('Guardar nota', 'Save note')}
                     </button>
                   )}
                   {confirmDeleteId === l.id ? (
                     <>
                       <button type="button" onClick={() => remove(l)} disabled={busyId === l.id}
-                        className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
+                        className={buttonClasses('danger', 'sm')}>
                         {t('Sí, eliminar', 'Yes, delete')}
                       </button>
-                      <button type="button" onClick={() => setConfirmDeleteId(null)} className={secondaryBtn}>{t('Cancelar', 'Cancel')}</button>
+                      <button type="button" onClick={() => setConfirmDeleteId(null)} className={buttonClasses('secondary', 'sm')}>{t('Cancelar', 'Cancel')}</button>
                     </>
                   ) : (
-                    <button type="button" onClick={() => setConfirmDeleteId(l.id)} className={secondaryBtn}>{t('Eliminar', 'Delete')}</button>
+                    <button type="button" onClick={() => setConfirmDeleteId(l.id)} className={buttonClasses('secondary', 'sm')}>{t('Eliminar', 'Delete')}</button>
                   )}
                 </div>
               </li>

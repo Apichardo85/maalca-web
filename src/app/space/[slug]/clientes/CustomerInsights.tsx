@@ -4,6 +4,8 @@
 // productos más comprados, exportar su historial a CSV y "Vender en el POS" a su nombre.
 // Compras = pedidos cobrados (pago en el local solo cuenta al cobrarse); mismo criterio que el API.
 import Link from 'next/link';
+import { Download } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { downloadCsv } from './csv';
 
@@ -193,13 +195,14 @@ export function CustomerInsights({ slug, customerId, customerName, getText, lang
       <div className="flex flex-wrap gap-2">
         <Link
           href={`/space/${slug}/pos?customer=${customerId}`}
-          className="rounded-full bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary-hover"
+          className={buttonClasses('primary', 'md')}
         >
           {getText('Vender en el POS a su nombre', 'Sell in POS for this customer')}
         </Link>
         {data.orders.length > 0 && (
-          <button type="button" onClick={exportCsv} className="rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:border-brand-primary dark:border-neutral-700 dark:text-neutral-300">
-            ⬇ {getText('Exportar historial (CSV)', 'Export history (CSV)')}
+          <button type="button" onClick={exportCsv} className={buttonClasses('secondary', 'md')}>
+            <Download className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {getText('Exportar historial (CSV)', 'Export history (CSV)')}
           </button>
         )}
       </div>

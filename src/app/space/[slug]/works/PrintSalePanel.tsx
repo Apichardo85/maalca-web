@@ -4,6 +4,7 @@
 // Venta impresa directa: el lector compra la tapa blanda en la página de la obra, Lulu la imprime y la envía.
 // Quien vende (el sello si sale con sello, si no el autor) sube los dos PDF (interior y portada completa), elige
 // tamaño/papel/acabado y pone el precio. Lulu revisa los archivos; el panel muestra cómo va y cuánto cuesta imprimir.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import type { PrintEdition } from '@/lib/creator';
@@ -25,8 +26,8 @@ const TRIMS = [
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 export function PrintSalePanel({ base, slug, workId, getText }: Props) {
   const [ed, setEd] = useState<PrintEdition | null>(null);
@@ -173,7 +174,7 @@ export function PrintSalePanel({ base, slug, workId, getText }: Props) {
                   {kind === 'cover' && !ed.pageCount && (
                     <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">{getText('La medida sale cuando Lulu cuente las páginas del interior.', 'The size appears once Lulu counts the interior pages.')}</p>
                   )}
-                  <label className={`${secondaryBtn} mt-2 inline-block cursor-pointer`}>
+                  <label className={`${secondaryBtn} mt-2 cursor-pointer`}>
                     {busy === kind ? getText('Subiendo…', 'Uploading…') : uploaded ? getText('Cambiar PDF', 'Replace PDF') : getText('Subir PDF', 'Upload PDF')}
                     <input type="file" accept="application/pdf" className="sr-only" disabled={busy !== null || (kind === 'cover' && !ed.interiorUploaded)}
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(kind, f); e.target.value = ''; }} />

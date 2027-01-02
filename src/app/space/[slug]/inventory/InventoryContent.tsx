@@ -10,6 +10,8 @@ import { ItemUnitsModal } from './ItemUnitsModal';
 import { ReceiptsPanel } from './ReceiptsPanel';
 import { ExpiringPanel, StockSettingsPanel, SuppliersPanel } from './StockPanels';
 import type { TrackingMode } from '@/lib/inventory-units';
+import { buttonClasses } from '@/components/ds/Button';
+import { TriangleExclamationPoint, X } from 'lucide-react';
 
 export interface InventoryItemRow {
   id: string;
@@ -500,8 +502,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
           <button
             type="button"
             onClick={() => (showForm ? closeForm() : startNew())}
-            className="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-            style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Agregar', '+ Add')}
           </button>
@@ -534,7 +535,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
               onClick={() => setTab(key)}
               className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ${
                 tab === key
-                  ? 'bg-gray-900 text-white dark:bg-white dark:text-neutral-900'
+                  ? 'bg-brand-primary/10 text-brand-primary'
                   : 'text-gray-600 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
               }`}
             >
@@ -555,7 +556,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
             ofrece un atajo directo para filtrar solo esos. */}
         {lowStockCount > 0 && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-700 dark:bg-amber-950">
-            <span className="text-lg">⚠️</span>
+            <TriangleExclamationPoint className="h-5 w-5 flex-shrink-0 text-warning" strokeWidth={1.75} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
                 {getText(`${lowStockCount} item(s) con stock bajo`, `${lowStockCount} item(s) low on stock`)}
@@ -583,7 +584,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
           <button
             type="button"
             onClick={handleExport}
-            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+            className={buttonClasses('secondary', 'sm')}
           >
             {getText('Exportar CSV', 'Export CSV')}
           </button>
@@ -591,14 +592,14 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
             type="button"
             onClick={triggerImport}
             disabled={importing}
-            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40"
+            className={buttonClasses('secondary', 'sm')}
           >
             {importing ? getText('Importando…', 'Importing…') : getText('Importar CSV', 'Import CSV')}
           </button>
           <button
             type="button"
             onClick={() => setShowPhotos(true)}
-            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+            className={buttonClasses('secondary', 'sm')}
           >
             {getText('Subir fotos', 'Upload photos')}
           </button>
@@ -665,7 +666,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                 aria-label={getText('Cerrar', 'Close')}
                 className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
               >
-                ✕
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
             <input
@@ -744,8 +745,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                 type="button"
                 onClick={handleSave}
                 disabled={!form.name.trim() || saving}
-                className="flex-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-                style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                className={buttonClasses('primary', 'md', 'flex-1')}
               >
                 {saving
                   ? getText('Guardando…', 'Saving…')
@@ -757,7 +757,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                 type="button"
                 onClick={closeForm}
                 disabled={saving}
-                className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40"
+                className={buttonClasses('secondary', 'md')}
               >
                 {getText('Cancelar', 'Cancel')}
               </button>
@@ -825,14 +825,14 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                         <button
                           type="button"
                           onClick={() => openMovement(item, 'in')}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {getText('+ Entrada', '+ In')}
                         </button>
                         <button
                           type="button"
                           onClick={() => openMovement(item, 'out')}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {getText('− Salida', '− Out')}
                         </button>
@@ -841,7 +841,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                     <button
                       type="button"
                       onClick={() => setUnitsFor(item)}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {item.trackingMode === 'lot'
                         ? getText('Lotes', 'Lots')
@@ -852,14 +852,14 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                     <button
                       type="button"
                       onClick={() => openHistory(item)}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Historial', 'History')}
                     </button>
                     <button
                       type="button"
                       onClick={() => startEdit(item)}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 text-xs font-semibold text-gray-600 dark:text-neutral-300"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Editar', 'Edit')}
                     </button>
@@ -867,7 +867,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                       type="button"
                       onClick={() => handleDelete(item.id)}
                       disabled={actingOn === item.id}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-red-200 dark:border-red-900/50 px-2.5 text-xs font-semibold text-red-600 dark:text-red-400 disabled:opacity-40"
+                      className={buttonClasses('secondary', 'sm', 'border-red-200 text-red-600 dark:border-red-900/50 dark:text-red-400')}
                     >
                       {getText('Eliminar', 'Delete')}
                     </button>
@@ -884,7 +884,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
               type="button"
               onClick={() => refetch(page - 1)}
               disabled={page <= 1 || loadingPage}
-              className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40"
+              className={buttonClasses('secondary', 'sm')}
             >
               {getText('Anterior', 'Previous')}
             </button>
@@ -895,7 +895,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
               type="button"
               onClick={() => refetch(page + 1)}
               disabled={page >= totalPages || loadingPage}
-              className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40"
+              className={buttonClasses('secondary', 'sm')}
             >
               {getText('Siguiente', 'Next')}
             </button>
@@ -961,8 +961,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                 type="button"
                 onClick={() => confirmImport('update')}
                 disabled={importing}
-                className="rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-                style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                className={buttonClasses('primary', 'md')}
               >
                 {importing ? getText('Importando…', 'Importing…') : getText('Actualizar existentes', 'Update existing')}
               </button>
@@ -970,7 +969,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                 type="button"
                 onClick={() => confirmImport('skip')}
                 disabled={importing}
-                className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold disabled:opacity-40"
+                className={buttonClasses('secondary', 'md')}
               >
                 {getText('Omitir duplicados', 'Skip duplicates')}
               </button>
@@ -1019,7 +1018,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
               <button
                 type="button"
                 onClick={() => setMovementFor(null)}
-                className="flex-1 rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-neutral-300"
+                className={buttonClasses('secondary', 'md', 'flex-1')}
               >
                 {getText('Cancelar', 'Cancel')}
               </button>
@@ -1027,8 +1026,7 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
                 type="button"
                 onClick={handleMovement}
                 disabled={saving || !Number(movementQty)}
-                className="flex-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-                style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                className={buttonClasses('primary', 'md', 'flex-1')}
               >
                 {saving ? getText('Guardando…', 'Saving…') : getText('Confirmar', 'Confirm')}
               </button>
@@ -1045,8 +1043,8 @@ export function InventoryContent({ slug, initialItems, initialTotal, initialTota
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-semibold">{getText('Historial de movimientos', 'Movement history')}</h2>
-              <button type="button" onClick={() => setHistoryFor(null)} className="text-sm text-gray-400">
-                ✕
+              <button type="button" onClick={() => setHistoryFor(null)} aria-label={getText('Cerrar', 'Close')} className="text-sm text-gray-400">
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
             <p className="text-xs text-gray-500 dark:text-neutral-400">{historyFor.name}</p>

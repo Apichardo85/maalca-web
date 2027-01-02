@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 import type { DriverOption, RouteTemplate, Vehicle } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
+import { Truck, User, X } from 'lucide-react';
 
 interface Customer {
   id: string;
@@ -49,7 +51,7 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
 
   const byId = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const outlineBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 dark:hover:bg-neutral-800';
+  const outlineBtn = buttonClasses('secondary', 'sm');
   const dayShort = (d: number) =>
     language === 'es' ? ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d];
 
@@ -187,7 +189,7 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
             setQuery('');
             setForm(EMPTY);
           }}
-          className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold"
+          className={buttonClasses('secondary', 'md')}
         >
           {getText('Nueva ruta fija', 'New fixed route')}
         </button>
@@ -214,8 +216,7 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
                     type="button"
                     onClick={() => toggleDay(d)}
                     aria-pressed={on}
-                    className={`h-10 min-w-[3rem] rounded-full border px-3 text-sm font-semibold ${on ? 'border-transparent text-white' : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'}`}
-                    style={on ? { backgroundColor: 'var(--brand-primary, #045AFE)' } : undefined}
+                    className={`h-10 min-w-[3rem] rounded-full border px-3 text-sm font-semibold ${on ? 'border-transparent bg-brand-primary text-white' : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'}`}
                   >
                     {dayShort(d)}
                   </button>
@@ -271,7 +272,7 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
                     <span className="min-w-0 flex-1 break-words text-sm">{byId.get(cid)?.name ?? '—'}</span>
                     <button type="button" aria-label={getText('Subir', 'Move up')} disabled={i === 0} onClick={() => move(i, -1)} className="h-8 w-8 rounded-full text-sm disabled:opacity-30">↑</button>
                     <button type="button" aria-label={getText('Bajar', 'Move down')} disabled={i === form.stops.length - 1} onClick={() => move(i, 1)} className="h-8 w-8 rounded-full text-sm disabled:opacity-30">↓</button>
-                    <button type="button" aria-label={getText('Quitar', 'Remove')} onClick={() => setForm({ ...form, stops: form.stops.filter((x) => x !== cid) })} className="h-8 w-8 rounded-full text-sm text-red-600">✕</button>
+                    <button type="button" aria-label={getText('Quitar', 'Remove')} onClick={() => setForm({ ...form, stops: form.stops.filter((x) => x !== cid) })} className="flex h-8 w-8 items-center justify-center rounded-full text-sm text-red-600"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
                   </li>
                 ))}
               </ol>
@@ -284,10 +285,10 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
           </label>
 
           <div className="flex gap-2">
-            <button type="button" onClick={() => setForm(null)} disabled={saving} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => setForm(null)} disabled={saving} className={buttonClasses('secondary', 'md')}>
               {getText('Cancelar', 'Cancel')}
             </button>
-            <button type="button" onClick={save} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+            <button type="button" onClick={save} disabled={saving} className={buttonClasses('primary', 'md')}>
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
           </div>
@@ -319,7 +320,7 @@ export function TemplatesTab({ slug, vehicles, drivers, customers, onRoutesChang
                     {WEEK.filter((d) => t.days.includes(d)).map(dayShort).join(' · ') || getText('Sin días', 'No days')}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-neutral-400">
-                    🚚 {t.vehiclePlate ?? getText('Sin camión', 'No truck')} · 👤 {t.driverName ?? getText('Chofer del camión', 'Truck’s driver')} · {t.stopsTotal} {getText('paradas', 'stops')}
+                    <span className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{t.vehiclePlate ?? getText('Sin camión', 'No truck')}</span> · <span className="inline-flex items-center gap-1.5"><User className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{t.driverName ?? getText('Chofer del camión', 'Truck’s driver')}</span> · {t.stopsTotal} {getText('paradas', 'stops')}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-1.5">

@@ -6,6 +6,8 @@
 // en valor absoluto con la hora del toque; si se cae el wifi se sigue contando y se sincroniza al volver. El API
 // se queda con el más reciente por categoría, así que reenviar nunca duplica. Sin nombres ni datos personales.
 
+import { buttonClasses } from '@/components/ds/Button';
+import { Repeat } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -364,15 +366,16 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
           type="button"
           onClick={() => setRepeatMode((v) => !v)}
           aria-pressed={repeatMode}
-          className={`mt-4 w-full rounded-xl border-2 px-4 py-3 text-base font-semibold transition ${
+          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-base font-semibold transition ${
             repeatMode
               ? 'border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200'
               : 'border-gray-200 bg-white text-gray-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200'
           }`}
         >
+          <Repeat className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
           {repeatMode
-            ? getText('🔁 Contando REPETICIONES (segundo plato) — toca para volver', '🔁 Counting REPEATS (second helpings) — tap to go back')
-            : getText('🔁 ¿Repetición? Toca aquí antes de contarla', '🔁 A repeat? Tap here before counting it')}
+            ? getText('Contando REPETICIONES (segundo plato) — toca para volver', 'Counting REPEATS (second helpings) — tap to go back')
+            : getText('¿Repetición? Toca aquí antes de contarla', 'A repeat? Tap here before counting it')}
         </button>
       )}
 
@@ -415,7 +418,7 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
         <button
           type="button"
           onClick={() => setClosing(true)}
-          className="mt-5 w-full rounded-xl bg-gray-900 px-4 py-4 text-base font-semibold text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900"
+          className={buttonClasses('primary', 'md', 'mt-5 w-full min-h-12 sm:min-h-12 text-base')}
         >
           {getText('Terminar servicio', 'Finish service')}
         </button>
@@ -449,7 +452,7 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
               type="button"
               disabled={closeBusy}
               onClick={closeService}
-              className="flex-1 rounded-xl bg-brand-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+              className={buttonClasses('primary', 'md', 'flex-1 min-h-12 sm:min-h-12')}
             >
               {closeBusy ? getText('Cerrando…', 'Closing…') : getText('Cerrar servicio', 'Close service')}
             </button>

@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Flame, Sprout, Star, WheatOff } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { PlanLimitNotice } from '@/components/space/PlanLimitNotice';
 import { TrialExpiredNotice } from '@/components/space/TrialExpiredNotice';
 import { ImageGalleryEditor } from '@/components/space/catalog/ImageGalleryEditor';
@@ -39,9 +41,9 @@ interface Props {
 }
 
 const FLAG_OPTIONS = [
-  ['vegetarian', { es: '🌿 Vegetariano', en: '🌿 Vegetarian' }],
-  ['spicy', { es: '🌶 Picante', en: '🌶 Spicy' }],
-  ['glutenFree', { es: '🌾 Sin gluten', en: '🌾 Gluten-free' }],
+  ['vegetarian', { es: 'Vegetariano', en: 'Vegetarian', icon: Sprout }],
+  ['spicy', { es: 'Picante', en: 'Spicy', icon: Flame }],
+  ['glutenFree', { es: 'Sin gluten', en: 'Gluten-free', icon: WheatOff }],
 ] as const;
 
 
@@ -310,11 +312,13 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
               <div className="flex flex-wrap gap-4">
                 <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                   <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-                  ⭐ {getText('Destacado (sale primero)', 'Featured (shown first)')}
+                  <Star className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  {getText('Destacado (sale primero)', 'Featured (shown first)')}
                 </label>
                 <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                   <input type="checkbox" checked={popular} onChange={(e) => setPopular(e.target.checked)} />
-                  🔥 {getText('Popular', 'Popular')}
+                  <Flame className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  {getText('Popular', 'Popular')}
                 </label>
               </div>
               <label className="flex items-center gap-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
@@ -417,7 +421,7 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
                   {getText('Etiquetas', 'Tags')}
                 </label>
                 <div className="flex flex-wrap gap-4">
-                  {FLAG_OPTIONS.map(([key, label]) => (
+                  {FLAG_OPTIONS.map(([key, { es, en, icon: Icon }]) => (
                     <label key={key} className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
@@ -425,7 +429,7 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
                         onChange={(e) => setFlags((f) => ({ ...f, [key]: e.target.checked }))}
                         className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600"
                       />
-                      <span className="text-sm text-neutral-700 dark:text-neutral-300">{getText(label.es, label.en)}</span>
+                      <span className="inline-flex items-center gap-1.5 text-sm text-neutral-700 dark:text-neutral-300"><Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText(es, en)}</span>
                     </label>
                   ))}
                 </div>
@@ -439,7 +443,7 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
                     onChange={(e) => setFeatured(e.target.checked)}
                     className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600"
                   />
-                  <span className="text-sm text-neutral-700 dark:text-neutral-300">{getText('Destacado ⭐', 'Featured ⭐')}</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-neutral-700 dark:text-neutral-300">{getText('Destacado', 'Featured')}<Star className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -448,7 +452,7 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
                     onChange={(e) => setPopular(e.target.checked)}
                     className="h-4 w-4 rounded border-neutral-300 dark:border-neutral-600"
                   />
-                  <span className="text-sm text-neutral-700 dark:text-neutral-300">{getText('Popular 🔥', 'Popular 🔥')}</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm text-neutral-700 dark:text-neutral-300">{getText('Popular', 'Popular')}<Flame className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></span>
                 </label>
               </div>
 
@@ -481,7 +485,7 @@ export default function NewItemForm({ slug, businessType, businessLanguage, from
           <button
             type="submit"
             disabled={!form.name.trim() || busy}
-            className="w-full rounded-full bg-brand-primary py-3 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className={buttonClasses('primary', 'md', 'w-full')}
           >
             {pending ? getText('Guardando...', 'Saving...') : getText('Agregar item', 'Add item')}
           </button>

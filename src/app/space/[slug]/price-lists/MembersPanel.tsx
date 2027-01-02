@@ -3,6 +3,8 @@
 // Miembros de la tienda: las personas que iniciaron sesión en /{slug} y pidieron membresía. El dueño aprueba o
 // rechaza y asigna la lista de precios de cada uno. Arriba, cómo se registran: con aprobación (por defecto) o
 // abierto, entrando directo con una lista por defecto.
+import { buttonClasses } from '@/components/ds/Button';
+import { Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PriceListRow } from './PriceListsContent';
 import type { SignupFieldState, StoreSignupFields } from '@/lib/store-account';
@@ -250,7 +252,7 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
             </div>
           </div>
         )}
-        <button type="button" onClick={saveSettings} disabled={savingSettings} className="min-h-10 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50">
+        <button type="button" onClick={saveSettings} disabled={savingSettings} className={buttonClasses('primary', 'md')}>
           {savingSettings ? getText('Guardando…', 'Saving…') : getText('Guardar registro', 'Save sign-up')}
         </button>
         {approvedWithoutPrice && (
@@ -367,15 +369,15 @@ export function MembersPanel({ slug, lists, initialMembers, initialSettings, get
                           : getText(`${m.name} aprobado.`, `${m.name} approved.`),
                       );
                     }}
-                    className="min-h-10 rounded-full bg-brand-primary px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                    className={buttonClasses('primary', 'sm')}
                   >
-                    ✓ {getText('Aprobar', 'Approve')}
+                    <Check className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Aprobar', 'Approve')}
                   </button>
                 )}
                 {m.status === 'approved' && m.customerId && (m.address || m.deliveryFrequency || m.wantsCredit) && (
                   <a
                     href={`/space/${slug}/contratos?nuevo=1&cliente=${encodeURIComponent(m.customerId)}${m.deliveryFrequency ? `&freq=${m.deliveryFrequency}` : ''}${m.wantsCredit ? '&credito=1' : ''}`}
-                    className="inline-flex min-h-10 items-center rounded-full border border-brand-primary px-4 text-xs font-semibold text-brand-primary hover:bg-brand-primary/10"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     {getText('Crear contrato', 'Create contract')}
                   </a>

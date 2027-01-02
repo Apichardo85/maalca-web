@@ -1,6 +1,8 @@
 // Equipos (sedes, equipos con serie, Calidad genérica, órdenes de servicio y rentas): tipos y llamadas del panel.
 // Todo pasa por /api/space/{slug}/equipment/* (lista blanca en su route.ts) hacia /api/affiliates/{id}/* del API.
 
+import { buttonClasses } from '@/components/ds/Button';
+
 export type Lang = 'es' | 'en';
 
 export class EquipmentError extends Error {}
@@ -366,10 +368,10 @@ export function rangeLabel(p: QualityParameter, language: Lang): string {
 export const ui = {
   input: 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm',
   chip: 'flex min-h-9 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40',
-  chipOn: 'flex min-h-9 items-center justify-center rounded-full border border-gray-900 bg-gray-900 px-3 text-xs font-semibold text-white dark:border-white dark:bg-white dark:text-neutral-900',
+  chipOn: 'flex min-h-9 items-center justify-center rounded-full border border-brand-primary bg-brand-primary/10 px-3 text-xs font-semibold text-brand-primary',
   card: 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4',
-  primary: 'min-h-10 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900',
-  secondary: 'min-h-10 rounded-full border border-gray-300 px-4 text-sm font-semibold text-gray-700 disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-200',
+  primary: buttonClasses('primary', 'md'),
+  secondary: buttonClasses('secondary', 'md'),
   label: 'mb-1 block text-xs font-semibold text-gray-600 dark:text-neutral-400',
   muted: 'text-xs text-gray-500 dark:text-neutral-400',
 };

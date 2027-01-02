@@ -133,7 +133,7 @@ export function TableroContent({ slug, currency, hasContracts, initialToday, ini
           <section className={card}>
             <div className="flex items-center justify-between">
               <h2 className={h2}>{getText('Quién debe más', 'Top balances')}</h2>
-              <Link href={`/space/${slug}/contratos`} className="text-xs font-semibold text-[var(--brand-primary,#045AFE)]">{getText('Ver cobros', 'View collections')}</Link>
+              <Link href={`/space/${slug}/contratos`} className="text-xs font-semibold text-brand-primary">{getText('Ver cobros', 'View collections')}</Link>
             </div>
             {topDebtors.length === 0 ? (
               <p className="mt-3 text-sm text-gray-500 dark:text-neutral-400">{getText('Nadie debe nada.', 'No outstanding balances.')}</p>
@@ -153,7 +153,7 @@ export function TableroContent({ slug, currency, hasContracts, initialToday, ini
         <section className={card}>
           <div className="flex items-center justify-between">
             <h2 className={h2}>{getText('Anaqueles por reponer', 'Racks to restock')}</h2>
-            <Link href={`/space/${slug}/reparto`} className="text-xs font-semibold text-[var(--brand-primary,#045AFE)]">{getText('Ver reparto', 'View delivery')}</Link>
+            <Link href={`/space/${slug}/reparto`} className="text-xs font-semibold text-brand-primary">{getText('Ver reparto', 'View delivery')}</Link>
           </div>
           {toRestock.length === 0 ? (
             <p className="mt-3 text-sm text-gray-500 dark:text-neutral-400">{getText('Ninguno pendiente.', 'None pending.')}</p>

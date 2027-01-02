@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import { Bell, BellOff, Calendar } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -208,9 +210,9 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
               <button
                 type="button"
                 onClick={unlockSound}
-                className="flex min-h-11 items-center gap-1.5 rounded-full bg-brand-primary px-4 text-sm font-semibold text-white"
+                className={buttonClasses('primary', 'md')}
               >
-                🔔 {getText('Activar sonido', 'Enable sound')}
+                <Bell className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Activar sonido', 'Enable sound')}
               </button>
             )}
             {soundUnlocked && (
@@ -220,7 +222,7 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
                 title={muted ? getText('Sonido silenciado — click para activar', 'Sound muted — click to enable') : getText('Sonido activado — click para silenciar', 'Sound on — click to mute')}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-gray-200 dark:border-neutral-700 text-lg"
               >
-                {muted ? '🔕' : '🔔'}
+                {muted ? <BellOff className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" /> : <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />}
               </button>
             )}
           </div>
@@ -284,8 +286,8 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
                             ? getText(`Mesa ${order.tableNumber}`, `Table ${order.tableNumber}`)
                             : order.customerName || getText('Cliente sin nombre', 'Unnamed customer')}
                           {order.scheduledFor && (
-                            <span className="mt-1 block w-fit rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                              📅 {formatScheduledFor(order.scheduledFor, language)}
+                            <span className="mt-1 flex w-fit items-center gap-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                              <Calendar className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {formatScheduledFor(order.scheduledFor, language)}
                             </span>
                           )}
                         </p>
@@ -335,7 +337,7 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
                         <button
                           onClick={() => advance(order.id, 'Preparing')}
                           disabled={busyId === order.id}
-                          className="mt-3 min-h-11 w-full rounded-full bg-brand-primary py-2 text-sm font-semibold text-white disabled:opacity-50"
+                          className={buttonClasses('primary', 'md', 'mt-3 w-full')}
                         >
                           {getText('Empezar', 'Start')}
                         </button>
@@ -344,7 +346,7 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
                         <button
                           onClick={() => advance(order.id, 'Ready')}
                           disabled={busyId === order.id}
-                          className="mt-3 min-h-11 w-full rounded-full bg-brand-primary py-2 text-sm font-semibold text-white disabled:opacity-50"
+                          className={buttonClasses('primary', 'md', 'mt-3 w-full')}
                         >
                           {getText('Listo', 'Ready')}
                         </button>
@@ -353,7 +355,7 @@ export function KitchenContent({ slug, plan, affiliateId, initialOrders }: Props
                         <button
                           onClick={() => advance(order.id, 'Fulfilled')}
                           disabled={busyId === order.id}
-                          className="mt-3 min-h-11 w-full rounded-full bg-brand-primary py-2 text-sm font-semibold text-white disabled:opacity-50"
+                          className={buttonClasses('primary', 'md', 'mt-3 w-full')}
                         >
                           {getText('Entregado', 'Handed over')}
                         </button>

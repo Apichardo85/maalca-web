@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
@@ -183,7 +184,7 @@ export function ImportTab({ slug, onImported }: { slug: string; onImported?: () 
               type="button"
               onClick={() => run(true)}
               disabled={busy}
-              className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+              className={buttonClasses('secondary', 'md')}
             >
               {busy ? getText('Procesando…', 'Processing…') : getText('Validar', 'Validate')}
             </button>
@@ -192,8 +193,7 @@ export function ImportTab({ slug, onImported }: { slug: string; onImported?: () 
                 type="button"
                 onClick={() => run(false)}
                 disabled={busy}
-                className="rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-                style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                className={buttonClasses('primary', 'md')}
               >
                 {getText(`Importar ${result.new} nuevos`, `Import ${result.new} new`)}
               </button>

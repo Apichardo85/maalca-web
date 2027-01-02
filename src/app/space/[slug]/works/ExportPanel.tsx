@@ -4,6 +4,7 @@
 // Exportar una obra como libro (EPUB 3) desde los capítulos que ya están en la plataforma. Primero la revisión
 // previa del API (qué bloquea y qué conviene arreglar antes de subirlo a una tienda), después la descarga.
 // Lo usan la ficha de la obra (autor) y el panel del sello (editor): `base` es el proxy de obras de ese espacio.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReadingLang, WorkExportPreflight } from '@/lib/creator';
 
@@ -17,8 +18,8 @@ interface Props {
 }
 
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 const LANG_LABELS: Record<ReadingLang, { es: string; en: string }> = {
   es: { es: 'Español (original)', en: 'Spanish (original)' },

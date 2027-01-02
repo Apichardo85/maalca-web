@@ -2,6 +2,8 @@
 
 // Etiquetas con United Bridge: el negocio pega su API key (se guarda cifrada en el servidor y no se vuelve a mostrar),
 // elige el servicio y la caja por defecto y escribe su dirección de origen. Con esto, en Pedidos aparece "Comprar etiqueta".
+import { buttonClasses } from '@/components/ds/Button';
+import { Tag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
@@ -89,7 +91,7 @@ export function CarrierAccountCard({ slug }: { slug: string }) {
       <Toast toasts={toast.toasts} onRemove={toast.remove} />
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">🏷️ {getText('Etiquetas de envío (United Bridge)', 'Shipping labels (United Bridge)')}</h2>
+          <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-text-primary"><Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Etiquetas de envío (United Bridge)', 'Shipping labels (United Bridge)')}</h2>
           <p className="mt-0.5 text-xs text-text-muted">
             {ready
               ? getText(`Conectado (clave ····${acc.keyLast4 ?? ''}). En Pedidos verás "Comprar etiqueta".`, `Connected (key ····${acc.keyLast4 ?? ''}). Orders will show "Buy label".`)
@@ -164,7 +166,7 @@ export function CarrierAccountCard({ slug }: { slug: string }) {
             {getText('Etiquetas activas', 'Labels enabled')}
           </label>
 
-          <button type="button" onClick={save} disabled={saving} className="min-h-11 rounded-full bg-brand-primary px-5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          <button type="button" onClick={save} disabled={saving} className={buttonClasses('primary', 'md')}>
             {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
           </button>
         </div>

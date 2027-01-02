@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Camera, Flame, Sprout, Star, WheatOff, type LucideIcon } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { getPlanLimits, type Plan } from '@/lib/plan-limits';
@@ -36,8 +38,9 @@ const DAY_ES: Record<string, string> = { monday: 'lun', tuesday: 'mar', wednesda
 const DAY_EN: Record<string, string> = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };
 const PERIOD_ES: Record<string, string> = { breakfast: 'Desayuno', lunch: 'Almuerzo', dinner: 'Cena', late_night: 'Madrugada', all_day: 'Todo el día' };
 const PERIOD_EN: Record<string, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', late_night: 'Late night', all_day: 'All day' };
-const FLAG_ES: Record<string, string> = { vegetarian: '🌱 Vegetariano', spicy: '🌶️ Picante', glutenFree: '🌾 Sin gluten' };
-const FLAG_EN: Record<string, string> = { vegetarian: '🌱 Vegetarian', spicy: '🌶️ Spicy', glutenFree: '🌾 Gluten-free' };
+const FLAG_ES: Record<string, string> = { vegetarian: 'Vegetariano', spicy: 'Picante', glutenFree: 'Sin gluten' };
+const FLAG_EN: Record<string, string> = { vegetarian: 'Vegetarian', spicy: 'Spicy', glutenFree: 'Gluten-free' };
+const FLAG_ICON: Record<string, LucideIcon> = { vegetarian: Sprout, spicy: Flame, glutenFree: WheatOff };
 
 interface Props {
   slug: string;
@@ -133,7 +136,7 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
           </div>
           <Link
             href={`/space/${slug}/catalog/new?from=catalog`}
-            className="flex min-h-11 flex-shrink-0 items-center justify-center rounded-full bg-brand-primary px-4 text-sm font-medium text-white transition hover:bg-brand-primary-hover"
+            className={buttonClasses('primary', 'md', 'flex-shrink-0')}
           >
             {getText('+ Agregar item', '+ Add item')}
           </Link>
@@ -165,7 +168,7 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
             </p>
             <Link
               href={`/space/${slug}/catalog/new?from=catalog`}
-              className="mt-5 inline-block rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-brand-primary-hover"
+              className={buttonClasses('primary', 'md', 'mt-5')}
             >
               {getText('+ Agregar primer item', '+ Add first item')}
             </Link>
@@ -324,7 +327,7 @@ function ItemRow({
   const es = getText('es', 'en') === 'es';
   const days = (item.weekDays ?? []).map((d) => (es ? DAY_ES[d] : DAY_EN[d]) ?? d);
   const periods = (item.periods ?? []).filter((p) => p !== 'all_day').map((p) => (es ? PERIOD_ES[p] : PERIOD_EN[p]) ?? p);
-  const flags = (item.flags ?? []).map((f) => (es ? FLAG_ES[f] : FLAG_EN[f]) ?? f);
+  const flags = (item.flags ?? []).map((f) => ({ key: f, label: (es ? FLAG_ES[f] : FLAG_EN[f]) ?? f, Icon: FLAG_ICON[f] }));
   const price = item.priceOnRequest && !(Number(item.price) > 0)
     ? getText('Bajo consulta', 'On request')
     : item.price != null ? `${currency === 'DOP' ? 'RD$' : '$'}${Number(item.price).toFixed(2)}` : null;
@@ -369,10 +372,10 @@ function ItemRow({
               <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 font-medium">{getText('Oculto en la página', 'Hidden from page')}</span>
             )}
             {item.category && <span>{item.category}</span>}
-            {!item.imageUrl && <span className="text-gray-400 dark:text-neutral-500">📷 {getText('Sin foto', 'No photo')}</span>}
+            {!item.imageUrl && <span className="inline-flex items-center gap-1.5 text-gray-400 dark:text-neutral-500"><Camera className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Sin foto', 'No photo')}</span>}
             {days.length > 0 && <span className="rounded-full bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 text-blue-700 dark:text-blue-300">{days.join(' · ')}</span>}
-            {item.featured && <span>⭐</span>}
-            {item.popular && <span>🔥</span>}
+            {item.featured && <Star className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+            {item.popular && <Flame className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
           </div>
           {item.description ? (
             <p className={`mt-1 break-words text-xs text-gray-500 dark:text-neutral-400 ${open ? '' : 'line-clamp-2'}`}>{item.description}</p>
@@ -399,7 +402,16 @@ function ItemRow({
           {days.length > 0 && (
             <p><span className="font-semibold">{getText('Días: ', 'Days: ')}</span>{days.join(', ')}</p>
           )}
-          {flags.length > 0 && <p>{flags.join(' · ')}</p>}
+          {flags.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {flags.map(({ key, label, Icon }) => (
+                <span key={key} className="inline-flex items-center gap-1.5">
+                  {Icon && <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                  {label}
+                </span>
+              ))}
+            </p>
+          )}
           {!hasEn && (
             <p className="text-amber-600 dark:text-amber-400">
               {getText(`Sin traducción al ${otherLang}: los visitantes en ${otherLang} verán el nombre y la descripción principales.`, `No ${otherLang} translation: ${otherLang} visitors will see the main name and description.`)}
@@ -414,7 +426,7 @@ function ItemRow({
             type="button"
             onClick={() => onToggleVisible(item)}
             disabled={toggling}
-            className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-medium text-gray-500 dark:text-neutral-400 transition hover:text-gray-900 dark:hover:text-white disabled:opacity-50"
+            className={buttonClasses('secondary', 'sm')}
           >
             {item.visible ? getText('Ocultar', 'Hide') : getText('Mostrar en la página', 'Show on page')}
           </button>
@@ -423,11 +435,13 @@ function ItemRow({
           type="button"
           onClick={() => onToggleActive(item)}
           disabled={toggling}
-          className={`flex min-h-11 items-center justify-center rounded-full border px-3 text-xs font-medium transition disabled:opacity-50 ${
+          className={buttonClasses(
+            'secondary',
+            'sm',
             item.active
-              ? 'border-gray-300 dark:border-neutral-700 text-gray-500 dark:text-neutral-400 hover:border-red-400 hover:text-red-500'
-              : 'border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20'
-          }`}
+              ? 'hover:border-red-400 hover:text-red-500'
+              : 'border-green-300 text-green-700 hover:bg-green-50 dark:border-green-700 dark:text-green-400 dark:hover:bg-green-900/20',
+          )}
         >
           {toggling
             ? getText('...', '...')

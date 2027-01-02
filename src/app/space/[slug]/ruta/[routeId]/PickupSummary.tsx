@@ -7,6 +7,7 @@ import { moneyFormatter } from '@/lib/receivables';
 import { formatDay, PAYMENT_LABELS, type CargoPaymentMethod } from '@/lib/embarques';
 import type { DriverPickup } from '@/lib/delivery';
 import { generateQRDataURL } from '@/lib/qr';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   pickup: DriverPickup;
@@ -78,7 +79,7 @@ export function PickupSummary({ pickup, businessName, routeDate, currency, onErr
           ))}
         </ul>
       </div>
-      <button type="button" onClick={printLabels} className="min-h-12 w-full rounded-full border border-border px-4 text-sm font-semibold">
+      <button type="button" onClick={printLabels} className={buttonClasses('secondary', 'md', 'min-h-12 w-full')}>
         {getText('Imprimir etiquetas', 'Print labels')}
       </button>
     </div>

@@ -4,6 +4,7 @@
 // las cuentas que se registraron solas en la tienda; acá está tu cartera completa (la que importaste o creaste tú),
 // que es la que reparte el camión. Asignar una lista acá le cambia el precio a ese cliente en la hoja de ruta, sin
 // tener que teclear el precio uno por uno en su contrato.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PriceListRow } from './PriceListsContent';
 
@@ -190,7 +191,7 @@ export function CustomersPanel({ slug, lists, getText, onError, onSuccess }: Pro
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="min-h-9 shrink-0 rounded-full border border-border px-3 text-xs font-medium text-text-primary hover:border-brand-primary"
+          className={buttonClasses('secondary', 'sm', 'shrink-0')}
         >
           {open ? getText('Ocultar', 'Hide') : getText('Ver clientes', 'View customers')}
         </button>
@@ -232,7 +233,7 @@ export function CustomersPanel({ slug, lists, getText, onError, onSuccess }: Pro
                 type="button"
                 onClick={() => apply(true)}
                 disabled={busy}
-                className="min-h-9 rounded-lg bg-brand-primary px-3 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50"
+                className={buttonClasses('primary', 'sm')}
               >
                 {busy ? getText('Guardando…', 'Saving…') : getText('Aplicar', 'Apply')}
               </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Flame } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useBillingSummary } from '@/lib/billing';
 import { PlanPicker } from './billing/PlanPicker';
@@ -25,7 +26,7 @@ export function UpgradeModal({ businessId, businessSlug, onClose }: Props) {
         data-business-id={businessId}
       >
         <div className="text-center">
-          <p className="text-3xl">🔥</p>
+          <Flame className="mx-auto h-8 w-8 text-brand-primary" strokeWidth={1.75} aria-hidden="true" />
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{getText('Estás creciendo', "You're growing")}</h2>
           <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
             {getText('Elige el plan que va con tu negocio.', 'Pick the plan that fits your business.')}

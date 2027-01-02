@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Calculator, Clock, ExternalLink, Share2, MessageCircle, Monitor, PackageX, Plus, TriangleExclamationPoint, type LucideIcon } from 'lucide-react';
+import { Calculator, Clock, ExternalLink, Hourglass, Share2, MessageCircle, Monitor, PackageX, Plus, TriangleExclamationPoint, type LucideIcon } from 'lucide-react';
 import { ModuleIcon } from '@/lib/module-icons';
 import { buttonClasses } from '@/components/ds/Button';
 import { track } from '@/lib/analytics';
@@ -186,7 +186,7 @@ export function SpaceDashboard({
         <div className="relative overflow-hidden rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm">
           <div
             className="absolute inset-0 opacity-[0.07] pointer-events-none"
-            style={{ background: 'radial-gradient(ellipse at top right, #045AFE, transparent 60%)' }}
+            style={{ background: 'radial-gradient(ellipse at top right, var(--brand-primary), transparent 60%)' }}
           />
           <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -290,9 +290,10 @@ export function SpaceDashboard({
                 href={`/${business.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-shrink-0 rounded-full border border-amber-300 dark:border-amber-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-neutral-700"
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-amber-300 dark:border-amber-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-neutral-700"
               >
-                {getText('Ver ↗', 'View ↗')}
+                {getText('Ver', 'View')}
+                <ExternalLink className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </a>
             </div>
 
@@ -385,7 +386,7 @@ export function SpaceDashboard({
         {/* Trial countdown warning (~7 days out) */}
         {showTrialWarning && (
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/20 p-4">
-            <span className="text-xl">⏳</span>
+            <Hourglass className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-700 dark:text-amber-300" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex-1">
               <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
                 {getText(

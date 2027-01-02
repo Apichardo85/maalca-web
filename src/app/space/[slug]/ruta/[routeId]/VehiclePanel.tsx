@@ -8,6 +8,8 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 import { uploadEquipmentFile } from '@/lib/equipment';
 import type { DriverFleet } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
+import { Fuel } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -21,7 +23,6 @@ interface Props {
 
 const big = 'w-full rounded-xl border-2 border-gray-400 dark:border-neutral-600 bg-transparent px-3 py-3 text-lg';
 const btn = 'rounded-xl border-2 border-gray-400 dark:border-neutral-600 px-4 py-3 text-base font-bold active:bg-gray-200 dark:active:bg-neutral-700';
-const brandBg = { backgroundColor: 'var(--brand-primary, #045AFE)' };
 
 export function VehiclePanel({ slug, routeId, fleet, currency, mode, notify, onDone }: Props) {
   const { language } = useSimpleLanguage();
@@ -137,8 +138,7 @@ export function VehiclePanel({ slug, routeId, fleet, currency, mode, notify, onD
                     type="button"
                     aria-pressed={checks[p.id] === v}
                     onClick={() => setChecks((c) => ({ ...c, [p.id]: v }))}
-                    className={`${btn} ${checks[p.id] === v ? '!border-transparent text-white' : ''}`}
-                    style={checks[p.id] === v ? brandBg : undefined}
+                    className={`${btn} ${checks[p.id] === v ? '!border-transparent bg-brand-primary text-white' : ''}`}
                   >
                     {v ? t('Bien', 'OK') : t('Mal', 'Not OK')}
                   </button>
@@ -154,7 +154,7 @@ export function VehiclePanel({ slug, routeId, fleet, currency, mode, notify, onD
           {t('Hay algo que reportar', 'There is something to report')}
         </label>
         <input className={big} placeholder={t('Nota (opcional)', 'Note (optional)')} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        <button type="button" disabled={busy} onClick={inspect} className="w-full rounded-xl px-4 py-3.5 text-lg font-bold text-white disabled:opacity-50" style={brandBg}>
+        <button type="button" disabled={busy} onClick={inspect} className={buttonClasses('primary', 'md', 'w-full min-h-12 text-lg')}>
           {busy ? t('Guardando…', 'Saving…') : t('Guardar inspección', 'Save inspection')}
         </button>
         <p className="text-xs text-gray-500 dark:text-neutral-400">
@@ -167,8 +167,8 @@ export function VehiclePanel({ slug, routeId, fleet, currency, mode, notify, onD
   if (!fleet.vehicleId) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={`${btn} mt-3 w-full`}>
-        ⛽ {t('Registrar combustible', 'Log fuel')}
+      <button type="button" onClick={() => setOpen(true)} className={`${btn} mt-3 flex w-full items-center justify-center gap-1.5`}>
+        <Fuel className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{t('Registrar combustible', 'Log fuel')}
       </button>
     );
   }
@@ -179,7 +179,7 @@ export function VehiclePanel({ slug, routeId, fleet, currency, mode, notify, onD
         <input type="number" inputMode="decimal" min="0" step="0.01" placeholder={t('Cantidad', 'Quantity')} className={big} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         <div className="grid shrink-0 grid-cols-2 gap-1">
           {(['gal', 'l'] as const).map((u) => (
-            <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`${btn} !px-3 ${unit === u ? '!border-transparent text-white' : ''}`} style={unit === u ? brandBg : undefined}>
+            <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`${btn} !px-3 ${unit === u ? '!border-transparent bg-brand-primary text-white' : ''}`}>
               {u === 'gal' ? t('gal', 'gal') : t('litros', 'liters')}
             </button>
           ))}
@@ -193,7 +193,7 @@ export function VehiclePanel({ slug, routeId, fleet, currency, mode, notify, onD
       </label>
       <div className="flex gap-2">
         <button type="button" disabled={busy} onClick={() => setOpen(false)} className={`${btn} flex-1`}>{t('Cancelar', 'Cancel')}</button>
-        <button type="button" disabled={busy || uploading} onClick={addFuel} className="flex-[2] rounded-xl px-4 py-3 text-lg font-bold text-white disabled:opacity-50" style={brandBg}>
+        <button type="button" disabled={busy || uploading} onClick={addFuel} className={buttonClasses('primary', 'md', 'flex-[2] min-h-12 text-lg')}>
           {busy ? t('Guardando…', 'Saving…') : t('Guardar carga', 'Save fill-up')}
         </button>
       </div>

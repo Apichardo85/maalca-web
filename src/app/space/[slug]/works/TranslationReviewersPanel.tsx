@@ -4,6 +4,7 @@
 // Revisora humana de la traducción (TranslationReviewService en el API). El autor la asigna con nombre y correo;
 // a ella le llega un enlace que solo abre esta obra (sin cuenta de MaalCa), donde compara, corrige y valida
 // capítulo por capítulo. Con revisora activa solo se publican capítulos validados. Cotización por palabra.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import type { TranslationReviewPanel } from '@/lib/creator';
 import { formatDate } from '@/lib/format';
@@ -20,7 +21,7 @@ interface Props {
 
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const secondaryBtn = buttonClasses('secondary', 'md');
 const linkBtn = 'text-xs font-medium text-brand-primary underline disabled:opacity-40';
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

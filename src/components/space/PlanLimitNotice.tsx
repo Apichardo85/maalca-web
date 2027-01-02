@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -14,7 +15,7 @@ export function PlanLimitNotice({ slug }: Props) {
       </p>
       <Link
         href={`/space/${slug}/settings`}
-        className="inline-block rounded-full bg-brand-primary px-4 py-1.5 text-xs font-medium text-white transition hover:bg-brand-primary-hover"
+        className={buttonClasses('primary', 'sm')}
       >
         Mejorar a Growth →
       </Link>

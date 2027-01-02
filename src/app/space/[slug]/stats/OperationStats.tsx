@@ -91,7 +91,7 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500">{getText('Cobros y crédito', 'Collections and credit')}</h2>
-            <Link href={`/space/${slug}/contratos`} className="text-xs font-semibold text-[#045AFE] hover:underline">
+            <Link href={`/space/${slug}/contratos`} className="text-xs font-semibold text-brand-primary hover:underline">
               {getText('Ir a Contratos y cobros →', 'Go to Contracts & collections →')}
             </Link>
           </div>
@@ -106,7 +106,7 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
                       <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} width={56} tickFormatter={(v: number) => money.format(v)} />
                       <Tooltip formatter={(v: number) => money.format(v)} />
-                      <Bar dataKey="value" name={getText('Saldo', 'Balance')} fill="#045AFE" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="value" name={getText('Saldo', 'Balance')} fill="var(--brand-primary)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -144,7 +144,7 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500">{getText('Utilidad por mes', 'Profit by month')}</h2>
-            <Link href={`/space/${slug}/gastos`} className="text-xs font-semibold text-[#045AFE] hover:underline">
+            <Link href={`/space/${slug}/gastos`} className="text-xs font-semibold text-brand-primary hover:underline">
               {getText('Ir a Gastos y utilidad →', 'Go to Expenses & profit →')}
             </Link>
           </div>
@@ -158,7 +158,7 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
                     <YAxis tick={{ fontSize: 11 }} width={56} tickFormatter={(v: number) => money.format(v)} />
                     <Tooltip formatter={(v: number) => money.format(v)} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey={getText('Ventas', 'Sales')} fill="#045AFE" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={getText('Ventas', 'Sales')} fill="var(--brand-primary)" radius={[4, 4, 0, 0]} />
                     <Bar dataKey={getText('Gastos', 'Expenses')} fill="#F59E0B" radius={[4, 4, 0, 0]} />
                     <Bar dataKey={getText('Utilidad de caja', 'Cash profit')} fill="#16A34A" radius={[4, 4, 0, 0]} />
                   </BarChart>
@@ -175,7 +175,7 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500">{getText('Reparto', 'Delivery')}</h2>
-            <Link href={`/space/${slug}/reparto`} className="text-xs font-semibold text-[#045AFE] hover:underline">
+            <Link href={`/space/${slug}/reparto`} className="text-xs font-semibold text-brand-primary hover:underline">
               {getText('Ir a Reparto →', 'Go to Delivery →')}
             </Link>
           </div>

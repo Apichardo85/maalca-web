@@ -14,8 +14,8 @@ import { CustomerInsights } from './CustomerInsights';
 import { SalesReport } from './SalesReport';
 import { ImportTab } from '../contratos/ImportTab';
 import { Pagination } from '@/components/ui/Pagination';
-import { ChartColumn, Plus, Upload } from 'lucide-react';
-import { Button } from '@/components/ds/Button';
+import { ChartColumn, Mail, MapPin, MessageCircle, Phone, Plus, Upload } from 'lucide-react';
+import { Button, buttonClasses } from '@/components/ds/Button';
 import { PageHeader } from '@/components/ds/PageHeader';
 
 const PAGE_SIZE = 50;
@@ -476,7 +476,7 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
                   type="button"
                   disabled={dupBusyId === c.id}
                   onClick={() => resolveDuplicate(c, 'merge')}
-                  className="min-h-9 rounded-lg bg-brand-primary px-3 text-xs font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-60"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {getText(`Unir con ${c.possibleDuplicateOfName ?? 'la ficha'}`, `Merge into ${c.possibleDuplicateOfName ?? 'the record'}`)}
                 </button>
@@ -484,7 +484,7 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
                   type="button"
                   disabled={dupBusyId === c.id}
                   onClick={() => resolveDuplicate(c, 'dismiss')}
-                  className="min-h-9 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   {getText('No es la misma', 'Not the same')}
                 </button>
@@ -625,7 +625,7 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
             type="button"
             onClick={handleAdd}
             disabled={!name.trim() || saving || (requireContact && (!email.trim() || !address.trim()))}
-            className="w-full rounded-lg bg-brand-primary py-2.5 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:opacity-50"
+            className={buttonClasses('primary', 'md', 'w-full')}
           >
             {saving ? getText('Guardando...', 'Saving...') : getText('Agregar', 'Add')}
           </button>
@@ -666,7 +666,7 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
               type="button"
               onClick={saveEdit}
               disabled={editSaving || !editForm.name.trim()}
-              className="w-full rounded-lg bg-brand-primary py-2.5 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:opacity-50"
+              className={buttonClasses('primary', 'md', 'w-full')}
             >
               {editSaving ? getText('Guardando...', 'Saving...') : getText('Guardar cambios', 'Save changes')}
             </button>
@@ -680,19 +680,21 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
           <div className="max-h-[70vh] overflow-y-auto px-6 py-4">
             <div className="mb-4 flex flex-wrap gap-4 text-sm text-gray-600 dark:text-neutral-400">
               {selected.phone && (
-                <a href={`tel:${selected.phone}`} className="hover:text-brand-primary">
-                  📞 {selected.phone}
+                <a href={`tel:${selected.phone}`} className="inline-flex items-center gap-1.5 hover:text-brand-primary">
+                  <Phone className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  {selected.phone}
                 </a>
               )}
               {selected.email && (
-                <a href={`mailto:${selected.email}`} className="break-all hover:text-brand-primary">
-                  ✉️ {selected.email}
+                <a href={`mailto:${selected.email}`} className="inline-flex items-center gap-1.5 break-all hover:text-brand-primary">
+                  <Mail className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  {selected.email}
                 </a>
               )}
               {selected.address ? (
-                <span>📍 {selected.address}</span>
+                <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{selected.address}</span>
               ) : requireContact ? (
-                <span className="font-medium text-amber-600 dark:text-amber-400">📍 {getText('Sin dirección', 'No address')}</span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400"><MapPin className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Sin dirección', 'No address')}</span>
               ) : null}
               {selected.rnc && (
                 <span>
@@ -707,9 +709,10 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
                   })()}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-brand-primary"
+                  className="inline-flex items-center gap-1.5 hover:text-brand-primary"
                 >
-                  💬 WhatsApp
+                  <MessageCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  WhatsApp
                 </a>
               )}
               <span>
@@ -727,14 +730,14 @@ export function ClientesContent({ slug, initialCustomers, initialTotal, canHardD
               <button
                 type="button"
                 onClick={() => startEdit(selected)}
-                className="rounded-full bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-primary-hover"
+                className={buttonClasses('primary', 'sm')}
               >
                 {getText('Editar cliente', 'Edit customer')}
               </button>
               <button
                 type="button"
                 onClick={() => toggleActive(selected)}
-                className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold dark:border-neutral-700"
+                className={buttonClasses('secondary', 'sm')}
               >
                 {selected.status === 'Active' ? getText('Desactivar cliente', 'Deactivate customer') : getText('Activar cliente', 'Activate customer')}
               </button>

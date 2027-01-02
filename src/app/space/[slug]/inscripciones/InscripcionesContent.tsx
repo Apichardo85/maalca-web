@@ -4,6 +4,8 @@
 // Voluntarios y registros a eventos de Comunidad en una sola lista: contactar (WhatsApp / llamar /
 // correo), cambiar estado (Nueva → Confirmada, Cancelada libera el cupo) y borrar.
 import { useMemo, useState } from 'react';
+import { Calendar, Hand, Mail, MessageCircle, Phone } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -193,7 +195,7 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
             aria-pressed={kind === key}
             className={`${chipBase} ${
               kind === key
-                ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+                ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                 : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
             }`}
           >
@@ -240,8 +242,8 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[s.status]}`}>
                       {STATUS_LABELS[s.status][language]}
                     </span>
-                    <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300">
-                      {s.kind === 'event' ? `📅 ${getText('Evento', 'Event')}` : `🙋 ${getText('Voluntario', 'Volunteer')}`}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-neutral-300">
+                      {s.kind === 'event' ? <><Calendar className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Evento', 'Event')}</> : <><Hand className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Voluntario', 'Volunteer')}</>}
                     </span>
                   </div>
                   <p className="mt-0.5 text-sm text-gray-700 dark:text-neutral-200">
@@ -266,17 +268,20 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                     rel="noopener noreferrer"
                     className={contactBtn}
                   >
-                    💬 WhatsApp
+                    <MessageCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    WhatsApp
                   </a>
                 )}
                 {s.phone && (
                   <a href={`tel:${s.phone}`} className={contactBtn}>
-                    📞 {s.phone}
+                    <Phone className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    {s.phone}
                   </a>
                 )}
                 {s.email && (
                   <a href={`mailto:${s.email}`} className={contactBtn}>
-                    ✉️ {s.email}
+                    <Mail className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    {s.email}
                   </a>
                 )}
                 <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -298,14 +303,14 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                           type="button"
                           onClick={() => remove(s.id)}
                           disabled={busyId === s.id}
-                          className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                          className={buttonClasses('danger', 'sm')}
                         >
                           {getText('Confirmar', 'Confirm')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmingDeleteId(null)}
-                          className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-neutral-300"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {getText('Cancelar', 'Cancel')}
                         </button>
@@ -314,7 +319,7 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                       <button
                         type="button"
                         onClick={() => setConfirmingDeleteId(s.id)}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500"
+                        className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}
                       >
                         {getText('Eliminar', 'Delete')}
                       </button>

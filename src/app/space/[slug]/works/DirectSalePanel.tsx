@@ -4,6 +4,7 @@
 // Venta directa del EPUB en la página de la obra. Lo ven el autor y el sello; el precio lo pone quien vende (el
 // sello si la obra sale con sello, si no el autor) y el cobro entra a su cuenta Stripe. Abajo, las compras con
 // "Reenviar enlace". Mismo `base` que ExportPanel: `/api/space/{slug}/works`.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import type { WorkDirectSale, WorkPurchaseRow } from '@/lib/creator';
 
@@ -18,8 +19,8 @@ interface Props {
 }
 
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 export function DirectSalePanel({ base, slug, workId, getText, refreshKey }: Props) {
   const [sale, setSale] = useState<WorkDirectSale | null>(null);

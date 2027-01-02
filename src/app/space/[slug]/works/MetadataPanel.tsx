@@ -4,7 +4,9 @@
 // Metadatos de tienda de la obra: lo que piden KDP, IngramSpark, Lulu y Draft2Digital para que el libro se
 // encuentre. "Sugerir con IA" llena el formulario (no guarda); el autor o el sello revisa y guarda. Abajo, la hoja
 // para KDP / IngramSpark con botones de copiar, campo por campo.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import type { WorkMetadata, WorkMetadataSuggestion } from '@/lib/creator';
 
 interface Props {
@@ -17,8 +19,8 @@ interface Props {
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 interface Form {
   language: 'es' | 'en';
@@ -153,7 +155,7 @@ export function MetadataPanel({ base, workId, getText, lang }: Props) {
         </div>
         {meta.aiAvailable && (
           <button type="button" className={secondaryBtn} disabled={busy !== null} onClick={() => void suggest()}>
-            {busy === 'ai' ? getText('La IA está leyendo el libro…', 'The AI is reading the book…') : getText('✦ Sugerir con IA', '✦ Suggest with AI')}
+            {busy === 'ai' ? getText('La IA está leyendo el libro…', 'The AI is reading the book…') : <><Sparkles className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Sugerir con IA', 'Suggest with AI')}</>}
           </button>
         )}
       </div>

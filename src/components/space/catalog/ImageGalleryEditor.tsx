@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Star, X } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { ImageCropper } from '@/components/space/catalog/ImageCropper';
 import { parseApiError } from '@/lib/api-errors';
@@ -125,7 +126,7 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
               aria-label={getText('Quitar foto', 'Remove photo')}
               className="absolute top-1 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-sm text-white shadow"
             >
-              ✕
+              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
             {/* Mover / portada: siempre visibles en pantallas táctiles, al pasar el mouse en escritorio */}
@@ -146,7 +147,7 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
                   aria-label={getText('Hacer portada', 'Set as cover')}
                   className="flex h-8 w-8 items-center justify-center rounded-md bg-black/60 text-sm text-white"
                 >
-                  ⭐
+                  <Star className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               )}
               <button

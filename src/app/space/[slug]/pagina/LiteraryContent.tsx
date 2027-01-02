@@ -6,6 +6,7 @@
 //   Sello: además, el texto "el sello" (manifiesto) y la invitación a publicar con su correo.
 // Todo es texto del dueño: se guarda tal cual, con sus saltos de línea (los versos no se pierden).
 import { useEffect, useState, type ChangeEvent } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -15,8 +16,8 @@ import type { LiteraryProfile, Work } from '@/lib/creator';
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 space-y-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 type Form = Required<{ [K in keyof LiteraryProfile]: string }>;
 

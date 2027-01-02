@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { buttonClasses } from '@/components/ds/Button';
 import {
   type BillingSummary, checkoutScreens, screenKey, screenPriceText, screensCost, screenTiers, updateExtraScreens,
 } from '@/lib/billing';
@@ -99,7 +100,7 @@ export function ExtraScreensControl({ slug, summary, onUpdated, suggested, compa
             type="button"
             onClick={save}
             disabled={saving}
-            className="rounded-full bg-brand-primary px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-primary-hover disabled:opacity-50"
+            className={buttonClasses('primary', 'sm')}
           >
             {saving
               ? getText('Guardando...', 'Saving...')

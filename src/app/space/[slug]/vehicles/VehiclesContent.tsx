@@ -18,6 +18,8 @@ import {
   TRANSMISSION_LABELS, label, type Currency,
 } from '@/lib/dealer';
 import type { DealerSettings, VehicleListing, VehicleStatus } from './types';
+import { buttonClasses } from '@/components/ds/Button';
+import { Car } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -31,10 +33,8 @@ const inputClass =
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass =
   'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn =
-  'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn =
-  'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 const MAX_PHOTOS = 20;
 
@@ -561,7 +561,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
               <button key={key} type="button" onClick={() => setStatusFilter(key)} aria-pressed={statusFilter === key}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   statusFilter === key
-                    ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+                    ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                     : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                 }`}>
                 {text} ({n})
@@ -585,7 +585,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={v.imageUrl} alt="" className="h-14 w-20 flex-shrink-0 rounded-lg object-cover" />
               ) : (
-                <div className="flex h-14 w-20 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xl dark:bg-neutral-800" aria-hidden>🚗</div>
+                <div className="flex h-14 w-20 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xl dark:bg-neutral-800" aria-hidden><Car className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" /></div>
               )}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -614,7 +614,7 @@ export function VehiclesContent({ slug, currency, initialVehicles, initialSettin
               {confirmingDeleteId === v.id ? (
                 <>
                   <button type="button" onClick={() => handleDelete(v.id)}
-                    className="min-h-11 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+                    className={buttonClasses('danger', 'md')}>
                     {getText('Confirmar', 'Confirm')}
                   </button>
                   <button type="button" onClick={() => setConfirmingDeleteId(null)} className={`${secondaryBtn} min-h-11`}>{getText('Cancelar', 'Cancel')}</button>

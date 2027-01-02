@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import { Phone, PenLine, ShoppingBag, Calendar, Package, Tag, Truck, Banknote, Hourglass, Timer, Printer, CreditCard, Receipt, Ban, Undo2, Trash } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -359,10 +361,10 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
               </label>
             )}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setCancelFor(null)} className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+              <button type="button" onClick={() => setCancelFor(null)} className={buttonClasses('secondary', 'md')}>
                 {getText('Volver', 'Back')}
               </button>
-              <button type="button" onClick={confirmCancel} className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white">
+              <button type="button" onClick={confirmCancel} className={buttonClasses('danger', 'md')}>
                 {getText('Cancelar pedido', 'Cancel order')}
               </button>
             </div>
@@ -415,14 +417,13 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <Link
                 href={`/space/${slug}/pos`}
-                className="min-h-10 rounded-full px-4 py-2 text-xs font-semibold text-white"
-                style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                className={buttonClasses('primary', 'sm')}
               >
                 {getText('Cobrar en el punto de venta', 'Charge at the point of sale')}
               </Link>
               <Link
                 href={`/${slug}`}
-                className="min-h-10 rounded-full border border-gray-300 px-4 py-2 text-xs font-semibold dark:border-neutral-700"
+                className={buttonClasses('secondary', 'sm')}
               >
                 {getText('Ver mi página', 'View my page')}
               </Link>
@@ -483,12 +484,12 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     {order.customerPhone && (
                       // Enlace para llamar solo con un número válido (7 a 15 dígitos); si no, el texto tal cual.
                       isValidPhone(order.customerPhone)
-                        ? <a href={`tel:${order.customerPhone.replace(/[^\d+]/g, '')}`} className="block truncate text-xs text-gray-500 hover:text-brand-primary dark:text-neutral-400">📞 {order.customerPhone}</a>
-                        : <p className="truncate text-xs text-gray-500 dark:text-neutral-400">📞 {order.customerPhone}</p>
+                        ? <a href={`tel:${order.customerPhone.replace(/[^\d+]/g, '')}`} className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500 hover:text-brand-primary dark:text-neutral-400"><Phone className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> <span className="truncate">{order.customerPhone}</span></a>
+                        : <p className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400"><Phone className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> <span className="truncate">{order.customerPhone}</span></p>
                     )}
                     {order.channel === 'Quote' && (
-                      <Link href={`/space/${slug}/proposals`} className="mt-1 block truncate text-xs font-semibold text-brand-primary hover:underline">
-                        ✍️ {getText('Desde la propuesta', 'From the proposal')}{order.proposalTitle ? ` · ${order.proposalTitle}` : ''}
+                      <Link href={`/space/${slug}/proposals`} className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline">
+                        <PenLine className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> <span className="truncate">{getText('Desde la propuesta', 'From the proposal')}{order.proposalTitle ? ` · ${order.proposalTitle}` : ''}</span>
                       </Link>
                     )}
                     <div className="mt-1"><CustomerTrustBadge order={order} getText={getText} /></div>
@@ -496,8 +497,8 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       <p className="truncate text-xs text-gray-500 dark:text-neutral-400">{order.customerEmail}</p>
                     )}
                     {order.paymentMethod === 'PayAtPickup' && (
-                      <p className="mt-1 text-xs font-semibold text-brand-primary">
-                        🛍️ {getText('Para recoger', 'Pickup')}
+                      <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-brand-primary">
+                        <ShoppingBag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Para recoger', 'Pickup')}
                         <span className="ml-1 font-normal text-gray-500 dark:text-neutral-400">
                           · {getText('paga al recoger', 'pays at pickup')}
                         </span>
@@ -514,14 +515,14 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       </p>
                     )}
                     {order.scheduledFor && (
-                      <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                        📅 {getText('Programado para', 'Scheduled for')} {formatScheduledFor(order.scheduledFor, language)}
+                      <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                        <Calendar className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Programado para', 'Scheduled for')} {formatScheduledFor(order.scheduledFor, language)}
                       </p>
                     )}
                     {order.fulfillmentType === 'shipping' && (
                       <div className="mt-1 text-xs text-gray-600 dark:text-neutral-300">
-                        <p className="font-semibold text-brand-primary">
-                          📦 {getText('Envío', 'Shipping')}{order.shippingMethodName && <span className="font-normal text-gray-500 dark:text-neutral-400"> · {order.shippingMethodName}</span>}
+                        <p className="flex items-center gap-1.5 font-semibold text-brand-primary">
+                          <Package className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Envío', 'Shipping')}{order.shippingMethodName && <span className="font-normal text-gray-500 dark:text-neutral-400"> · {order.shippingMethodName}</span>}
                         </p>
                         {order.shipTo && (
                           <p className="mt-0.5 leading-snug">
@@ -531,16 +532,16 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           </p>
                         )}
                         {order.labelUrl && (
-                          <p className="mt-1 text-xs text-gray-600 dark:text-neutral-400">
-                            🏷️ <a href={order.labelUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{getText('Imprimir etiqueta', 'Print label')}</a>
+                          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-gray-600 dark:text-neutral-400">
+                            <Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> <a href={order.labelUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{getText('Imprimir etiqueta', 'Print label')}</a>
                             {order.labelCost != null && (
                               <> · {getText('costo', 'cost')} {fmt(order.labelCost, order.currency)} / {getText('cobraste', 'charged')} {fmt(order.shippingCost ?? 0, order.currency)}</>
                             )}
                           </p>
                         )}
                         {order.trackingNumber && (
-                          <p className="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                            🚚 {carrierLabel(order.shippingCarrier)} ·{' '}
+                          <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2 py-0.5 font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                            <Truck className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {carrierLabel(order.shippingCarrier)} ·{' '}
                             {order.trackingUrl ? (
                               <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="underline">{order.trackingNumber}</a>
                             ) : order.trackingNumber}
@@ -549,19 +550,19 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       </div>
                     )}
                     {order.priceListName && (
-                      <p className="mt-1 inline-block rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
-                        🏷️ {order.priceListName}
+                      <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                        <Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {order.priceListName}
                       </p>
                     )}
                     {(order.paymentMethod === 'PayAtPickup' || order.paymentMethod === 'PayAtTable') && ['Paid', 'Preparing', 'Ready', 'Fulfilled'].includes(order.status) && (
                       order.collectedAt ? (
-                        <p className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                          💵 {getText('Cobrado', 'Collected')} · {order.collectedMethod === 'Cash' ? getText('Efectivo', 'Cash') : order.collectedMethod === 'Card' ? getText('Tarjeta', 'Card') : order.collectedMethod === 'Online' ? getText('Tarjeta (online)', 'Card (online)') : getText('Otro', 'Other')}
+                        <p className="mt-1 inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                          <Banknote className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Cobrado', 'Collected')} · {order.collectedMethod === 'Cash' ? getText('Efectivo', 'Cash') : order.collectedMethod === 'Card' ? getText('Tarjeta', 'Card') : order.collectedMethod === 'Online' ? getText('Tarjeta (online)', 'Card (online)') : getText('Otro', 'Other')}
                           {order.collectedReference && <> · {order.collectedReference}</>}
                         </p>
                       ) : (
-                        <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                          ⏳ {getText('Por cobrar', 'To collect')}
+                        <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                          <Hourglass className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Por cobrar', 'To collect')}
                         </p>
                       )
                     )}
@@ -597,7 +598,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
 
                 {(order.status === 'Paid' || order.status === 'Preparing') && order.estimatedReadyAt && (
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-neutral-300">
-                    <span>⏱️ {getText('Listo aprox.', 'Ready about')} <strong>{new Date(order.estimatedReadyAt).toLocaleTimeString(language === 'es' ? 'es' : 'en-US', { hour: 'numeric', minute: '2-digit' })}</strong></span>
+                    <span className="inline-flex items-center gap-1.5"><Timer className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Listo aprox.', 'Ready about')} <strong>{new Date(order.estimatedReadyAt).toLocaleTimeString(language === 'es' ? 'es' : 'en-US', { hour: 'numeric', minute: '2-digit' })}</strong></span>
                     <button
                       type="button"
                       disabled={updatingId === order.id}
@@ -612,9 +613,9 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                 <button
                   type="button"
                   onClick={() => printTicket(order, businessName || slug, language, timezone)}
-                  className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:border-brand-primary hover:text-brand-primary dark:border-neutral-700 dark:text-neutral-300"
+                  className={buttonClasses('secondary', 'sm', 'mt-3')}
                 >
-                  🖨️ {getText('Imprimir ticket', 'Print ticket')}
+                  <Printer className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Imprimir ticket', 'Print ticket')}
                 </button>
 
                 {(order.paymentMethod === 'PayAtPickup' || order.paymentMethod === 'PayAtTable') && ['Paid', 'Preparing', 'Ready', 'Fulfilled'].includes(order.status) && !order.collectedAt && (
@@ -631,15 +632,15 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                         className="mt-2 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm dark:border-amber-800 dark:bg-neutral-900"
                       />
                       <div className="mt-2 flex flex-wrap gap-2">
-                        {([['Cash', '💵', 'Efectivo', 'Cash'], ['Card', '💳', 'Tarjeta', 'Card'], ['Other', '🧾', 'Otro', 'Other']] as const).map(([m, icon, es, en]) => (
+                        {([['Cash', Banknote, 'Efectivo', 'Cash'], ['Card', CreditCard, 'Tarjeta', 'Card'], ['Other', Receipt, 'Otro', 'Other']] as const).map(([m, Icon, es, en]) => (
                           <button
                             key={m}
                             type="button"
                             disabled={updatingId === order.id}
                             onClick={() => collectPayment(order.id, m, collectRef)}
-                            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 text-sm font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900"
+                            className={buttonClasses('secondary', 'md', 'flex-1')}
                           >
-                            {icon} {getText(es, en)}
+                            <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText(es, en)}
                           </button>
                         ))}
                         <button type="button" onClick={() => { setCollectingId(null); setCollectRef(''); }} className="px-2 text-xs text-gray-500 underline">
@@ -651,9 +652,9 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       type="button"
                       onClick={() => setCollectingId(order.id)}
-                      className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-primary px-4 text-sm font-semibold text-white hover:opacity-90"
+                      className={buttonClasses('primary', 'md', 'mt-3 w-full')}
                     >
-                      💵 {getText(`Cobrar ${fmt(order.total, order.currency)}`, `Collect ${fmt(order.total, order.currency)}`)}
+                      <Banknote className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText(`Cobrar ${fmt(order.total, order.currency)}`, `Collect ${fmt(order.total, order.currency)}`)}
                     </button>
                   )
                 )}
@@ -720,7 +721,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       onClick={() => { setLabelId(order.id); setLabelQuote(null); setLabelLb(''); }}
                       className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-emerald-600 px-4 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/30"
                     >
-                      🏷️ {getText('Comprar etiqueta (United Bridge)', 'Buy label (United Bridge)')}
+                      <Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Comprar etiqueta (United Bridge)', 'Buy label (United Bridge)')}
                     </button>
                   )
                 )}
@@ -766,7 +767,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                           type="button"
                           disabled={updatingId === order.id || shipTracking.trim().length < 4}
                           onClick={() => markShipped(order.id)}
-                          className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                          className={buttonClasses('primary', 'md', 'flex-1')}
                         >
                           {getText('Confirmar envío', 'Confirm shipment')}
                         </button>
@@ -779,9 +780,9 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       type="button"
                       onClick={() => { setShippingId(order.id); setShipCarrier(order.fulfillmentType === 'shipping' && carriers.length === 0 ? 'usps' : defaultCarrier()); setShipTracking(''); setShipCost(''); }}
-                      className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-primary px-4 text-sm font-semibold text-white hover:opacity-90"
+                      className={buttonClasses('primary', 'md', 'mt-3 w-full')}
                     >
-                      📦 {getText('Marcar enviado', 'Mark shipped')}
+                      <Package className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Marcar enviado', 'Mark shipped')}
                     </button>
                   )
                 )}
@@ -805,7 +806,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       onClick={() => updateStatus(order.id, 'Preparing')}
                       disabled={updatingId === order.id}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Marcar en preparación', 'Mark preparing')}
                     </button>
@@ -819,7 +820,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       onClick={() => updateStatus(order.id, 'Ready')}
                       disabled={updatingId === order.id}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Marcar listo', 'Mark ready')}
                     </button>
@@ -828,18 +829,18 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       onClick={() => setNoShow(order, false)}
                       disabled={updatingId === order.id}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-red-300 px-4 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950"
+                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-red-300 px-4 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950"
                     >
-                      🚫 {getText('No vino', 'No-show')}
+                      <Ban className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('No vino', 'No-show')}
                     </button>
                   )}
                   {order.noShowAt && (
                     <button
                       onClick={() => setNoShow(order, true)}
                       disabled={updatingId === order.id}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 px-4 text-xs font-medium text-gray-500 hover:border-brand-primary hover:text-brand-primary disabled:opacity-50 dark:border-neutral-700"
+                      className={buttonClasses('secondary', 'sm')}
                     >
-                      ↩ {getText('Deshacer "No vino"', 'Undo no-show')}
+                      <Undo2 className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Deshacer "No vino"', 'Undo no-show')}
                     </button>
                   )}
                   {order.noShowAt && (
@@ -847,7 +848,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       onClick={() => setNoShow(order, true, false)}
                       disabled={updatingId === order.id}
                       title={getText('Quita la marca al cliente y deja el pedido cancelado', 'Clears the customer mark and leaves the order canceled')}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 px-4 text-xs font-medium text-gray-500 hover:border-brand-primary hover:text-brand-primary disabled:opacity-50 dark:border-neutral-700"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Solo quitar la marca', 'Only clear the mark')}
                     </button>
@@ -856,7 +857,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                     <button
                       onClick={() => updateStatus(order.id, 'Fulfilled')}
                       disabled={updatingId === order.id}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {getText('Marcar entregado', 'Mark fulfilled')}
                     </button>
@@ -866,7 +867,7 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       {/* "Listo en" es de pedidos para recoger o de mesa; un pedido de cotización o con envío no lo usa. */}
                       {order.channel !== 'Quote' && order.fulfillmentType !== 'shipping' && (
                       <div className="mr-auto flex items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400">
-                        <span>⏱️ {getText('Listo en', 'Ready in')}</span>
+                        <span className="inline-flex items-center gap-1.5"><Timer className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Listo en', 'Ready in')}</span>
                         {[10, 15, 20, 30].map((m) => (
                           <button
                             key={m}
@@ -882,14 +883,14 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                       <button
                         onClick={() => { setRestock(true); setCancelFor(order.id); }}
                         disabled={updatingId === order.id}
-                        className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Cancelar', 'Cancel')}
                       </button>
                       <button
                         onClick={() => updateStatus(order.id, 'Paid', order.channel !== 'Quote' && order.fulfillmentType !== 'shipping' ? acceptEta : undefined)}
                         disabled={updatingId === order.id}
-                        className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {order.paymentMethod === 'PayAtTable' || order.paymentMethod === 'PayAtPickup'
                           ? getText('Aceptar pedido', 'Accept order')
@@ -916,9 +917,9 @@ export function OrdersContent({ slug, businessName, timezone, plan, initialOrder
                   ) : (
                     <button
                       onClick={() => setDeleteTargetId(order.id)}
-                      className="mt-3 text-xs font-medium text-gray-400 hover:text-red-500 dark:text-neutral-600"
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 dark:text-neutral-600"
                     >
-                      🗑️ {getText('Borrar permanentemente', 'Delete permanently')}
+                      <Trash className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Borrar permanentemente', 'Delete permanently')}
                     </button>
                   )
                 )}
@@ -943,7 +944,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       aria-pressed={active}
       className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 ${
         active
-          ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+          ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
           : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
       }`}
     >
