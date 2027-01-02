@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { buttonClasses } from '@/components/ds/Button';
+import { CircleCheck } from 'lucide-react';
 
 // Subida masiva de fotos: el dueño elige muchas imágenes (o una carpeta) y se emparejan solas con
 // sus productos por el NOMBRE DEL ARCHIVO: código de barras (UPC/EAN), código interno (INT-…) o el
@@ -221,9 +223,8 @@ export function BulkPhotoUpload({
     onDone();
   }
 
-  const btnPrimary = 'rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40';
-  const btnGhost =
-    'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold disabled:opacity-40';
+  const btnPrimary = buttonClasses('primary', 'md');
+  const btnGhost = buttonClasses('secondary', 'md');
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   const folderAttrs = { webkitdirectory: '', directory: '' } as Record<string, string>;
 
@@ -259,7 +260,7 @@ export function BulkPhotoUpload({
             <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={handlePicked} />
             <input ref={folderRef} type="file" multiple className="hidden" onChange={handlePicked} {...folderAttrs} />
             <div className="flex flex-col gap-2 pt-1">
-              <button type="button" disabled={busy} onClick={() => folderRef.current?.click()} className={btnPrimary} style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+              <button type="button" disabled={busy} onClick={() => folderRef.current?.click()} className={btnPrimary}>
                 {busy ? getText('Leyendo…', 'Reading…') : getText('Elegir carpeta', 'Choose folder')}
               </button>
               <button type="button" disabled={busy} onClick={() => filesRef.current?.click()} className={btnGhost}>
@@ -304,7 +305,7 @@ export function BulkPhotoUpload({
               {getText('Reemplazar fotos que ya tienen', 'Replace photos that already exist')}
             </label>
             <div className="flex flex-col gap-2 pt-1">
-              <button type="button" disabled={matches.length === 0} onClick={run} className={btnPrimary} style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+              <button type="button" disabled={matches.length === 0} onClick={run} className={btnPrimary}>
                 {getText(`Subir ${matches.length} fotos`, `Upload ${matches.length} photos`)}
               </button>
               <button type="button" onClick={() => setPhase('pick')} className={btnGhost}>
@@ -320,7 +321,7 @@ export function BulkPhotoUpload({
               {getText('Subiendo y emparejando… no cierres esta ventana.', 'Uploading and matching… keep this window open.')}
             </p>
             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
-              <div className="h-full transition-all" style={{ width: `${pct}%`, backgroundColor: 'var(--brand-primary, #045AFE)' }} />
+              <div className="h-full bg-brand-primary transition-all" style={{ width: `${pct}%` }} />
             </div>
             <p className="text-xs text-gray-500 dark:text-neutral-400">{progress.done} / {progress.total} · {pct}%</p>
           </>
@@ -328,8 +329,8 @@ export function BulkPhotoUpload({
 
         {phase === 'done' && (
           <>
-            <p className="text-sm">
-              ✅ <strong>{okItems}</strong> {getText('productos con foto nueva.', 'products with a new photo.')}
+            <p className="flex items-center gap-1.5 text-sm">
+              <CircleCheck className="h-4 w-4 flex-shrink-0 text-success" strokeWidth={1.75} aria-hidden="true" /><strong>{okItems}</strong> {getText('productos con foto nueva.', 'products with a new photo.')}
             </p>
             {failed.length > 0 && (
               <details open className="text-xs text-amber-700 dark:text-amber-300">
@@ -339,7 +340,7 @@ export function BulkPhotoUpload({
                 </ul>
               </details>
             )}
-            <button type="button" onClick={onClose} className={`${btnPrimary} w-full`} style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+            <button type="button" onClick={onClose} className={`${btnPrimary} w-full`}>
               {getText('Listo', 'Done')}
             </button>
           </>

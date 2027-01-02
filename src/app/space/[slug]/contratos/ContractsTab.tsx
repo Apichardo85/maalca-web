@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
@@ -212,8 +213,7 @@ export function ContractsTab({
         <button
           type="button"
           onClick={() => setForm(emptyForm())}
-          className="rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-          style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+          className={buttonClasses('primary', 'md')}
         >
           {getText('+ Nuevo contrato', '+ New contract')}
         </button>
@@ -313,15 +313,14 @@ export function ContractsTab({
           </div>
 
           <div className="flex gap-2">
-            <button type="button" onClick={() => setForm(null)} disabled={saving} className="flex-1 rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold">
+            <button type="button" onClick={() => setForm(null)} disabled={saving} className={buttonClasses('secondary', 'md', 'flex-1')}>
               {getText('Cancelar', 'Cancel')}
             </button>
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="flex-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+              className={buttonClasses('primary', 'md', 'flex-1')}
             >
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
@@ -355,13 +354,13 @@ export function ContractsTab({
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap justify-end gap-2">
-                <button type="button" onClick={() => setDocId(c.id)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+                <button type="button" onClick={() => setDocId(c.id)} className={buttonClasses('secondary', 'sm')}>
                   {getText('Contrato', 'Document')}
                 </button>
-                <button type="button" onClick={() => edit(c)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+                <button type="button" onClick={() => edit(c)} className={buttonClasses('secondary', 'sm')}>
                   {getText('Editar', 'Edit')}
                 </button>
-                <button type="button" onClick={() => setActive(c, !c.isActive)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold">
+                <button type="button" onClick={() => setActive(c, !c.isActive)} className={buttonClasses('secondary', 'sm')}>
                   {c.isActive ? getText('Desactivar', 'Deactivate') : getText('Activar', 'Activate')}
                 </button>
               </div>

@@ -3,7 +3,9 @@
 // src/app/space/[slug]/readers/ReadersContent.tsx
 // Club de lectores del autor: quién te lee (lista, estado, membresía, exportar), las cartas que les mandas y los
 // ajustes (formulario de cartas en tu página, membresía mensual con Stripe). Ver ReaderClub.cs en maalca-api.
+import { buttonClasses } from '@/components/ds/Button';
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -69,9 +71,9 @@ interface Props {
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
-const dangerBtn = 'rounded-full border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 dark:border-red-800 dark:text-red-400';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
+const dangerBtn = buttonClasses('secondary', 'sm', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string }> {
   try {
@@ -247,7 +249,7 @@ function ReadersTab({ base, initial, getText, lang, toast, fail }: { base: strin
                   <button type="button" className="px-2 text-xs text-gray-500" onClick={() => setConfirmId(null)}>{getText('No', 'No')}</button>
                 </span>
               ) : (
-                <button type="button" aria-label={getText('Borrar lector', 'Delete reader')} className="px-2 text-gray-400 hover:text-red-500" onClick={() => setConfirmId(r.id)}>✕</button>
+                <button type="button" aria-label={getText('Borrar lector', 'Delete reader')} className="px-2 text-gray-400 hover:text-red-500" onClick={() => setConfirmId(r.id)}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
               )}
             </li>
           ))}
@@ -409,7 +411,7 @@ function LettersTab({ base, initial, stats, getText, lang, toast, fail }: { base
                 {statusLabel[l.status]}
               </span>
               {(l.status === 'draft' || l.status === 'sent') && (
-                <button type="button" aria-label={getText('Borrar carta', 'Delete letter')} className="px-2 text-gray-400 hover:text-red-500" onClick={() => remove(l.id)}>✕</button>
+                <button type="button" aria-label={getText('Borrar carta', 'Delete letter')} className="px-2 text-gray-400 hover:text-red-500" onClick={() => remove(l.id)}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
               )}
             </li>
           ))}

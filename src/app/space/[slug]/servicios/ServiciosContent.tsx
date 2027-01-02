@@ -3,6 +3,8 @@
 // Registro de servicios (ServiceLog.cs en maalca-api): historial del mes con correcciones y la configuración de
 // qué se cuenta. Genérico para cualquier negocio; en Community nace con una demo (Comida sentada + Ropero).
 
+import { buttonClasses } from '@/components/ds/Button';
+import { Calculator, StickyNote, Globe, X } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -90,8 +92,8 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const ghost = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
-  const primary = 'rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60';
+  const ghost = buttonClasses('secondary', 'sm');
+  const primary = buttonClasses('primary', 'md');
 
   const typeById = useMemo(() => Object.fromEntries(types.map((t) => [t.id, t])), [types]);
   const categoryName = useMemo(() => {
@@ -310,7 +312,7 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">{getText('Registro de servicios', 'Service log')}</h1>
         <Link href={`/space/${slug}/contador`} className={primary}>
-          🧮 {getText('Abrir contador', 'Open counter')}
+          <Calculator className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Abrir contador', 'Open counter')}
         </Link>
       </div>
 
@@ -344,7 +346,7 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'text-gray-600 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800'}`}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? 'bg-brand-primary/10 text-brand-primary' : 'text-gray-600 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-800'}`}
             >
               {k === 'history' ? getText('Historial', 'History') : getText('Configuración', 'Settings')}
             </button>
@@ -465,7 +467,7 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
                             })}
                           </tbody>
                         </table>
-                        {s.notes && <p className="mt-2 text-xs text-gray-600 dark:text-neutral-300">📝 {s.notes}</p>}
+                        {s.notes && <p className="mt-2 flex items-start gap-1.5 text-xs text-gray-600 dark:text-neutral-300"><StickyNote className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> <span>{s.notes}</span></p>}
                         {canEdit && (
                           <div className="mt-3 flex flex-wrap gap-2">
                             <button type="button" className={primary} disabled={busy || !Object.keys(edits).some((k) => k.startsWith(`${s.id}|`))} onClick={() => saveCorrection(s)}>
@@ -517,7 +519,7 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
                         {getText(UNIT_LABELS[t.unit].es, UNIT_LABELS[t.unit].en)}
                         {t.categoryGroupId ? ` · ${pickName(language, groups.find((g) => g.id === t.categoryGroupId)?.name ?? '', groups.find((g) => g.id === t.categoryGroupId)?.nameEn)}` : ` · ${getText('sin categorías', 'no categories')}`}
                         {t.tracksRepeats ? ` · ${getText('repeticiones aparte', 'repeats apart')}` : ''}
-                        {t.isPublicCounter ? ` · 🌐 ${getText('en tu página', 'on your page')}` : ''}
+                        {t.isPublicCounter ? <> · <span className="inline-flex items-center gap-1.5"><Globe className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('en tu página', 'on your page')}</span></> : ''}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -639,7 +641,7 @@ export function ServiciosContent({ slug, canEdit, initialGroups, initialTypes, i
                   <div key={c.id ?? `new-${i}`} className="grid grid-cols-[1fr_1fr_auto] gap-2">
                     <input className={input} maxLength={80} placeholder={getText('Categoría', 'Category')} value={c.name} onChange={(e) => setGroupForm({ ...groupForm, categories: groupForm.categories.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
                     <input className={input} maxLength={80} placeholder={getText('En inglés', 'In English')} value={c.nameEn} onChange={(e) => setGroupForm({ ...groupForm, categories: groupForm.categories.map((x, j) => (j === i ? { ...x, nameEn: e.target.value } : x)) })} />
-                    <button type="button" className="px-2 text-xs text-red-600" onClick={() => setGroupForm({ ...groupForm, categories: groupForm.categories.filter((_, j) => j !== i) })}>✕</button>
+                    <button type="button" className="px-2 text-xs text-red-600" aria-label={getText('Quitar', 'Remove')} onClick={() => setGroupForm({ ...groupForm, categories: groupForm.categories.filter((_, j) => j !== i) })}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
                   </div>
                 ))}
                 <button type="button" className={ghost} onClick={() => setGroupForm({ ...groupForm, categories: [...groupForm.categories, { id: null, name: '', nameEn: '' }] })}>

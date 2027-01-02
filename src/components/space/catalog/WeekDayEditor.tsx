@@ -32,10 +32,9 @@ export function WeekDayEditor({ value, onChange, compact = false }: WeekDayEdito
           onClick={toggleAll}
           className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
             isAllWeek
-              ? "text-white"
+              ? "bg-brand-primary text-white"
               : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
           }`}
-          style={isAllWeek ? { backgroundColor: "var(--brand-primary)" } : undefined}
         >
           Todos los días
         </button>
@@ -49,10 +48,9 @@ export function WeekDayEditor({ value, onChange, compact = false }: WeekDayEdito
               title={WEEK_DAY_LABELS[day]}
               className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                 active
-                  ? "text-white"
+                  ? "bg-brand-primary text-white"
                   : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
               }`}
-              style={active ? { backgroundColor: "var(--brand-primary)" } : undefined}
             >
               {compact ? WEEK_DAY_SHORT[day] : WEEK_DAY_LABELS[day]}
             </button>

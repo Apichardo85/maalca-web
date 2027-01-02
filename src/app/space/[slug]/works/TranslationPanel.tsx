@@ -2,6 +2,7 @@
 // src/app/space/[slug]/works/TranslationPanel.tsx — traducción de una obra a otro idioma (hoy: inglés).
 // El modelo hace un borrador por capítulo en segundo plano (WorkTranslationWorker en maalca-api); el autor lo
 // revisa lado a lado con el original, lo corrige y decide qué se publica. Nada se publica solo.
+import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { sanitizeLiteraryHtml } from '@/lib/sanitize-html';
@@ -17,8 +18,8 @@ import { formatDate } from '@/lib/format';
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 const linkBtn = 'text-xs font-medium text-brand-primary underline disabled:opacity-40';
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string }> {

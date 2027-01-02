@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Wrench } from 'lucide-react';
 
 interface Props {
   businessName: string;
@@ -37,9 +38,12 @@ export function SupportModeBanner({ businessName, expiresAt }: Props) {
 
   return (
     <div className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-2 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950">
-      <span>
-        🛠️ Modo soporte — viendo <strong>{businessName}</strong> como MaalCa
-        {expiresLabel && <span className="opacity-75"> · expira {expiresLabel}</span>}
+      <span className="inline-flex items-center gap-1.5">
+        <Wrench className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span>
+          Modo soporte — viendo <strong>{businessName}</strong> como MaalCa
+          {expiresLabel && <span className="opacity-75"> · expira {expiresLabel}</span>}
+        </span>
       </span>
       <div className="flex items-center gap-3">
         <a href="/ops/soporte/impacto" target="_blank" rel="noopener" className="underline underline-offset-2 hover:no-underline" title="Lo rojo se bloquea y se escala; lo amarillo se confirma con el cliente.">

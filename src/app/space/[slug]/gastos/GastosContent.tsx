@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -52,8 +54,7 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
   const [saving, setSaving] = useState(false);
 
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const ghost = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
-  const brand = { backgroundColor: 'var(--brand-primary, #045AFE)' };
+  const ghost = buttonClasses('secondary', 'sm');
 
   async function load(m: string) {
     const { from, to } = monthBounds(m);
@@ -290,7 +291,7 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
                     <span className="font-semibold">{fmt.format(c.total)}</span>
                   </div>
                   <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
-                    <div className="h-full" style={{ width: `${profit.expensesTotal > 0 ? (c.total / profit.expensesTotal) * 100 : 0}%`, ...brand }} />
+                    <div className="h-full bg-brand-primary" style={{ width: `${profit.expensesTotal > 0 ? (c.total / profit.expensesTotal) * 100 : 0}%` }} />
                   </div>
                 </li>
               ))}
@@ -306,10 +307,10 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">{getText('Gastos del mes', 'Expenses this month')}</h2>
         <div className="flex gap-2">
-          <button type="button" onClick={generate} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+          <button type="button" onClick={generate} className={buttonClasses('secondary', 'md')}>
             {getText('Generar gastos fijos', 'Generate fixed expenses')}
           </button>
-          <button type="button" onClick={openNew} className="rounded-full px-4 py-2 text-sm font-semibold text-white" style={brand}>
+          <button type="button" onClick={openNew} className={buttonClasses('primary', 'md')}>
             {getText('Nuevo gasto', 'New expense')}
           </button>
         </div>
@@ -340,8 +341,8 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
             {getText('Gasto fijo: se repite cada mes', 'Fixed expense: repeats every month')}
           </label>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setForm(null)} disabled={saving} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">{getText('Cancelar', 'Cancel')}</button>
-            <button type="button" onClick={save} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={brand}>
+            <button type="button" onClick={() => setForm(null)} disabled={saving} className={buttonClasses('secondary', 'md')}>{getText('Cancelar', 'Cancel')}</button>
+            <button type="button" onClick={save} disabled={saving} className={buttonClasses('primary', 'md')}>
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
           </div>
@@ -367,7 +368,7 @@ export function GastosContent({ slug, currency, brand: brandInfo, initialMonth, 
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-sm font-semibold">{fmt.format(e.amount)}</span>
                   <button type="button" onClick={() => setForm({ id: e.id, category: e.category, description: e.description, amount: String(e.amount), date: e.expenseDate.slice(0, 10), recurrence: e.recurrence, vendor: e.vendor ?? '', method: e.paymentMethod ?? '', notes: e.notes ?? '' })} className={ghost}>{getText('Editar', 'Edit')}</button>
-                  <button type="button" onClick={() => remove(e)} aria-label={getText('Quitar', 'Remove')} className={ghost}>✕</button>
+                  <button type="button" onClick={() => remove(e)} aria-label={getText('Quitar', 'Remove')} className={ghost}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
                 </div>
               </li>
             ))}

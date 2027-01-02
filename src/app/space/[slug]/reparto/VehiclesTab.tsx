@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 import type { DriverOption, Vehicle } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -94,7 +95,7 @@ export function VehiclesTab({ slug, vehicles, drivers, onChange, notify, hideCap
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">{getText('Vehículos', 'Vehicles')}</h2>
-        <button type="button" onClick={() => setForm(EMPTY)} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+        <button type="button" onClick={() => setForm(EMPTY)} className={buttonClasses('secondary', 'md')}>
           {getText('Nuevo vehículo', 'New vehicle')}
         </button>
       </div>
@@ -146,10 +147,10 @@ export function VehiclesTab({ slug, vehicles, drivers, onChange, notify, hideCap
             {getText('Activo', 'Active')}
           </label>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setForm(null)} disabled={saving} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => setForm(null)} disabled={saving} className={buttonClasses('secondary', 'md')}>
               {getText('Cancelar', 'Cancel')}
             </button>
-            <button type="button" onClick={save} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+            <button type="button" onClick={save} disabled={saving} className={buttonClasses('primary', 'md')}>
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
           </div>
@@ -180,7 +181,7 @@ export function VehiclesTab({ slug, vehicles, drivers, onChange, notify, hideCap
                   odometerUnit: v.odometerUnit ?? 'km', odometer: v.odometer != null ? String(v.odometer) : '',
                   costPerDistance: v.costPerDistance != null ? String(v.costPerDistance) : '', inspectionPlanId: v.inspectionPlanId ?? '',
                 })}
-                className="shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold"
+                className={buttonClasses('secondary', 'sm', 'shrink-0')}
               >
                 {getText('Editar', 'Edit')}
               </button>

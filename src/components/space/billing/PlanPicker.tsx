@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { buttonClasses } from '@/components/ds/Button';
 import { track } from '@/lib/analytics';
 import {
   type BillingInterval, type BillingSummary, type PaidPlan,
@@ -197,7 +198,7 @@ export function PlanPicker({ slug, summary, successPath, cancelPath, defaultPlan
         type="button"
         onClick={checkout}
         disabled={loading}
-        className="mt-4 w-full rounded-full bg-brand-primary py-3 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className={buttonClasses('primary', 'md', 'mt-4 w-full')}
       >
         {loading ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...') : getText(`Continuar al pago — ${money(today)}`, `Continue to payment — ${money(today)}`)}
       </button>

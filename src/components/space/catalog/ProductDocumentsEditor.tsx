@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PRODUCT_DOCUMENT_KINDS, documentKindLabel, type ProductDocument, type ProductDocumentKind } from '@/lib/commerce';
 import { parseApiError } from '@/lib/api-errors';
+import { X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 
 const inputCls =
   'w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-neutral-500 focus:border-neutral-400 dark:focus:border-neutral-500 focus:outline-none';
@@ -158,9 +160,9 @@ export function ProductDocumentsEditor({ slug, itemId, getText }: { slug: string
                   type="button"
                   onClick={() => remove(d)}
                   aria-label={getText(`Quitar ${d.name}`, `Remove ${d.name}`)}
-                  className="h-11 w-11 rounded-lg border border-neutral-200 text-neutral-500 hover:text-red-600 dark:border-neutral-700"
+                  className="inline-flex items-center justify-center h-11 w-11 rounded-lg border border-neutral-200 text-neutral-500 hover:text-red-600 dark:border-neutral-700"
                 >
-                  ×
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </li>
             );
@@ -203,7 +205,7 @@ export function ProductDocumentsEditor({ slug, itemId, getText }: { slug: string
         type="button"
         onClick={add}
         disabled={busy}
-        className="mt-3 min-h-11 rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-gray-900"
+        className={buttonClasses('primary', 'md', 'mt-3')}
       >
         {busy ? getText('Subiendo…', 'Uploading…') : getText('Agregar documento', 'Add document')}
       </button>

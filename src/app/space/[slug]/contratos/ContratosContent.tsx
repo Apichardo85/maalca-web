@@ -49,7 +49,7 @@ export function ContratosContent({ slug, currency, brand, customers, initialCont
 
   return (
     <div className="px-6 py-8 max-w-4xl mx-auto">
-      <p className="text-xs uppercase tracking-widest font-semibold text-[var(--brand-primary,#045AFE)]">
+      <p className="text-xs uppercase tracking-widest font-semibold text-brand-primary">
         {getText('Tu espacio', 'Your space')}
       </p>
       <h1 className="mt-1 text-2xl font-bold">{getText('Contratos y cobros', 'Contracts & collections')}</h1>
@@ -77,7 +77,7 @@ export function ContratosContent({ slug, currency, brand, customers, initialCont
             onClick={() => setTab(t.id)}
             className={`shrink-0 border-b-2 px-4 py-2.5 text-sm font-semibold ${
               tab === t.id
-                ? 'border-[var(--brand-primary,#045AFE)] text-[var(--brand-primary,#045AFE)]'
+                ? 'border-brand-primary text-brand-primary'
                 : 'border-transparent text-gray-500 dark:text-neutral-400'
             }`}
           >

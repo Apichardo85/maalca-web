@@ -14,6 +14,7 @@ import { postOrQueue } from '@/lib/offline-queue';
 import { QrScanner } from './QrScanner';
 import { SignaturePad } from '@/components/equipment/SignaturePad';
 import { uploadEquipmentFile } from '@/lib/equipment';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -69,8 +70,7 @@ export function Stepper({ label, value, onChange, presets }: { label?: string; v
               type="button"
               onClick={() => onChange(n)}
               aria-pressed={value === n}
-              className={`h-12 min-w-12 rounded-full border-2 px-3 text-lg font-bold ${value === n ? 'border-transparent text-white' : 'border-gray-400 dark:border-neutral-600'}`}
-              style={value === n ? { backgroundColor: 'var(--brand-primary, #045AFE)' } : undefined}
+              className={`h-12 min-w-12 rounded-full border-2 px-3 text-lg font-bold ${value === n ? 'border-transparent bg-brand-primary text-white' : 'border-gray-400 dark:border-neutral-600'}`}
             >
               {n}
             </button>
@@ -266,7 +266,6 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
 
   const input = 'w-full rounded-xl border-2 border-gray-400 dark:border-neutral-600 bg-transparent px-3 py-3 text-lg';
   const bigBtn = 'rounded-xl border-2 border-gray-400 dark:border-neutral-600 px-4 py-3.5 text-base font-bold active:bg-gray-200 dark:active:bg-neutral-700';
-  const brandBg = { backgroundColor: 'var(--brand-primary, #045AFE)' };
 
   return (
     <div className="mt-3 space-y-6 rounded-xl border border-gray-200 dark:border-neutral-800 p-3">
@@ -302,12 +301,12 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
                       <span className="block break-words text-lg font-bold">{p.name}</span>
                       <span className="block text-base text-gray-600 dark:text-neutral-300">{fmt.format(priceOf(p))}</span>
                     </span>
-                    <span className="shrink-0 rounded-full px-4 py-2 text-lg font-bold text-white" style={brandBg}>+ {getText('Agregar', 'Add')}</span>
+                    <span className="shrink-0 rounded-full bg-brand-primary px-4 py-2 text-lg font-bold text-white">+ {getText('Agregar', 'Add')}</span>
                   </button>
                 );
               }
               return (
-                <div key={p.id} className="rounded-xl border-2 p-3" style={{ borderColor: 'var(--brand-primary, #045AFE)' }}>
+                <div key={p.id} className="rounded-xl border-2 border-brand-primary p-3">
                   <div className="flex items-start justify-between gap-2">
                     <p className="break-words text-lg font-bold">{p.name}</p>
                     <p className="shrink-0 text-base font-semibold">{fmt.format(priceOf(p))}</p>
@@ -377,12 +376,12 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
         <h4 className="text-base font-bold">{getText('Cobro', 'Payment')}</h4>
         <div className="mt-2 grid grid-cols-1 gap-2">
           {orderStop && orderDue > 0 && (
-            <button type="button" onClick={() => setPayAmount(String(orderDue))} className="rounded-xl px-4 py-4 text-lg font-bold text-white" style={brandBg}>
+            <button type="button" onClick={() => setPayAmount(String(orderDue))} className={buttonClasses('primary', 'md', 'min-h-14 text-lg')}>
               {getText('Cobrar el pedido', 'Collect the order')} · {fmt.format(orderDue)}
             </button>
           )}
           {total > 0 && (
-            <button type="button" onClick={() => setPayAmount(String(total))} className="rounded-xl px-4 py-4 text-lg font-bold text-white" style={brandBg}>
+            <button type="button" onClick={() => setPayAmount(String(total))} className={buttonClasses('primary', 'md', 'min-h-14 text-lg')}>
               {getText('Cobrar esta entrega', 'Charge this delivery')} · {fmt.format(total)}
             </button>
           )}
@@ -400,8 +399,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
               type="button"
               onClick={() => setMethod(m)}
               aria-pressed={method === m}
-              className={`rounded-xl border-2 px-4 py-3.5 text-lg font-bold ${method === m ? 'border-transparent text-white' : 'border-gray-400 dark:border-neutral-600'}`}
-              style={method === m ? brandBg : undefined}
+              className={`rounded-xl border-2 px-4 py-3.5 text-lg font-bold ${method === m ? 'border-transparent bg-brand-primary text-white' : 'border-gray-400 dark:border-neutral-600'}`}
             >
               {m === 'cash' ? getText('Efectivo', 'Cash') : getText('Transferencia', 'Transfer')}
             </button>
@@ -447,7 +445,7 @@ export function DeliveryForm({ slug, routeId, stop, containerTypes, products, cu
         <button type="button" onClick={onCancel} disabled={saving} className={`${bigBtn} flex-1`}>
           {getText('Cancelar', 'Cancel')}
         </button>
-        <button type="button" onClick={submit} disabled={saving || uploading} className="flex-[2] rounded-xl px-4 py-4 text-lg font-extrabold text-white disabled:opacity-50" style={brandBg}>
+        <button type="button" onClick={submit} disabled={saving || uploading} className={buttonClasses('primary', 'md', 'flex-[2] min-h-14 text-lg')}>
           {saving ? getText('Guardando…', 'Saving…') : getText('Registrar entrega', 'Record delivery')}
         </button>
       </div>

@@ -4,15 +4,16 @@
 // Colecciones del sello (ver LiteraryService en maalca-api): nombre, género, color de lomo, descripción y orden.
 // Cada obra del sello se pone en una colección desde "Obras del sello". Borrar una colección no toca las obras:
 // solo dejan de estar en ella.
+import { buttonClasses } from '@/components/ds/Button';
 import { useState } from 'react';
 import type { ImprintCollection } from '@/lib/creator';
 
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
-const dangerBtn = 'rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-600 dark:border-red-800 dark:text-red-400 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
+const dangerBtn = buttonClasses('secondary', 'md', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
 
 /** Colores de lomo sugeridos (todos con texto claro encima). */
 const SWATCHES = ['#6B2630', '#2F4A5C', '#4B562C', '#3A3740', '#8A5A1C', '#5B3A5E'];

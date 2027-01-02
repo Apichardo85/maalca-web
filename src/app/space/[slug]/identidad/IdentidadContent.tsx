@@ -9,6 +9,7 @@ import { deriveBrandPalette } from '@/lib/brand-palette';
 import { QrCopyButton } from './QrCopyButton';
 import { BusinessCard } from './BusinessCard';
 import { TableQrSheet } from './TableQrSheet';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -111,7 +112,7 @@ export function IdentidadContent({ slug, publicUrl, qrTargetUrl, qrDataUrl, busi
               href={`/${slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full rounded-full border border-gray-200 dark:border-neutral-700 px-4 py-2.5 text-center text-sm font-medium text-gray-700 dark:text-neutral-300 transition hover:bg-gray-100 dark:hover:bg-neutral-800"
+              className={buttonClasses('secondary', 'md', 'w-full')}
             >
               {getText('Ver mi página →', 'View my page →')}
             </a>
@@ -120,7 +121,7 @@ export function IdentidadContent({ slug, publicUrl, qrTargetUrl, qrDataUrl, busi
               <a
                 href={brandedDataUrl}
                 download={`qr-${slug}.png`}
-                className="flex-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-4 py-2.5 text-center text-sm font-medium text-gray-700 dark:text-neutral-200 transition hover:bg-gray-200 dark:hover:bg-neutral-700"
+                className={buttonClasses('secondary', 'md', 'flex-1')}
               >
                 {getText('Descargar PNG', 'Download PNG')}
               </a>
@@ -128,9 +129,7 @@ export function IdentidadContent({ slug, publicUrl, qrTargetUrl, qrDataUrl, busi
                 href={svgDataUrl ?? undefined}
                 download={`qr-${slug}.svg`}
                 aria-disabled={!svgDataUrl}
-                className={`flex-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-4 py-2.5 text-center text-sm font-medium text-gray-700 dark:text-neutral-200 transition hover:bg-gray-200 dark:hover:bg-neutral-700 ${
-                  svgDataUrl ? '' : 'pointer-events-none opacity-50'
-                }`}
+                className={buttonClasses('secondary', 'md', `flex-1 ${svgDataUrl ? '' : 'pointer-events-none opacity-50'}`)}
               >
                 {getText('Descargar SVG', 'Download SVG')}
               </a>

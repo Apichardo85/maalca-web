@@ -12,6 +12,7 @@ import {
   type PartCatalogItem,
   type WorkOrder,
 } from '@/lib/equipment';
+import { X } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -153,7 +154,7 @@ export function WorkOrderCompleteForm({ slug, order, language, onDone, onCancel 
               </select>
               <input inputMode="decimal" className={`${ui.input} w-20 text-right`} value={p.quantity}
                 onChange={(e) => setParts((all) => all.map((x) => (x.key === p.key ? { ...x, quantity: e.target.value } : x)))} />
-              <button type="button" className="px-2 text-gray-400" aria-label={t('Quitar', 'Remove')} onClick={() => setParts((all) => all.filter((x) => x.key !== p.key))}>✕</button>
+              <button type="button" className="px-2 text-gray-400" aria-label={t('Quitar', 'Remove')} onClick={() => setParts((all) => all.filter((x) => x.key !== p.key))}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
             </div>
           ))}
         </div>

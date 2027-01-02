@@ -4,6 +4,8 @@
 // con United Bridge conectado (abajo) se compran desde Pedidos; sin él, se anota paquetería + rastreo a mano.
 // "Terrestre" = puede llevar perfumes (material inflamable en cantidad limitada): con perfumes en el carrito,
 // el checkout solo ofrece estos métodos.
+import { buttonClasses } from '@/components/ds/Button';
+import { TriangleExclamationPoint, Scale, MapPin, Truck, Plane } from 'lucide-react';
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -155,7 +157,7 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
           <button
             type="button"
             onClick={startCreate}
-            className="min-h-11 shrink-0 rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {getText('+ Nuevo método', '+ New method')}
           </button>
@@ -183,10 +185,11 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
           'Shipping only shows on your store if you take card payments (Stripe connected): shipments are paid before they go out.',
         )}
         {methods.length > 0 && !hasGround && (
-          <span className="mt-1 block font-semibold text-amber-600 dark:text-amber-400">
+          <span className="mt-1 flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+            <TriangleExclamationPoint className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {getText(
-              '⚠ Ningún método activo es terrestre: los pedidos con perfumes no podrán enviarse.',
-              '⚠ No active method is ground: orders with perfumes cannot be shipped.',
+              'Ningún método activo es terrestre: los pedidos con perfumes no podrán enviarse.',
+              'No active method is ground: orders with perfumes cannot be shipped.',
             )}
           </span>
         )}
@@ -264,7 +267,7 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
               type="button"
               onClick={save}
               disabled={saving}
-              className="min-h-11 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50"
+              className={buttonClasses('primary', 'md')}
             >
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
@@ -296,21 +299,21 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
                       {days ? ` · ${days}` : ''}
                     </p>
                     {(m.weightRates || m.states) && (
-                      <p className="mt-0.5 text-xs text-text-muted">
-                        {m.weightRates ? `⚖️ ${m.weightRates}` : ''}
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
+                        {m.weightRates ? <><Scale className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {m.weightRates}</> : null}
                         {m.weightRates && m.states ? ' · ' : ''}
-                        {m.states ? `📍 ${m.states}` : ''}
+                        {m.states ? <><MapPin className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {m.states}</> : null}
                       </p>
                     )}
-                    <p className="mt-1 text-xs text-text-muted">
-                      {m.allowsHazmat ? `🚛 ${getText('Terrestre (acepta perfumes)', 'Ground (accepts perfumes)')}` : `✈️ ${getText('No acepta perfumes', 'No perfumes')}`}
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-text-muted">
+                      {m.allowsHazmat ? <><Truck className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Terrestre (acepta perfumes)', 'Ground (accepts perfumes)')}</> : <><Plane className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('No acepta perfumes', 'No perfumes')}</>}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => toggleActive(m)} className="min-h-9 rounded-full border border-border px-3 text-xs font-medium text-text-primary hover:border-brand-primary">
+                    <button type="button" onClick={() => toggleActive(m)} className={buttonClasses('secondary', 'sm')}>
                       {m.isActive ? getText('Pausar', 'Pause') : getText('Activar', 'Activate')}
                     </button>
-                    <button type="button" onClick={() => startEdit(m)} className="min-h-9 rounded-full border border-border px-3 text-xs font-medium text-text-primary hover:border-brand-primary">
+                    <button type="button" onClick={() => startEdit(m)} className={buttonClasses('secondary', 'sm')}>
                       {getText('Editar', 'Edit')}
                     </button>
                     <button type="button" onClick={() => remove(m)} className="min-h-9 rounded-full border border-red-300 px-3 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950">

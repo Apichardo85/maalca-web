@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Clover, RotateCw } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
@@ -36,8 +38,8 @@ type Range = 1 | 7 | 30 | 90;
 const card = 'rounded-2xl border border-border bg-surface p-4';
 const h2 = 'text-xs font-bold uppercase tracking-widest text-text-muted';
 const inputCls = 'w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-primary';
-const btn = 'rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-50';
-const ghostBtn = 'rounded-lg border border-border px-3 py-2 text-sm text-text-secondary hover:text-text-primary disabled:opacity-50';
+const btn = buttonClasses('primary', 'md');
+const ghostBtn = buttonClasses('secondary', 'md');
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
@@ -206,7 +208,7 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
       <section className={card}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-text-primary">🍀 Clover</h2>
+            <h2 className="flex items-center gap-1.5 text-base font-semibold text-text-primary"><Clover className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />Clover</h2>
             <p className="mt-1 text-sm text-text-secondary">
               {getText('Lee las ventas y los impuestos del local. Solo lectura: MaalCa no cobra ni cambia nada en Clover.', 'Reads in-store sales and taxes. Read-only: MaalCa never charges or changes anything in Clover.')}
             </p>
@@ -274,8 +276,8 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
                   </button>
                 ))}
               </div>
-              <button className={ghostBtn} disabled={loading} onClick={() => loadReport(range)} title={getText('Volver a leer Clover', 'Read Clover again')}>
-                {loading ? '…' : '↻'}
+              <button className={ghostBtn} disabled={loading} onClick={() => loadReport(range)} title={getText('Volver a leer Clover', 'Read Clover again')} aria-label={getText('Volver a leer Clover', 'Read Clover again')}>
+                {loading ? '…' : <RotateCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -283,7 +285,7 @@ export function IntegracionesContent({ slug, currency }: { slug: string; currenc
           {error && (
             <div className={card}>
               <p className="text-sm text-red-600">{error}</p>
-              <button className={`${ghostBtn} mt-3`} onClick={() => loadReport(range)}>{getText('Intentar de nuevo', 'Try again')}</button>
+              <button className={buttonClasses('secondary', 'md', 'mt-3')} onClick={() => loadReport(range)}>{getText('Intentar de nuevo', 'Try again')}</button>
             </div>
           )}
           {loading && !report && <p className="text-sm text-text-muted">{getText('Leyendo Clover…', 'Reading Clover…')}</p>}

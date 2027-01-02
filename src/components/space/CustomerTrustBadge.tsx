@@ -1,5 +1,6 @@
 'use client';
 
+import { Star, TriangleExclamationPoint } from 'lucide-react';
 import type { OrderRow } from '@/lib/orderTicket';
 
 /** Señal de confianza del cliente en un pedido para recoger (Estación y Pedidos):
@@ -13,15 +14,17 @@ export function CustomerTrustBadge({
   const noShows = order.customerNoShows ?? 0;
   if (noShows > 0) {
     return (
-      <span className={`inline-block rounded-full bg-red-600 font-bold text-white ${cls}`}>
-        ⚠ {getText(`No vino ×${noShows}`, `No-show ×${noShows}`)}
+      <span className={`inline-flex items-center gap-1.5 rounded-full bg-red-600 font-bold text-white ${cls}`}>
+        <TriangleExclamationPoint className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        {getText(`No vino ×${noShows}`, `No-show ×${noShows}`)}
       </span>
     );
   }
   if (order.customerVisits === 0) {
     return (
-      <span className={`inline-block rounded-full bg-amber-500/20 font-semibold text-amber-800 dark:text-amber-300 ${cls}`}>
-        ★ {getText('Cliente nuevo', 'New customer')}
+      <span className={`inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 font-semibold text-amber-800 dark:text-amber-300 ${cls}`}>
+        <Star className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        {getText('Cliente nuevo', 'New customer')}
       </span>
     );
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 
 export interface RecipeLine {
@@ -79,7 +80,7 @@ export function RecipeEditor({ inventoryOptions, value, onChange }: Props) {
                 className="text-xs text-neutral-400 hover:text-red-600 dark:hover:text-red-400"
                 aria-label={getText('Quitar ingrediente', 'Remove ingredient')}
               >
-                ✕
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </li>
           ))}

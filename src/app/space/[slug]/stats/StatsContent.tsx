@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ChartColumn, TrendingUp } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -74,7 +75,7 @@ export interface BusinessReports {
   currency: string;
 }
 
-const PIE_COLORS = ['#045AFE', '#0EA5E9', '#16A34A', '#9333EA', '#F59E0B', '#EC4899', '#14B8A6', '#6366F1'];
+const PIE_COLORS = ['var(--brand-primary)', '#0EA5E9', '#16A34A', '#9333EA', '#F59E0B', '#EC4899', '#14B8A6', '#6366F1'];
 
 // Same shape as maalca-api's DetailedMetricsResponse/DailyCountDto/CanalBreakdownDto
 // (MetricsDtos.cs), serialized camelCase by the default System.Text.Json policy.
@@ -200,7 +201,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
   });
 
   const METRIC_TABS: { key: MetricKey; label: string; color: string }[] = [
-    { key: 'pageViews', label: getText('Visitas', 'Visits'), color: '#045AFE' },
+    { key: 'pageViews', label: getText('Visitas', 'Visits'), color: 'var(--brand-primary)' },
     { key: 'qrScans', label: getText('Escaneos QR', 'QR scans'), color: '#0EA5E9' },
     { key: 'canalClicks', label: getText('Clics a canales', 'Channel clicks'), color: '#16A34A' },
     { key: 'paidOrders', label: getText('Pedidos pagados', 'Paid orders'), color: '#9333EA' },
@@ -356,7 +357,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
 
           {!hasEvents ? (
             <div className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-14 text-center">
-              <span className="text-3xl">📊</span>
+              <ChartColumn className="h-8 w-8 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
               <p className="text-sm font-medium text-gray-500 dark:text-neutral-400">
                 {getText('Todavía no hay actividad registrada.', 'No activity recorded yet.')}
               </p>
@@ -379,7 +380,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                       style={
                         activeMetric === t.key
                           ? { backgroundColor: t.color, color: '#fff' }
-                          : { backgroundColor: 'transparent', color: '#9ca3af' }
+                          : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
                       }
                     >
                       {t.label}
@@ -477,23 +478,23 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                     <AreaChart data={reports.revenueByDay}>
                       <defs>
                         <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#045AFE" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#045AFE" stopOpacity={0} />
+                          <stop offset="5%" stopColor="var(--brand-primary)" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="var(--brand-primary)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-gray-100 dark:text-neutral-800" />
                       <XAxis
                         dataKey="date"
                         tickFormatter={(d: string) => formatShortDate(d, language)}
-                        tick={{ fontSize: 10, fill: '#9ca3af' }}
+                        tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                         minTickGap={24}
                       />
-                      <YAxis tick={{ fontSize: 10, fill: '#9ca3af' }} width={40} />
+                      <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} width={40} />
                       <Tooltip
                         labelFormatter={(d: string) => formatShortDate(d, language)}
                         formatter={(v: number) => [`${reports.currency} ${v.toFixed(2)}`, getText('Ingresos', 'Revenue')]}
                       />
-                      <Area type="monotone" dataKey="revenue" stroke="#045AFE" fill="url(#revenueFill)" strokeWidth={2} />
+                      <Area type="monotone" dataKey="revenue" stroke="var(--brand-primary)" fill="url(#revenueFill)" strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -566,10 +567,10 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={reports.staffActivity} layout="vertical" margin={{ left: 8 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-gray-100 dark:text-neutral-800" horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 10, fill: '#9ca3af' }} allowDecimals={false} />
-                      <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#9ca3af' }} width={90} />
+                      <XAxis type="number" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} allowDecimals={false} />
+                      <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} width={90} />
                       <Tooltip formatter={(v: number) => [v, getText('Atendidos', 'Handled')]} />
-                      <Bar dataKey="count" fill="#045AFE" radius={[0, 6, 6, 0]} />
+                      <Bar dataKey="count" fill="var(--brand-primary)" radius={[0, 6, 6, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -585,7 +586,7 @@ export function StatsContent({ slug, kpis, plan, detailed: initialDetailed, repo
               reports.staffActivity.length === 0 &&
               !reports.revenueByDay.some((d) => d.revenue > 0) && (
                 <div className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-14 text-center">
-                  <span className="text-3xl">📈</span>
+                  <TrendingUp className="h-8 w-8 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
                   <p className="text-sm font-medium text-gray-500 dark:text-neutral-400">
                     {getText('Todavía no hay ventas ni actividad para reportar.', 'No sales or activity to report yet.')}
                   </p>

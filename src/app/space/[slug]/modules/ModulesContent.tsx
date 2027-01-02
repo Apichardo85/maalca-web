@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { Flame, Lock, Rocket, Star } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
@@ -156,11 +158,11 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {nextStepModule && (
                 <div
-                  className="relative overflow-hidden rounded-2xl border p-5 shadow-sm"
-                  style={{ borderColor: 'var(--brand-primary)', background: 'color-mix(in srgb, var(--brand-primary) 6%, transparent)' }}
+                  className="relative overflow-hidden rounded-2xl border border-brand-primary bg-brand-primary/[0.06] p-5 shadow-sm"
                 >
-                  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary)' }}>
-                    🚀 {getText('Recomendado para ti', 'Recommended for you')}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white">
+                    <Rocket className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    {getText('Recomendado para ti', 'Recommended for you')}
                   </span>
                   <div className="mt-3 flex items-start gap-3">
                     <ModuleIcon token={nextStepModule.token} />
@@ -175,8 +177,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                     type="button"
                     onClick={() => handleRequest(nextStepModule)}
                     disabled={requested.has(nextStepModule.token) || requesting === nextStepModule.token}
-                    className="mt-4 w-full rounded-full px-4 py-2 text-xs font-semibold text-white transition-colors disabled:opacity-60"
-                    style={{ backgroundColor: 'var(--brand-primary)' }}
+                    className={buttonClasses('primary', 'sm', 'mt-4 w-full')}
                   >
                     {requested.has(nextStepModule.token)
                       ? getText('Solicitud enviada ✓', 'Request sent ✓')
@@ -189,10 +190,11 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
               {!isPaidPlan(plan) && (
                 <div className="rounded-2xl border border-dashed border-gray-300 dark:border-neutral-700 bg-white/60 dark:bg-neutral-900/60 p-5">
                   <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-neutral-300">
-                    ⭐ {getText('Cambio de plan', 'Plan upgrade')}
+                    <Star className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    {getText('Cambio de plan', 'Plan upgrade')}
                   </span>
                   <div className="mt-3 flex items-start gap-3">
-                    <span className="text-2xl">🔥</span>
+                    <Flame className="h-6 w-6 flex-shrink-0 text-text-muted" strokeWidth={1.75} aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-gray-900 dark:text-white">
                         {getText('Pasa a Growth', 'Move up to Growth')}
@@ -208,7 +210,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                   <button
                     type="button"
                     onClick={() => setShowUpgrade(true)}
-                    className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-neutral-200 hover:border-gray-400"
+                    className={buttonClasses('secondary', 'sm', 'mt-4 w-full')}
                   >
                     {getText('Ver plan Growth', 'See Growth plan')}
                   </button>
@@ -231,8 +233,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                 <div className="flex items-start justify-between">
                   <ModuleIcon token={mod.token} />
                   <span
-                    className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white"
-                    style={{ backgroundColor: 'var(--brand-primary)' }}
+                    className="flex items-center gap-1 rounded-full bg-brand-primary px-2 py-0.5 text-xs font-semibold text-white"
                   >
                     <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3">
                       <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
@@ -280,8 +281,9 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                     >
                       <div className="flex items-start justify-between">
                         <ModuleIcon token={mod.token} className="opacity-60 grayscale" />
-                        <span className="rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-neutral-300">
-                          🔒 {getText(`Disponible en ${needsTier}`, `Available on ${needsTier}`)}
+                        <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-neutral-300">
+                          <Lock className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          {getText(`Disponible en ${needsTier}`, `Available on ${needsTier}`)}
                         </span>
                       </div>
                       <p className="mt-3 text-sm font-semibold text-gray-700 dark:text-neutral-200">{getText(mod.es, mod.en)}</p>
@@ -289,7 +291,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                       <button
                         type="button"
                         onClick={() => setShowUpgrade(true)}
-                        className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-neutral-200 hover:border-gray-400"
+                        className={buttonClasses('secondary', 'sm', 'mt-4 w-full')}
                       >
                         {getText(`Ver plan ${needsTier}`, `See ${needsTier} plan`)}
                       </button>
@@ -312,12 +314,7 @@ export function ModulesContent({ slug, businessId, activeTokens, businessType, p
                       type="button"
                       onClick={() => handleRequest(mod)}
                       disabled={isRequested || isBusy}
-                      className="mt-4 w-full rounded-full px-4 py-2 text-xs font-semibold transition-colors disabled:cursor-default"
-                      style={
-                        isRequested
-                          ? { backgroundColor: 'transparent' }
-                          : { backgroundColor: 'var(--brand-primary)' }
-                      }
+                      className={buttonClasses('primary', 'sm', isRequested ? 'mt-4 w-full bg-transparent hover:bg-transparent' : 'mt-4 w-full')}
                     >
                       <span className={isRequested ? 'text-gray-400 dark:text-neutral-500' : 'text-white'}>
                         {isRequested

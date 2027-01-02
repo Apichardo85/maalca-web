@@ -4,6 +4,7 @@
 // recoge sin cobrar SMS: a quien ya falló se le exige tarjeta, y a un cliente nuevo solo se le
 // deja pagar al recoger hasta un monto. El API las hace cumplir al crear el pedido.
 
+import { Shield } from 'lucide-react';
 import { useState } from 'react';
 
 export interface PickupRules {
@@ -53,7 +54,7 @@ export function PickupRulesCard({
     <div className="mt-6 max-w-3xl rounded-2xl border border-gray-200/70 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-start justify-between gap-3 text-left">
         <div>
-          <h2 className="text-sm font-semibold">🛡 {getText('Reglas para "pagar al recoger"', 'Pay-at-pickup rules')}</h2>
+          <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold"><Shield className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Reglas para "pagar al recoger"', 'Pay-at-pickup rules')}</h2>
           <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">{summary}</p>
         </div>
         <span className="text-xs font-medium text-brand-primary">{open ? getText('Cerrar', 'Close') : getText('Configurar', 'Configure')}</span>

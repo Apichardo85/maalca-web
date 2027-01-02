@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { Camera } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { BUSINESS_TYPE_LABELS, BUSINESS_TYPE_LABELS_EN, BUSINESS_TYPE_ICONS, type BusinessType } from '@/lib/templates/registry';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
@@ -75,7 +77,7 @@ function ColorPickerRow({ label, hint, value, options, autoLabel, customLabel, o
           onClick={() => onPick('')}
           className={`h-11 rounded-full border-2 px-3 text-xs font-medium transition focus:outline-none ${
             isAuto
-              ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+              ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
               : 'border-gray-300 text-gray-600 hover:border-gray-400 dark:border-neutral-600 dark:text-neutral-300'
           }`}
         >
@@ -386,7 +388,7 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
               // eslint-disable-next-line @next/next/no-img-element
               <img src={form.logoUrl} alt="Logo" className="h-full w-full object-cover" />
             ) : (
-              <span className="flex h-full w-full items-center justify-center text-xl">📷</span>
+              <span className="flex h-full w-full items-center justify-center text-text-muted"><Camera className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" /></span>
             )}
             {logoUploading && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -582,7 +584,7 @@ export function ConfigTab({ slug, form, businessType, onChange, onCommit, onComm
       <button
         type="button"
         onClick={onCommitAll}
-        className="w-full rounded-full border border-gray-200 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800"
+        className={buttonClasses('secondary', 'md', 'w-full')}
       >
         {getText('Ver cambio en la vista previa', 'View change in preview')}
       </button>

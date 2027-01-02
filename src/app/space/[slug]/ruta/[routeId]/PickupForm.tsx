@@ -12,6 +12,8 @@ import { postOrQueue } from '@/lib/offline-queue';
 import { generateQRDataURL } from '@/lib/qr';
 import { shrinkPhoto } from '@/lib/shrink-photo';
 import { Stepper } from './DeliveryForm';
+import { buttonClasses } from '@/components/ds/Button';
+import { Camera } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -168,7 +170,6 @@ export function PickupForm({ slug, routeId, stopId, customerName, pickup, code, 
 
   const input = 'w-full rounded-xl border-2 border-border bg-surface px-3 py-3 text-lg text-text-primary placeholder:text-text-muted';
   const bigBtn = 'rounded-xl border-2 border-border px-4 py-3.5 text-base font-bold active:bg-surface-muted disabled:opacity-50';
-  const brandBg = { backgroundColor: 'var(--brand-primary, #045AFE)' };
   const available = cargo.rates.filter((r) => r.isActive && (!r.destinationZoneId || r.destinationZoneId === pickup.destinationZoneId));
   const allDeclared = rows.filter((r) => r.declared !== null).every((r) => num(r.qty) === r.declared);
 
@@ -186,7 +187,7 @@ export function PickupForm({ slug, routeId, stopId, customerName, pickup, code, 
         )}
         <ul className="mt-3 space-y-3">
           {rows.map((r) => (
-            <li key={r.key} className="rounded-xl border-2 border-border p-3" style={num(r.qty) > 0 ? { borderColor: 'var(--brand-primary, #045AFE)' } : undefined}>
+            <li key={r.key} className={`rounded-xl border-2 p-3 ${num(r.qty) > 0 ? 'border-brand-primary' : 'border-border'}`}>
               <div className="flex items-start justify-between gap-2">
                 {r.lineId || r.rateId ? (
                   <p className="min-w-0 break-words text-lg font-bold">{r.name}</p>
@@ -239,7 +240,7 @@ export function PickupForm({ slug, routeId, stopId, customerName, pickup, code, 
         <h4 className="text-base font-bold">{getText('Cómo paga', 'How they pay')}</h4>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {cargo.paymentMethods.map((m) => (
-            <button key={m} type="button" onClick={() => setMethod(m)} aria-pressed={method === m} className={`rounded-xl border-2 px-3 py-3.5 text-base font-bold ${method === m ? 'border-transparent text-white' : 'border-border'}`} style={method === m ? brandBg : undefined}>
+            <button key={m} type="button" onClick={() => setMethod(m)} aria-pressed={method === m} className={`rounded-xl border-2 px-3 py-3.5 text-base font-bold ${method === m ? 'border-transparent bg-brand-primary text-white' : 'border-border'}`}>
               {PAYMENT_LABELS[m][language]}
             </button>
           ))}
@@ -264,8 +265,8 @@ export function PickupForm({ slug, routeId, stopId, customerName, pickup, code, 
                 <button type="button" onClick={() => setPhoto(null)} className="min-h-11 text-sm font-semibold underline">{getText('Quitar foto', 'Remove photo')}</button>
               </div>
             ) : (
-              <label className={`${bigBtn} block cursor-pointer bg-surface text-center focus-within:ring-2 focus-within:ring-brand-primary`}>
-                📷 {getText('Foto del comprobante', 'Photo of the receipt')}
+              <label className={`${bigBtn} flex cursor-pointer items-center justify-center gap-1.5 bg-surface text-center focus-within:ring-2 focus-within:ring-brand-primary`}>
+                <Camera className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Foto del comprobante', 'Photo of the receipt')}
                 <input
                   type="file"
                   accept="image/*"
@@ -300,7 +301,7 @@ export function PickupForm({ slug, routeId, stopId, customerName, pickup, code, 
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={onCancel} disabled={saving} className={`${bigBtn} flex-1`}>{getText('Cancelar', 'Cancel')}</button>
-          <button type="button" onClick={submit} disabled={saving} className="flex-[2] rounded-xl px-2 py-4 text-base font-extrabold text-white disabled:opacity-50" style={brandBg}>
+          <button type="button" onClick={submit} disabled={saving} className={buttonClasses('primary', 'md', 'flex-[2] min-h-14 text-base')}>
             {saving ? getText('Guardando…', 'Saving…') : getText('Registrar recogida', 'Record pickup')}
           </button>
         </div>

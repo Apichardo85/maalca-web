@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { buttonClasses } from '@/components/ds/Button';
 
 export function QrCopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -17,7 +18,7 @@ export function QrCopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={copy}
-      className="w-full rounded-full bg-gray-100 dark:bg-neutral-800 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-200 transition hover:bg-gray-200 dark:hover:bg-neutral-700"
+      className={buttonClasses('secondary', 'md', 'w-full')}
     >
       {copied ? getText('✓ Link copiado', '✓ Link copied') : getText('Copiar link', 'Copy link')}
     </button>

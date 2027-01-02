@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -71,7 +72,7 @@ export function HistorialContent({ slug, canRevert }: { slug: string; canRevert:
         <ChangeHistoryList sets={sets} canRevert={canRevert} revertUrl={(id) => `/api/space/${slug}/changes/${id}/revert`} onReverted={load} />
       )}
       {more && (
-        <button type="button" onClick={loadMore} className="w-full rounded-lg border border-border py-2 text-sm text-text-primary hover:border-brand-primary">
+        <button type="button" onClick={loadMore} className={buttonClasses('secondary', 'md', 'w-full')}>
           {getText('Ver más', 'Load more')}
         </button>
       )}

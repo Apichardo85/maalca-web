@@ -1,5 +1,6 @@
 'use client';
 
+import { Truck, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -173,8 +174,8 @@ export function TableroTienda({ slug, currency, initialOrders }: Props) {
               <li key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="min-w-0 truncate">
                   <span className="font-medium">{o.customerName ?? getText('Cliente', 'Customer')}</span>
-                  <span className="ml-2 text-gray-500 dark:text-neutral-400">
-                    {isShipping(o) ? `🚚 ${getText('envío', 'shipping')}` : `🛍️ ${getText('recoger', 'pickup')}`}
+                  <span className="ml-2 inline-flex items-center gap-1.5 text-gray-500 dark:text-neutral-400">
+                    {isShipping(o) ? <><Truck className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('envío', 'shipping')}</> : <><ShoppingBag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('recoger', 'pickup')}</>}
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold">{fmt.format(o.total)}</span>

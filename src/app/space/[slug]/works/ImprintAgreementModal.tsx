@@ -7,6 +7,7 @@
 //   - Contrato firmado (autor o sello): se muestra la copia firmada con el bloque de firmas y la huella.
 // "Imprimir / PDF" usa el diálogo del navegador; el CSS de impresión deja visible solo la hoja.
 import { useCallback, useEffect, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import type { ImprintContractDocument } from '@/lib/creator';
 
 interface Props {
@@ -96,10 +97,10 @@ export function ImprintAgreementModal({ slug, contractId, side, getText, lang, o
             </div>
           )}
           <button type="button" onClick={() => window.print()} disabled={!doc}
-            className="rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            className={buttonClasses('primary', 'md')}>
             {getText('Imprimir / PDF', 'Print / PDF')}
           </button>
-          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-800">
+          <button type="button" onClick={onClose} className={buttonClasses('secondary', 'md')}>
             {getText('Cerrar', 'Close')}
           </button>
         </div>
@@ -164,7 +165,7 @@ export function ImprintAgreementModal({ slug, contractId, side, getText, lang, o
               )}</span>
             </label>
             <button type="button" disabled={busy || name.trim().length < 3 || !agree} onClick={() => void sign()}
-              className="w-full rounded-full bg-brand-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+              className={buttonClasses('primary', 'md', 'w-full')}>
               {busy ? getText('Firmando…', 'Signing…') : getText('Firmar contrato', 'Sign agreement')}
             </button>
           </div>

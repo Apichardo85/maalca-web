@@ -1,5 +1,8 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import type { LucideIcon } from 'lucide-react';
+import { Banknote, CreditCard, Landmark, BookOpen, Receipt, Monitor, ShoppingCart, Tag, CircleCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -56,12 +59,12 @@ const NEW_CUSTOMER = '__new__';
 // "Tarjeta" ya no es solo una etiqueta — genera un cobro real de Stripe (Checkout Session
 // contra la cuenta Connect del negocio) que el cliente paga con su propio teléfono via QR/link.
 // Efectivo/Otro se quedan igual que antes: el cobro ya pasó por fuera, esto solo lo registra.
-const PAYMENT_METHODS: { value: string; es: string; en: string; icon: string }[] = [
-  { value: 'Cash', es: 'Efectivo', en: 'Cash', icon: '💵' },
-  { value: 'Card', es: 'Tarjeta (QR)', en: 'Card (QR)', icon: '💳' },
-  { value: 'Transfer', es: 'Transferencia', en: 'Bank transfer', icon: '🏦' },
-  { value: 'Credit', es: 'A crédito', en: 'On credit', icon: '📒' },
-  { value: 'Other', es: 'Otro', en: 'Other', icon: '🧾' },
+const PAYMENT_METHODS: { value: string; es: string; en: string; icon: LucideIcon }[] = [
+  { value: 'Cash', es: 'Efectivo', en: 'Cash', icon: Banknote },
+  { value: 'Card', es: 'Tarjeta (QR)', en: 'Card (QR)', icon: CreditCard },
+  { value: 'Transfer', es: 'Transferencia', en: 'Bank transfer', icon: Landmark },
+  { value: 'Credit', es: 'A crédito', en: 'On credit', icon: BookOpen },
+  { value: 'Other', es: 'Otro', en: 'Other', icon: Receipt },
 ];
 
 const ALL_TAB = '__all__';
@@ -361,9 +364,9 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
             href={`/${slug}/kiosk`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 px-3.5 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className={buttonClasses('secondary', 'sm')}
           >
-            🖥️ {getText('Abrir kiosko de autopedidos', 'Open self-order kiosk')}
+            <Monitor className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Abrir kiosko de autopedidos', 'Open self-order kiosk')}
           </a>
         </div>
 
@@ -392,7 +395,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
             className="sticky top-0 z-20 mt-3 flex w-full items-center justify-between gap-2 rounded-xl border border-brand-primary/30 bg-brand-primary px-4 py-3 text-white shadow-md lg:hidden"
           >
             <span className="flex items-center gap-2 text-sm font-semibold">
-              🛒 {cartCount} {getText(cartCount === 1 ? 'item' : 'items', cartCount === 1 ? 'item' : 'items')}
+              <ShoppingCart className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {cartCount} {getText(cartCount === 1 ? 'item' : 'items', cartCount === 1 ? 'item' : 'items')}
             </span>
             <span className="flex items-center gap-1 text-sm font-bold">
               {fmt(total)}
@@ -590,8 +593,8 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                 className="w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm"
               />
               {memberList && (
-                <p className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                  🏷️ {getText(`Precio ${memberList.name} aplicado`, `${memberList.name} pricing applied`)}
+                <p className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                  <Tag className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText(`Precio ${memberList.name} aplicado`, `${memberList.name} pricing applied`)}
                 </p>
               )}
             </div>
@@ -721,7 +724,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                     : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                 }`}
               >
-                <span className="text-lg">{pm.icon}</span>
+                <pm.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 {pm[language]}
               </button>
             ))}
@@ -738,7 +741,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
           <button
             onClick={chargeSale}
             disabled={cart.length === 0 || !paymentMethod || charging}
-            className="mt-3 w-full rounded-full bg-brand-primary px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
+            className={buttonClasses('primary', 'md', 'mt-3 w-full min-h-12 sm:min-h-12 text-base')}
           >
             {charging
               ? getText('Registrando…', 'Registering…')
@@ -774,7 +777,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
               <button
                 type="button"
                 onClick={() => setInfoItem(null)}
-                className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium"
+                className={buttonClasses('secondary', 'md', 'mt-4 w-full')}
               >
                 {getText('Cerrar', 'Close')}
               </button>
@@ -817,7 +820,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
             <button
               type="button"
               onClick={() => setCheckoutModal(null)}
-              className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium"
+              className={buttonClasses('secondary', 'md', 'mt-4 w-full')}
             >
               {getText('Cerrar', 'Close')}
             </button>
@@ -827,7 +830,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
       {lastSale && !checkoutModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-xs rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900">
-            <p className="text-3xl" aria-hidden="true">✅</p>
+            <CircleCheck className="mx-auto h-8 w-8 text-success" strokeWidth={1.75} aria-hidden="true" />
             <h3 className="mt-2 text-base font-bold">{getText('Venta cobrada', 'Sale completed')}</h3>
             <p className="mt-1 text-2xl font-bold text-brand-primary">{fmt(lastSale.total)}</p>
             <button
@@ -835,14 +838,14 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
               onClick={() => {
                 if (!printReceipt(lastSale)) toast.error(getText('El navegador bloqueó la ventana de impresión.', 'The browser blocked the print window.'));
               }}
-              className="mt-5 w-full rounded-full bg-brand-primary px-4 py-3 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+              className={buttonClasses('primary', 'md', 'mt-5 w-full min-h-12 sm:min-h-12')}
             >
               {getText('Imprimir recibo', 'Print receipt')}
             </button>
             <button
               type="button"
               onClick={() => setLastSale(null)}
-              className="mt-2 w-full rounded-full border border-gray-300 px-4 py-2.5 text-sm font-medium dark:border-neutral-700"
+              className={buttonClasses('secondary', 'md', 'mt-2 w-full')}
             >
               {getText('Listo', 'Done')}
             </button>

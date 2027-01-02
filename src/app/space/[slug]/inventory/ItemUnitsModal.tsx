@@ -16,6 +16,8 @@ import {
   type Unit,
 } from '@/lib/inventory-units';
 import { ItemEquipmentSettingsPanel } from '@/components/equipment/ItemEquipmentSettingsPanel';
+import { buttonClasses } from '@/components/ds/Button';
+import { X } from 'lucide-react';
 
 export interface UnitsItem {
   id: string;
@@ -137,7 +139,7 @@ export function ItemUnitsModal({ slug, item, onClose, onChanged, notify }: Props
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label={t('Cerrar', 'Close')}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800">✕</button>
+            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-neutral-800"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
         </div>
 
         <section className="space-y-2">
@@ -171,7 +173,7 @@ export function ItemUnitsModal({ slug, item, onClose, onChanged, notify }: Props
           )}
           {modeChanged && (
             <button type="button" onClick={saveTracking} disabled={saving}
-              className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-40" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+              className={buttonClasses('primary', 'md')}>
               {saving ? t('Guardando…', 'Saving…') : t('Guardar rastreo', 'Save tracking')}
             </button>
           )}
@@ -283,7 +285,7 @@ export function ItemUnitsModal({ slug, item, onClose, onChanged, notify }: Props
             <div className="max-h-[85vh] w-full max-w-xl space-y-3 overflow-y-auto rounded-2xl bg-white p-5 dark:bg-neutral-900" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-base font-semibold">{t(`Lote ${trace.lot.lotNumber}`, `Lot ${trace.lot.lotNumber}`)} · {trace.itemName}</h3>
-                <button type="button" onClick={() => setTrace(null)} aria-label={t('Cerrar', 'Close')} className="text-gray-400">✕</button>
+                <button type="button" onClick={() => setTrace(null)} aria-label={t('Cerrar', 'Close')} className="text-gray-400"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
               </div>
               <a href={`/api/space/${slug}/stock-trace/${trace.lot.id}`} className={`${chip} w-fit`}>{t('Descargar CSV', 'Download CSV')}</a>
               {trace.movements.length === 0 && <p className="text-xs text-gray-500">{t('Sin movimientos.', 'No movements.')}</p>}

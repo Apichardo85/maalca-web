@@ -12,6 +12,8 @@ import { StopProofView } from '@/components/fleet/StopProofView';
 import type { ServiceZone } from '@/lib/embarques';
 import { AnnouncementPanel } from '../embarques/AnnouncementPanel';
 import { PickupPayments } from '../embarques/PickupPayments';
+import { buttonClasses } from '@/components/ds/Button';
+import { MapPin, Phone, Truck, User, X } from 'lucide-react';
 
 interface Customer {
   id: string;
@@ -78,7 +80,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
 
   const byId = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const outlineBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 dark:hover:bg-neutral-800';
+  const outlineBtn = buttonClasses('secondary', 'sm');
   const statusLabel: Record<string, string> = {
     planned: getText('Planificada', 'Planned'),
     loading: getText('Cargando', 'Loading'),
@@ -371,7 +373,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               )}
             </div>
             <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
-              {formatDate(r.routeDate)} · 🚚 {r.vehiclePlate ?? getText('Sin vehículo', 'No vehicle')} · 👤 {r.driverName ?? getText('Sin conductor', 'No driver')}
+              {formatDate(r.routeDate)} · <span className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{r.vehiclePlate ?? getText('Sin vehículo', 'No vehicle')}</span> · <span className="inline-flex items-center gap-1.5"><User className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{r.driverName ?? getText('Sin conductor', 'No driver')}</span>
             </p>
             <div className="mt-2 flex items-center gap-2">
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
@@ -395,7 +397,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               onChange={(e) => quickAssign(r, { driverId: e.target.value || null })}
               className={`${input} !w-auto min-w-[10rem] flex-1 !py-2.5 ${r.driverId ? '' : 'border-amber-400 dark:border-amber-500'}`}
             >
-              <option value="">{getText('👤 Asignar chofer…', '👤 Assign driver…')}</option>
+              <option value="">{getText('Asignar chofer…', 'Assign driver…')}</option>
               {drivers.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
@@ -407,7 +409,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               onChange={(e) => quickAssign(r, { vehicleId: e.target.value || null })}
               className={`${input} !w-auto min-w-[10rem] flex-1 !py-2.5`}
             >
-              <option value="">{getText('🚚 Sin camión', '🚚 No truck')}</option>
+              <option value="">{getText('Sin camión', 'No truck')}</option>
               {vehicles.filter((v) => v.isActive).map((v) => (
                 <option key={v.id} value={v.id}>{v.name ? `${v.name} · ${v.plate}` : v.plate}</option>
               ))}
@@ -432,7 +434,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               )}
               {canEdit(r.status) && (
                 <>
-                  <button type="button" onClick={() => startEdit(r)} className="rounded-full px-3 py-1.5 text-xs font-semibold text-white" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+                  <button type="button" onClick={() => startEdit(r)} className={buttonClasses('primary', 'sm')}>
                     {getText('Editar ruta', 'Edit route')}
                   </button>
                   <button type="button" onClick={() => cancel(r)} className={outlineBtn}>
@@ -444,7 +446,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
             {repeat?.id === r.id && (
               <div className="flex flex-wrap items-center gap-2">
                 <input type="date" value={repeat.date} onChange={(e) => setRepeat({ id: r.id, date: e.target.value })} className={`${input} !w-auto`} />
-                <button type="button" disabled={assigning === r.id || !repeat.date} onClick={() => repeatRoute(r, repeat.date)} className="rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+                <button type="button" disabled={assigning === r.id || !repeat.date} onClick={() => repeatRoute(r, repeat.date)} className={buttonClasses('primary', 'sm')}>
                   {getText('Crear ruta', 'Create route')}
                 </button>
               </div>
@@ -551,7 +553,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                           </div>
                           {addr ? (
                             <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-neutral-400">
-                              📍 {addr}
+                              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{addr}</span>
                               {url && (
                                 <a href={url} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold underline">
                                   {getText('Ver en el mapa', 'View on map')}
@@ -560,13 +562,15 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                             </p>
                           ) : (
                             <p className="mt-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
-                              📍 {getText('Sin dirección.', 'No address.')}{' '}
+                              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Sin dirección.', 'No address.')}</span>{' '}
                               <a href={`/space/${slug}/clientes`} className="underline">{getText('Agrégala en Clientes', 'Add it in Customers')}</a>
                             </p>
                           )}
                           {(s.customerPhone || arrived || visited) && (
                             <p className="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
-                              {[s.customerPhone ? `📞 ${s.customerPhone}` : null, arrived ? `${getText('Llegó', 'Arrived')} ${arrived}` : null, visited ? `${getText('Atendida', 'Served')} ${visited}` : null].filter(Boolean).join(' · ')}
+                              {s.customerPhone && <span className="inline-flex items-center gap-1.5"><Phone className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{s.customerPhone}</span>}
+                              {s.customerPhone && (arrived || visited) ? ' · ' : null}
+                              {[arrived ? `${getText('Llegó', 'Arrived')} ${arrived}` : null, visited ? `${getText('Atendida', 'Served')} ${visited}` : null].filter(Boolean).join(' · ')}
                             </p>
                           )}
                           {s.notes && <p className="mt-0.5 break-words text-xs italic text-gray-500 dark:text-neutral-400">{s.notes}</p>}
@@ -597,8 +601,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
             setForm({ id: null, name: '', date: today(), vehicleId: '', driverId: '', stops: [], pickups: 0 });
             setQuery('');
           }}
-          className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-white"
-          style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+          className={buttonClasses('primary', 'md', 'shrink-0')}
         >
           + {getText('Nueva ruta', 'New route')}
         </button>
@@ -666,7 +669,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                     </span>
                     <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="h-8 w-8 rounded border border-gray-300 disabled:opacity-30 dark:border-neutral-700">↑</button>
                     <button type="button" onClick={() => move(i, 1)} disabled={i === form.stops.length - 1} aria-label={getText('Bajar', 'Move down')} className="h-8 w-8 rounded border border-gray-300 disabled:opacity-30 dark:border-neutral-700">↓</button>
-                    <button type="button" onClick={() => setForm({ ...form, stops: form.stops.filter((s) => s !== id) })} aria-label={getText('Quitar', 'Remove')} className="h-8 w-8 rounded border border-gray-300 dark:border-neutral-700">✕</button>
+                    <button type="button" onClick={() => setForm({ ...form, stops: form.stops.filter((s) => s !== id) })} aria-label={getText('Quitar', 'Remove')} className="flex h-8 w-8 items-center justify-center rounded border border-gray-300 dark:border-neutral-700"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
                   </li>
                 );
               })}
@@ -688,10 +691,10 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
           </div>
 
           <div className="flex gap-2">
-            <button type="button" onClick={() => { setForm(null); setQuery(''); }} disabled={saving} className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-neutral-700">
+            <button type="button" onClick={() => { setForm(null); setQuery(''); }} disabled={saving} className={buttonClasses('secondary', 'md')}>
               {getText('Cancelar', 'Cancel')}
             </button>
-            <button type="button" onClick={save} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+            <button type="button" onClick={save} disabled={saving} className={buttonClasses('primary', 'md')}>
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar ruta', 'Save route')}
             </button>
           </div>

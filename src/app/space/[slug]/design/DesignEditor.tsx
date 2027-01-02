@@ -2,6 +2,8 @@
 import { normalizeSaleMode } from '@/lib/commerce';
 
 import { useState } from 'react';
+import { ExternalLink, FileText, MessageCircle, Settings, type LucideIcon } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -261,10 +263,10 @@ export function DesignEditor({
     }
   };
 
-  const tabs: { key: Tab; label: string; icon: string }[] = [
-    { key: 'config', label: getText('Configuración', 'Settings'), icon: '⚙️' },
-    { key: 'canales', label: getText('Canales', 'Channels'), icon: '💬' },
-    { key: 'contenido', label: getText('Contenido', 'Content'), icon: '📝' },
+  const tabs: { key: Tab; label: string; icon: LucideIcon }[] = [
+    { key: 'config', label: getText('Configuración', 'Settings'), icon: Settings },
+    { key: 'canales', label: getText('Canales', 'Channels'), icon: MessageCircle },
+    { key: 'contenido', label: getText('Contenido', 'Content'), icon: FileText },
   ];
 
   // Capacidades del plan, corregidas con las reales del negocio (las mismas que recibe la
@@ -337,14 +339,15 @@ export function DesignEditor({
               href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-gray-200 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800"
+              className={buttonClasses('secondary', 'md')}
             >
-              {getText('Ver mi página ↗', 'View my page ↗')}
+              {getText('Ver mi página', 'View my page')}
+              <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </a>
             <button
               onClick={save}
               disabled={saving}
-              className="rounded-full bg-brand-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className={buttonClasses('primary', 'md')}
             >
               {saving ? getText('Guardando...', 'Saving...') : getText('Guardar', 'Save')}
             </button>
@@ -380,7 +383,7 @@ export function DesignEditor({
                   : 'text-gray-500 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800'
               }`}
             >
-              <span>{t.icon}</span>
+              <t.icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               {t.label}
             </button>
           ))}

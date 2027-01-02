@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { sanitizeContactValue } from '@/lib/public-contact';
 import { parseApiError } from '@/lib/api-errors';
@@ -601,7 +602,7 @@ export function CanalesTab({ slug, canales, onChange }: Props) {
               <button
                 onClick={addCanal}
                 disabled={adding || !newTipo}
-                className="flex-shrink-0 rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary-hover disabled:opacity-50"
+                className={buttonClasses('primary', 'md', 'flex-shrink-0')}
               >
                 {adding ? getText('Agregando...', 'Adding...') : getText('Agregar', 'Add')}
               </button>
@@ -627,7 +628,7 @@ export function CanalesTab({ slug, canales, onChange }: Props) {
       <button
         type="button"
         onClick={() => document.getElementById('preview-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        className="w-full rounded-full border border-gray-200 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800"
+        className={buttonClasses('secondary', 'md', 'w-full')}
       >
         {getText('Ver cambios en la vista previa', 'View changes in preview')}
       </button>

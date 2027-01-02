@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, readApiError } from '@/lib/receivables';
 import { safeHttps, type Carrier, type Shipment } from '@/lib/fleet';
+import { buttonClasses } from '@/components/ds/Button';
 
 const input = 'w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-primary';
 const chip = 'min-h-9 rounded-full border border-border px-3 text-xs font-medium text-text-primary hover:border-brand-primary disabled:opacity-50';
@@ -109,7 +110,7 @@ export function CarriersCard({ slug, notify }: { slug: string; notify: { success
           )}
           <div className="flex gap-2">
             <button type="button" disabled={busy} onClick={() => setForm(null)} className={chip}>{t('Cancelar', 'Cancel')}</button>
-            <button type="button" disabled={busy} onClick={save} className="min-h-9 rounded-full bg-brand-primary px-4 text-xs font-semibold text-white disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={save} className={buttonClasses('primary', 'sm')}>
               {t('Guardar', 'Save')}
             </button>
           </div>

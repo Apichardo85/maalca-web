@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { PartyPopper } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -318,9 +320,9 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
 
         {upgraded && (
           <div className="mt-6 max-w-3xl rounded-lg border border-green-200 dark:border-green-900/40 bg-green-50 dark:bg-green-900/20 px-4 py-3">
-            <p className="text-sm text-green-700 dark:text-green-400">
+            <p className="flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
               {isPaidPlan(plan)
-                ? getText(`¡Listo! Ya estás en el plan ${planName}. 🎉`, `You're all set on the ${planName} plan. 🎉`)
+                ? <>{getText(`¡Listo! Ya estás en el plan ${planName}.`, `You're all set on the ${planName} plan.`)}<PartyPopper className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></>
                 : getText(
                     'Pago recibido — estamos activando tu plan, puede tardar unos segundos.',
                     'Payment received — activating your plan, this can take a few seconds.',
@@ -402,7 +404,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                     <button
                       onClick={handleManageBilling}
                       disabled={portalLoading}
-                      className="mt-3 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+                      className={buttonClasses('secondary', 'md', 'mt-3 w-full')}
                     >
                       {portalLoading
                         ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...')
@@ -416,7 +418,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                 <button
                   onClick={handleManageBilling}
                   disabled={portalLoading}
-                  className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+                  className={buttonClasses('secondary', 'md', 'mt-4 w-full')}
                 >
                   {portalLoading
                     ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...')
@@ -538,7 +540,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
             <button
               onClick={handleSaveZoomLink}
               disabled={zoomSaving}
-              className="mt-3 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+              className={buttonClasses('secondary', 'md', 'mt-3 w-full')}
             >
               {zoomSaving ? getText('Guardando...', 'Saving...') : getText('Guardar link', 'Save link')}
             </button>
@@ -595,7 +597,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                 )}
                 {literary && !connectStatus.transfersEnabled && (
                   <button onClick={handleConnectPayments} disabled={connectLoading}
-                    className="mt-3 rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-900 dark:text-white transition hover:border-brand-primary hover:text-brand-primary disabled:opacity-50">
+                    className={buttonClasses('secondary', 'md', 'mt-3')}>
                     {connectLoading ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...') : getText('Completar datos en Stripe', 'Complete details on Stripe')}
                   </button>
                 )}
@@ -630,7 +632,7 @@ export function SettingsContent({ slug, plan, trialDaysRemaining, currency: init
                   <button
                     onClick={handleConnectPayments}
                     disabled={connectLoading}
-                    className="mt-4 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-3 text-sm font-medium text-gray-900 dark:text-white transition hover:border-brand-primary hover:text-brand-primary disabled:cursor-not-allowed disabled:opacity-50"
+                    className={buttonClasses('secondary', 'md', 'mt-4 w-full')}
                   >
                     {connectLoading
                       ? getText('Redirigiendo a Stripe...', 'Redirecting to Stripe...')

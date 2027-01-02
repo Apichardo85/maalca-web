@@ -6,7 +6,9 @@
 //   - Obras del sello: las de cada autor con contrato activo y las del propio sello, con su estado editorial
 //     y la exportación a EPUB (el sello puede exportar lo que sale con él).
 // Las reglas viven en el API (ImprintService): aquí solo se pinta y se pide.
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -29,9 +31,9 @@ import {
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
-const dangerBtn = 'rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-600 dark:border-red-800 dark:text-red-400 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
+const dangerBtn = buttonClasses('secondary', 'md', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string }> {
   try {
@@ -526,7 +528,7 @@ export function ImprintContent({ slug }: { slug: string }) {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={workCover(w, 'es')!} alt="" className="h-20 w-14 flex-none rounded object-cover" />
                     ) : (
-                      <div className="flex h-20 w-14 flex-none items-center justify-center rounded bg-gray-100 text-xl dark:bg-neutral-800">📖</div>
+                      <div className="flex h-20 w-14 flex-none items-center justify-center rounded bg-gray-100 dark:bg-neutral-800"><BookOpen className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" /></div>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

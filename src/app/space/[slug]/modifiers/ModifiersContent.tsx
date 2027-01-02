@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
@@ -209,7 +211,7 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
           <button
             type="button"
             onClick={startCreate}
-            className="min-h-11 shrink-0 rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-hover"
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {getText('+ Nuevo grupo', '+ New group')}
           </button>
@@ -303,7 +305,7 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
                       className="flex h-11 w-11 shrink-0 items-center justify-center text-neutral-400 hover:text-red-600"
                       aria-label={getText('Quitar opción', 'Remove option')}
                     >
-                      ✕
+                      <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -311,7 +313,7 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
               <button
                 type="button"
                 onClick={addOptionRow}
-                className="mt-2 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:border-brand-primary hover:text-brand-primary"
+                className={buttonClasses('secondary', 'sm', 'mt-2')}
               >
                 {getText('+ Agregar opción', '+ Add option')}
               </button>
@@ -323,7 +325,7 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
               type="button"
               onClick={handleSave}
               disabled={saving || !form.name.trim()}
-              className="rounded-lg bg-brand-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+              className={buttonClasses('primary', 'md')}
             >
               {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
@@ -333,7 +335,7 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
                 setShowForm(false);
                 setEditingId(null);
               }}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-secondary"
+              className={buttonClasses('secondary', 'md')}
             >
               {getText('Cancelar', 'Cancel')}
             </button>

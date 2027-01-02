@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   title: string;
@@ -74,7 +76,7 @@ export function DangerZoneDelete({
           aria-label="Cerrar"
           className="text-sm leading-none text-red-700/60 hover:text-red-700 dark:text-red-300/60 dark:hover:text-red-300"
         >
-          ✕
+          <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
       <p className="mt-1 text-sm text-red-700/80 dark:text-red-300/80">{description}</p>
@@ -89,7 +91,7 @@ export function DangerZoneDelete({
         type="button"
         disabled={!matches || busy}
         onClick={handleClick}
-        className="mt-2 w-full rounded-lg bg-red-600 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className={buttonClasses('danger', 'md', 'mt-2 w-full')}
       >
         {busy ? busyLabel : buttonLabel}
       </button>

@@ -7,9 +7,9 @@ import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { isPaidPlan } from '@/lib/plan-limits';
+import { buttonClasses } from '@/components/ds/Button';
 
-const btn =
-  'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium hover:border-brand-primary hover:text-brand-primary';
+const btn = buttonClasses('secondary', 'md');
 
 export function StationSetup({ slug, plan, businessName }: { slug: string; plan: string; businessName: string }) {
   const { language } = useSimpleLanguage();
@@ -85,7 +85,7 @@ export function StationSetup({ slug, plan, businessName }: { slug: string; plan:
             <a href={`/station/${slug}`} target="_blank" rel="noopener" className={btn}>
               {getText('Abrir en pestaña nueva', 'Open in new tab')}
             </a>
-            <a href={`/station/${slug}`} className="rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white">
+            <a href={`/station/${slug}`} className={buttonClasses('primary', 'md')}>
               {getText('Usar esta pantalla como estación', 'Use this screen as the station')}
             </a>
           </div>

@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { TriangleExclamationPoint } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { parseApiError } from '@/lib/api-errors';
 import { TrialExpiredNotice } from '@/components/space/TrialExpiredNotice';
@@ -238,7 +240,7 @@ export function ContenidoTab({
       <button
         onClick={save}
         disabled={saving || !contentLoaded}
-        className="w-full rounded-full bg-brand-primary py-2.5 text-sm font-medium text-white transition hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className={buttonClasses('primary', 'md', 'w-full')}
       >
         {saving
           ? getText('Guardando...', 'Saving...')
@@ -906,7 +908,7 @@ function ListSection<T extends object>({
         />
         <button
           onClick={addItem}
-          className="w-full rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary-hover"
+          className={buttonClasses('primary', 'md', 'w-full')}
         >
           {addLabel}
         </button>
@@ -1147,7 +1149,7 @@ function CausasSection({
         <button
           onClick={isEditing ? saveEdit : addNew}
           disabled={saving}
-          className="flex-1 rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className={buttonClasses('primary', 'md', 'flex-1')}
         >
           {saving
             ? getText('Guardando…', 'Saving…')
@@ -1199,8 +1201,9 @@ function CausasSection({
                   {causa.description ? ` · ${causa.description}` : ''}
                 </p>
                 {staleAmountDays(causa) !== null && (
-                  <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-                    ⚠️ {getText(
+                  <p className="mt-1 flex items-start gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    <TriangleExclamationPoint className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    {getText(
                       `El monto recaudado no se actualiza hace ${staleAmountDays(causa)} días. Tu página enseña la fecha: actualízalo o déjalo vacío.`,
                       `The raised amount hasn't been updated in ${staleAmountDays(causa)} days. Your page shows the date: update it or leave it empty.`,
                     )}

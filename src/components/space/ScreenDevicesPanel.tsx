@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { STATUS_META, deviceLabel, timeAgo, type ScreenDevice } from '@/lib/screen-devices';
 
 /**
@@ -66,7 +67,7 @@ export function ScreenDevicesPanel({
   const counts = (devices ?? []).filter((d) => !d.archived).reduce(
     (acc, d) => ({ ...acc, [d.status]: (acc[d.status] ?? 0) + 1 }), {} as Record<string, number>,
   );
-  const btn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-0.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50';
+  const btn = buttonClasses('secondary', 'sm');
   const showingText = (d: ScreenDevice) => {
     const kind = d.showingKind === 'ad' ? getText('Comercial', 'Ad') : d.showingKind === 'combo' ? getText('Combo', 'Combo') : d.showingKind === 'menu' ? getText('Menú', 'Menu') : null;
     return [kind, d.showingLabel].filter(Boolean).join(': ');

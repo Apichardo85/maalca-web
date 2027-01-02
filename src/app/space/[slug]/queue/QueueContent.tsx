@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -154,8 +155,7 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="min-h-11 shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-            style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Agregar', '+ Add')}
           </button>
@@ -217,8 +217,7 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
               type="button"
               onClick={handleAdd}
               disabled={!name.trim() || saving}
-              className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+              className={buttonClasses('primary', 'md', 'w-full')}
             >
               {saving ? getText('Agregando…', 'Adding…') : getText('Agregar a la fila', 'Add to queue')}
             </button>
@@ -250,8 +249,7 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
                   type="button"
                   onClick={() => updateStatus(entry.id, 'in_service', entry.preferredBarberId ?? undefined)}
                   disabled={actingOn === entry.id}
-                  className="flex min-h-11 items-center justify-center rounded-full px-3 text-xs font-semibold text-white disabled:opacity-40"
-                  style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {getText('Llamar', 'Call')}
                 </button>
@@ -259,7 +257,7 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
                   type="button"
                   onClick={() => updateStatus(entry.id, 'no_show')}
                   disabled={actingOn === entry.id}
-                  className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   {getText('No llegó', 'No-show')}
                 </button>
@@ -293,8 +291,7 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
                           type="button"
                           onClick={() => completeAndInvoice(entry)}
                           disabled={actingOn === entry.id}
-                          className="flex min-h-11 items-center justify-center rounded-full px-3 text-xs font-semibold text-white disabled:opacity-40"
-                          style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                          className={buttonClasses('primary', 'sm')}
                         >
                           {getText('Completar y facturar', 'Complete & invoice')}
                         </button>
@@ -303,7 +300,7 @@ export function QueueContent({ slug, affiliateId, initialEntries, services, barb
                         type="button"
                         onClick={() => updateStatus(entry.id, 'completed')}
                         disabled={actingOn === entry.id}
-                        className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold disabled:opacity-40"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Completar', 'Complete')}
                       </button>

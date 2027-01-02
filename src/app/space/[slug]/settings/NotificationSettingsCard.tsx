@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { readApiError } from '@/lib/receivables';
 
@@ -96,7 +97,7 @@ export function NotificationSettingsCard({ slug }: { slug: string }) {
       <button
         onClick={() => put({ notificationEmail: email.trim() }, getText('Correo de avisos guardado.', 'Notification email saved.'))}
         disabled={saving}
-        className="mt-3 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+        className={buttonClasses('secondary', 'md', 'mt-3 w-full')}
       >
         {saving ? getText('Guardando...', 'Saving...') : getText('Guardar correo', 'Save email')}
       </button>
@@ -117,7 +118,7 @@ export function NotificationSettingsCard({ slug }: { slug: string }) {
             <button
               onClick={() => put({ testMode: false }, getText('Modo prueba apagado.', 'Test mode off.'))}
               disabled={saving}
-              className="mt-3 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+              className={buttonClasses('secondary', 'md', 'mt-3 w-full')}
             >
               {getText('Apagar modo prueba', 'Turn off test mode')}
             </button>
@@ -126,7 +127,7 @@ export function NotificationSettingsCard({ slug }: { slug: string }) {
           <button
             onClick={() => put({ testMode: true }, getText('Modo prueba encendido por 24 horas.', 'Test mode on for 24 hours.'))}
             disabled={saving}
-            className="mt-3 w-full rounded-full border border-gray-300 dark:border-neutral-700 py-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:border-gray-400 disabled:opacity-50"
+            className={buttonClasses('secondary', 'md', 'mt-3 w-full')}
           >
             {getText('Encender modo prueba por 24 horas', 'Turn on test mode for 24 hours')}
           </button>

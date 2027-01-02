@@ -7,6 +7,7 @@
 //  - Destacado (Sopa del día, Desayuno): tarjeta grande con el precio del plato enlazado; puede tener horario.
 // Los precios NUNCA se escriben acá: salen del catálogo, así un cambio de precio llega solo a la TV.
 import { useMemo, useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
 import { WEEK_DAYS, type DailyMenu, type DailyMenuSection, type DailySectionKind, type WeekDayKey } from '@/lib/board-layouts';
@@ -141,7 +142,7 @@ export function DailyMenuEditor({ slug, initialMenu, products, getText }: Props)
           type="button"
           onClick={save}
           disabled={saving || !dirty}
-          className="rounded-full bg-brand-primary px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+          className={buttonClasses('primary', 'sm')}
         >
           {saving ? getText('Guardando…', 'Saving…') : dirty ? getText('Guardar menú', 'Save menu') : getText('Guardado', 'Saved')}
         </button>
@@ -296,7 +297,7 @@ export function DailyMenuEditor({ slug, initialMenu, products, getText }: Props)
             type="button"
             onClick={() => setSections([...sections, emptySection(k)])}
             disabled={sections.length >= 12}
-            className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-40 dark:border-neutral-700"
+            className={buttonClasses('secondary', 'sm')}
           >
             + {KIND_LABEL[k][lang]}
           </button>

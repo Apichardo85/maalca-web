@@ -4,6 +4,7 @@
 // Plantilla del contrato de edición del sello (ImprintContractService en el API). Texto en español e inglés con
 // etiquetas {{Clave}} que se llenan con los términos de cada autor al firmar. Sin plantilla propia se usa la base
 // de MaalCa. Cambiarla no toca los contratos ya firmados: cada firma guarda su copia del texto.
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useState } from 'react';
 import type { ImprintContractTemplate } from '@/lib/creator';
 
@@ -18,8 +19,8 @@ interface Props {
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 export function ContractTemplatePanel({ slug, getText, lang, toastError, toastSuccess }: Props) {
   const [tpl, setTpl] = useState<ImprintContractTemplate | null>(null);

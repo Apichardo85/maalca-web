@@ -7,6 +7,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { formatDate, readApiError } from '@/lib/receivables';
 import type { Vehicle } from '@/lib/delivery';
 import { downloadCsv, safeHttps, toCsv, type FuelEntry, type Profitability } from '@/lib/fleet';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
   slug: string;
@@ -29,7 +30,7 @@ export function FleetTab({ slug, vehicles, notify }: Props) {
   const [busy, setBusy] = useState(false);
 
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const outlineBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
+  const outlineBtn = buttonClasses('secondary', 'sm');
   const money = (v: number) => (report && report !== 'error' ? `${report.currency} ${v.toFixed(2)}` : v.toFixed(2));
 
   async function loadReport() {
@@ -227,7 +228,7 @@ export function FleetTab({ slug, vehicles, notify }: Props) {
             </div>
             <div className="flex gap-2">
               <button type="button" disabled={busy} onClick={() => setForm(null)} className={outlineBtn}>{t('Cancelar', 'Cancel')}</button>
-              <button type="button" disabled={busy} onClick={addFuel} className="rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50" style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}>
+              <button type="button" disabled={busy} onClick={addFuel} className={buttonClasses('primary', 'sm')}>
                 {busy ? t('Guardando…', 'Saving…') : t('Guardar carga', 'Save fill-up')}
               </button>
             </div>

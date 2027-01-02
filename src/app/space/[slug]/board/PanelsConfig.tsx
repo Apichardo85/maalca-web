@@ -3,6 +3,7 @@
 // Configuración del diseño "Flyers verticales" (layout Panels): cómo está montada la TV y qué
 // flyer va en cada espacio. Se usa para la pantalla base (negocio) y para cada pantalla extra
 // (con "Heredar del negocio"). El board resuelve: pantalla ?? negocio ?? [Menú del día, Comerciales].
+import { TreePalm } from 'lucide-react';
 import { MAX_PANELS, type BoardOrientation, type BoardPanel, type BoardPanelStyle } from '@/lib/board-layouts';
 
 interface Props {
@@ -152,9 +153,9 @@ export function PanelsConfig({ orientation, panels, categories, images, allowInh
                             type="button"
                             disabled={disabled || inheritPanels}
                             onClick={() => setStyle(i, st)}
-                            className={`flex-1 rounded-full border px-2 py-1 text-xs font-medium disabled:opacity-50 ${active ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700'}`}
+                            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border px-2 py-1 text-xs font-medium disabled:opacity-50 ${active ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700'}`}
                           >
-                            {st === 'Modern' ? getText('Moderno', 'Modern') : getText('Tropical 🌺', 'Tropical 🌺')}
+                            {st === 'Modern' ? getText('Moderno', 'Modern') : <>{getText('Tropical', 'Tropical')}<TreePalm className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></>}
                           </button>
                         );
                       })}

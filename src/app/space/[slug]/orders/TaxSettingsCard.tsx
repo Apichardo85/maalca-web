@@ -3,6 +3,8 @@
 // Impuesto de venta del negocio. Sin tasa = como siempre (sin impuesto calculado). Con tasa, el API calcula el
 // impuesto de cada pedido online (tienda, menú y kiosko) y la página muestra el mismo cálculo antes de pagar.
 // Las listas de precio marcadas "exentas" (reventa) no pagan impuesto.
+import { buttonClasses } from '@/components/ds/Button';
+import { Receipt } from 'lucide-react';
 import { useState } from 'react';
 
 export interface TaxSettings {
@@ -60,7 +62,7 @@ export function TaxSettingsCard({
     <div className="mt-4 max-w-3xl rounded-2xl border border-gray-200/70 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-start justify-between gap-3 text-left">
         <div>
-          <h2 className="text-sm font-semibold">🧾 {getText('Impuesto de venta', 'Sales tax')}</h2>
+          <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold"><Receipt className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Impuesto de venta', 'Sales tax')}</h2>
           <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">{summary}</p>
         </div>
         <span className="text-xs font-medium text-brand-primary">{open ? getText('Cerrar', 'Close') : getText('Configurar', 'Configure')}</span>
@@ -122,7 +124,7 @@ export function TaxSettingsCard({
             type="button"
             onClick={save}
             disabled={saving}
-            className="min-h-10 rounded-lg bg-brand-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            className={buttonClasses('primary', 'md')}
           >
             {saving ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
           </button>

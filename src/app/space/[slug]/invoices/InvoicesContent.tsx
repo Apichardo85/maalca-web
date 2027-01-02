@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonClasses } from '@/components/ds/Button';
+import { X, Trash } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -556,8 +558,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                 setShowForm(true);
               }
             }}
-            className="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold text-white"
-            style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+            className={buttonClasses('primary', 'md', 'shrink-0')}
           >
             {showForm ? getText('Cancelar', 'Cancel') : getText('+ Nueva factura', '+ New invoice')}
           </button>
@@ -632,7 +633,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                       aria-label={getText('Quitar línea', 'Remove line')}
                       className="mt-5 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-400 hover:border-red-300 hover:text-red-600 dark:hover:border-red-900/50 dark:hover:text-red-400"
                     >
-                      ✕
+                      <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -717,8 +718,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
               type="button"
               onClick={handleCreate}
               disabled={!customerId || lines.every((l) => !l.description.trim()) || saving}
-              className="w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+              className={buttonClasses('primary', 'md', 'w-full')}
             >
               {saving
                 ? editingInvoiceId
@@ -770,7 +770,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                   aria-pressed={statusFilter === key}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     statusFilter === key
-                      ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+                      ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                       : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                   }`}
                 >
@@ -783,7 +783,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                 aria-pressed={showFilters}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   customerFilter || fromDate || toDate
-                    ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+                    ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                     : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                 }`}
               >
@@ -960,8 +960,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         type="button"
                         onClick={() => generatePaymentLink(invoice)}
                         disabled={generatingLink === invoice.id}
-                        className="flex min-h-11 items-center justify-center rounded-full px-3 text-xs font-semibold text-white disabled:opacity-40"
-                        style={{ backgroundColor: 'var(--brand-primary, #045AFE)' }}
+                        className={buttonClasses('primary', 'sm')}
                       >
                         {generatingLink === invoice.id
                           ? getText('Generando…', 'Generating…')
@@ -973,7 +972,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         type="button"
                         onClick={() => markPaid(invoice)}
                         disabled={markingPaid === invoice.id}
-                        className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold disabled:opacity-40"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Marcar pagada', 'Mark paid')}
                       </button>
@@ -981,7 +980,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                     <button
                       type="button"
                       onClick={() => setExpandedId((prev) => (prev === invoice.id ? null : invoice.id))}
-                      className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold"
+                      className={buttonClasses('secondary', 'sm')}
                     >
                       {expandedId === invoice.id ? getText('Ocultar', 'Hide') : getText('Ver detalle', 'View detail')}
                     </button>
@@ -1023,7 +1022,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                       <button
                         type="button"
                         onClick={() => handleDownloadPdf(invoice)}
-                        className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Descargar PDF', 'Download PDF')}
                       </button>
@@ -1040,7 +1039,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         <button
                           type="button"
                           onClick={() => startCorrection(invoice)}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {getText('Crear factura corregida', 'Create correction invoice')}
                         </button>
@@ -1049,7 +1048,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         <button
                           type="button"
                           onClick={() => startEdit(invoice)}
-                          className="flex min-h-11 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold"
+                          className={buttonClasses('secondary', 'sm')}
                         >
                           {getText('Editar', 'Edit')}
                         </button>
@@ -1074,9 +1073,9 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                         <button
                           type="button"
                           onClick={() => setDeleteTargetId(invoice.id)}
-                          className="mt-3 text-xs font-medium text-gray-400 hover:text-red-500 dark:text-neutral-600"
+                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-red-500 dark:text-neutral-600"
                         >
-                          🗑️ {getText('Borrar permanentemente', 'Delete permanently')}
+                          <Trash className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Borrar permanentemente', 'Delete permanently')}
                         </button>
                       )
                     )}
@@ -1089,7 +1088,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                     <button
                       type="button"
                       onClick={() => copyLink(invoice.id, paymentLink)}
-                      className="shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-1 text-xs font-semibold"
+                      className={buttonClasses('secondary', 'sm', 'shrink-0')}
                     >
                       {copiedId === invoice.id ? getText('¡Copiado!', 'Copied!') : getText('Copiar link', 'Copy link')}
                     </button>
@@ -1173,7 +1172,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                 type="button"
                 onClick={confirmVoid}
                 disabled={!voidReason.trim() || voiding}
-                className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+                className={buttonClasses('danger', 'md', 'flex-1')}
               >
                 {voiding ? getText('Anulando…', 'Voiding…') : getText('Anular factura', 'Void invoice')}
               </button>
@@ -1184,7 +1183,7 @@ export function InvoicesContent({ slug, currency, initialInvoices, customers, ca
                   setVoidReason('');
                 }}
                 disabled={voiding}
-                className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40"
+                className={buttonClasses('secondary', 'md')}
               >
                 {getText('Cancelar', 'Cancel')}
               </button>

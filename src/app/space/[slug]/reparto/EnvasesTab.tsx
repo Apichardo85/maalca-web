@@ -6,6 +6,7 @@ import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import type { BrandInfo } from '@/lib/pdf/document';
 import { readApiError } from '@/lib/receivables';
 import { ANAQUEL_STATUSES, type Anaquel, type ContainerType } from '@/lib/delivery';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface Customer {
   id: string;
@@ -54,8 +55,7 @@ export function EnvasesTab({ slug, types, anaqueles, customers, businessName, br
   const [saving, setSaving] = useState(false);
 
   const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-  const ghost = 'rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-semibold';
-  const brand = { backgroundColor: 'var(--brand-primary, #045AFE)' };
+  const ghost = buttonClasses('secondary', 'sm');
   const statusLabel: Record<string, string> = {
     disponible: getText('Disponible', 'Available'),
     activo: getText('Activo', 'Active'),
@@ -162,7 +162,7 @@ export function EnvasesTab({ slug, types, anaqueles, customers, businessName, br
       <section>
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">{getText('Tipos de envase', 'Container types')}</h2>
-          <button type="button" onClick={() => setTypeForm({ id: null, name: '', liters: '', deposit: '', isActive: true })} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+          <button type="button" onClick={() => setTypeForm({ id: null, name: '', liters: '', deposit: '', isActive: true })} className={buttonClasses('secondary', 'md')}>
             {getText('Nuevo tipo', 'New type')}
           </button>
         </div>
@@ -178,8 +178,8 @@ export function EnvasesTab({ slug, types, anaqueles, customers, businessName, br
               {getText('Activo', 'Active')}
             </label>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setTypeForm(null)} disabled={saving} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">{getText('Cancelar', 'Cancel')}</button>
-              <button type="button" onClick={saveType} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={brand}>{getText('Guardar', 'Save')}</button>
+              <button type="button" onClick={() => setTypeForm(null)} disabled={saving} className={buttonClasses('secondary', 'md')}>{getText('Cancelar', 'Cancel')}</button>
+              <button type="button" onClick={saveType} disabled={saving} className={buttonClasses('primary', 'md')}>{getText('Guardar', 'Save')}</button>
             </div>
           </div>
         )}
@@ -208,10 +208,10 @@ export function EnvasesTab({ slug, types, anaqueles, customers, businessName, br
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{getText('Anaqueles', 'Racks')}</h2>
           <div className="flex gap-2">
-            <button type="button" onClick={() => printLabels(shownRacks)} disabled={shownRacks.length === 0} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold disabled:opacity-50">
+            <button type="button" onClick={() => printLabels(shownRacks)} disabled={shownRacks.length === 0} className={buttonClasses('secondary', 'md')}>
               {getText('Imprimir QR', 'Print QR')} ({shownRacks.length})
             </button>
-            <button type="button" onClick={() => setRackForm({ id: null, customerId: '', label: '', location: '', capacity: '', status: '' })} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => setRackForm({ id: null, customerId: '', label: '', location: '', capacity: '', status: '' })} className={buttonClasses('secondary', 'md')}>
               {getText('Nuevo anaquel', 'New rack')}
             </button>
           </div>
@@ -243,8 +243,8 @@ export function EnvasesTab({ slug, types, anaqueles, customers, businessName, br
               </select>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => { setRackForm(null); setCustQuery(''); }} disabled={saving} className="rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-semibold">{getText('Cancelar', 'Cancel')}</button>
-              <button type="button" onClick={saveRack} disabled={saving} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" style={brand}>{getText('Guardar', 'Save')}</button>
+              <button type="button" onClick={() => { setRackForm(null); setCustQuery(''); }} disabled={saving} className={buttonClasses('secondary', 'md')}>{getText('Cancelar', 'Cancel')}</button>
+              <button type="button" onClick={saveRack} disabled={saving} className={buttonClasses('primary', 'md')}>{getText('Guardar', 'Save')}</button>
             </div>
           </div>
         )}

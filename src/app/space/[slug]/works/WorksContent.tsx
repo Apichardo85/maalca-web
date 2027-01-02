@@ -4,8 +4,10 @@
 // Obras del autor (businessType 'creator'): ficha de cada libro, capítulos con su texto y qué se puede leer
 // gratis en la página pública (abierta / muestra / cerrada, más una ventana de tiempo que la abre completa).
 // Mismo patrón de página propia que /vehicles y /programs. La regla de lectura la aplica el API (WorkService).
+import { buttonClasses } from '@/components/ds/Button';
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { BookOpen, X } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
 import { Toast } from '@/components/ui/Toast';
@@ -33,9 +35,9 @@ interface Props {
 const inputClass = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const labelClass = 'mb-1 block text-xs font-medium text-gray-500 dark:text-neutral-400';
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn = 'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn = 'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300 disabled:opacity-40';
-const dangerBtn = 'rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-600 dark:border-red-800 dark:text-red-400';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
+const dangerBtn = buttonClasses('secondary', 'md', 'border-red-300 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string; status?: number }> {
   try {
@@ -312,7 +314,7 @@ export function WorksContent({ slug, initialWorks }: Props) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={w.coverUrl} alt="" className="h-20 w-14 flex-none rounded object-cover" />
                   ) : (
-                    <div className="flex h-20 w-14 flex-none items-center justify-center rounded bg-gray-100 text-xl dark:bg-neutral-800">📖</div>
+                    <div className="flex h-20 w-14 flex-none items-center justify-center rounded bg-gray-100 dark:bg-neutral-800"><BookOpen className="h-6 w-6 text-text-muted" strokeWidth={1.75} aria-hidden="true" /></div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -443,7 +445,7 @@ export function WorksContent({ slug, initialWorks }: Props) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={form[field]} alt="" className="h-28 w-20 rounded object-cover" />
                 ) : (
-                  <div className="flex h-28 w-20 items-center justify-center rounded bg-gray-100 text-2xl dark:bg-neutral-800">📖</div>
+                  <div className="flex h-28 w-20 items-center justify-center rounded bg-gray-100 dark:bg-neutral-800"><BookOpen className="h-8 w-8 text-text-muted" strokeWidth={1.75} aria-hidden="true" /></div>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <label className={`${secondaryBtn} cursor-pointer`}>
@@ -524,7 +526,7 @@ export function WorksContent({ slug, initialWorks }: Props) {
               <div key={i} className="flex gap-2">
                 <input className={`${inputClass} w-40 flex-none`} value={l.label} placeholder="Amazon" onChange={(e) => set('buyLinks', form.buyLinks.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
                 <input className={inputClass} value={l.url} placeholder="https://" onChange={(e) => set('buyLinks', form.buyLinks.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
-                <button type="button" aria-label={getText('Quitar enlace', 'Remove link')} className="px-2 text-gray-400 hover:text-red-500" onClick={() => set('buyLinks', form.buyLinks.filter((_, j) => j !== i))}>✕</button>
+                <button type="button" aria-label={getText('Quitar enlace', 'Remove link')} className="px-2 text-gray-400 hover:text-red-500" onClick={() => set('buyLinks', form.buyLinks.filter((_, j) => j !== i))}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
               </div>
             ))}
             {form.buyLinks.length < 8 && (
@@ -659,7 +661,7 @@ export function WorksContent({ slug, initialWorks }: Props) {
             {getText('El interior de la tapa blanda, al tamaño del libro, con márgenes del lomo, encabezados y números de página. Se guarda como PDF desde Chrome y se sube a KDP Print, IngramSpark o Lulu.',
               'The paperback interior at trim size, with gutter margins, running heads and page numbers. Save it as PDF from Chrome and upload it to KDP Print, IngramSpark or Lulu.')}
           </p>
-          <a href={`/imprimir/${slug}/${editing.id}`} target="_blank" rel="noopener" className="mt-3 inline-block rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-neutral-200 hover:border-gray-400">
+          <a href={`/imprimir/${slug}/${editing.id}`} target="_blank" rel="noopener" className={buttonClasses('secondary', 'md', 'mt-3')}>
             {getText('Armar edición impresa', 'Build print edition')}
           </a>
         </div>
@@ -853,7 +855,7 @@ function ChaptersPanel({
                   <button type="button" className="text-xs text-gray-500" onClick={() => setConfirmId(null)}>{getText('No', 'No')}</button>
                 </span>
               ) : (
-                <button type="button" aria-label={getText('Eliminar capítulo', 'Delete chapter')} className="px-1 text-gray-400 hover:text-red-500" onClick={() => setConfirmId(c.id)}>✕</button>
+                <button type="button" aria-label={getText('Eliminar capítulo', 'Delete chapter')} className="px-1 text-gray-400 hover:text-red-500" onClick={() => setConfirmId(c.id)}><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
               )}
             </li>
           ))}

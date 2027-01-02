@@ -6,6 +6,7 @@
 // cupos, horario, dias de la semana y voluntarios requeridos -- mismo patron de pagina propia
 // que ActivitiesContent.tsx (Eventos), no un tab mas de Contenido.
 import { useState } from 'react';
+import { buttonClasses } from '@/components/ds/Button';
 import type { ChangeEvent } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { useToast } from '@/hooks/useToast';
@@ -24,10 +25,8 @@ const inputClass =
   'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
 const cardClass =
   'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
-const primaryBtn =
-  'rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
-const secondaryBtn =
-  'rounded-full border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-600 dark:text-neutral-300';
+const primaryBtn = buttonClasses('primary', 'md');
+const secondaryBtn = buttonClasses('secondary', 'md');
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; data: T | null; error?: string }> {
   try {
@@ -212,7 +211,7 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
           </p>
         </div>
         {!showForm && (
-          <button type="button" onClick={startCreate} className={`${primaryBtn} min-h-11`}>
+          <button type="button" onClick={startCreate} className={primaryBtn}>
             {getText('+ Nuevo programa', '+ New program')}
           </button>
         )}
@@ -410,7 +409,7 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
                 aria-pressed={visFilter === key}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   visFilter === key
-                    ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+                    ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                     : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                 }`}
               >
@@ -472,7 +471,7 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => startEdit(p)} className={`${secondaryBtn} min-h-11`}>
+                <button type="button" onClick={() => startEdit(p)} className={secondaryBtn}>
                   {getText('Editar', 'Edit')}
                 </button>
                 {confirmingDeleteId === p.id ? (
@@ -480,16 +479,16 @@ export function ProgramsContent({ slug, initialPrograms }: Props) {
                     <button
                       type="button"
                       onClick={() => handleDelete(p.id)}
-                      className="min-h-11 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                      className={buttonClasses('danger', 'md')}
                     >
                       {getText('Confirmar', 'Confirm')}
                     </button>
-                    <button type="button" onClick={() => setConfirmingDeleteId(null)} className={`${secondaryBtn} min-h-11`}>
+                    <button type="button" onClick={() => setConfirmingDeleteId(null)} className={secondaryBtn}>
                       {getText('Cancelar', 'Cancel')}
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setConfirmingDeleteId(p.id)} className={`${secondaryBtn} min-h-11`}>
+                  <button type="button" onClick={() => setConfirmingDeleteId(p.id)} className={secondaryBtn}>
                     {getText('Eliminar', 'Delete')}
                   </button>
                 )}

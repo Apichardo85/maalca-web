@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { TriangleExclamationPoint, X } from 'lucide-react';
+import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
 import { useToast } from '@/hooks/useToast';
@@ -581,7 +583,7 @@ export function BoardContent({
           <button
             type="button"
             onClick={() => copyLink(`/${slug}/board`)}
-            className="ml-1 rounded-full border border-gray-300 dark:border-neutral-700 px-2.5 py-0.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary"
+            className={buttonClasses('secondary', 'sm', 'ml-1')}
           >
             {getText('Copiar link', 'Copy link')}
           </button>
@@ -646,7 +648,7 @@ export function BoardContent({
             <button
               onClick={saveFrequency}
               disabled={savingFrequency}
-              className="rounded-full bg-brand-primary px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+              className={buttonClasses('primary', 'sm')}
             >
               {savingFrequency ? getText('Guardando…', 'Saving…') : getText('Guardar', 'Save')}
             </button>
@@ -783,7 +785,7 @@ export function BoardContent({
             </div>
             <button
               onClick={() => setAddingScreen((v) => !v)}
-              className="shrink-0 rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary"
+              className={buttonClasses('secondary', 'sm', 'shrink-0')}
             >
               {addingScreen ? getText('Cancelar', 'Cancel') : getText('+ Agregar', '+ Add')}
             </button>
@@ -815,7 +817,7 @@ export function BoardContent({
               <button
                 onClick={createScreen}
                 disabled={creatingScreen || !newScreenName.trim()}
-                className="rounded-full bg-brand-primary px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                className={buttonClasses('primary', 'sm')}
               >
                 {creatingScreen ? getText('Creando…', 'Creating…') : getText('Crear', 'Create')}
               </button>
@@ -870,13 +872,13 @@ export function BoardContent({
                       </button>
                       <button
                         onClick={() => copyLink(`/${slug}/board/${screen.id}`)}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {getText('Copiar link', 'Copy link')}
                       </button>
                       <button
                         onClick={() => setEditingScreenId((id) => (id === screen.id ? null : screen.id))}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary"
+                        className={buttonClasses('secondary', 'sm')}
                       >
                         {editingScreenId === screen.id ? getText('Cerrar', 'Close') : getText('Editar', 'Edit')}
                       </button>
@@ -884,7 +886,7 @@ export function BoardContent({
                         onClick={() => deleteScreen(screen.id, screen.name)}
                         disabled={screenBusyId === screen.id || !!screen.wallId}
                         title={screen.wallId ? getText('Es parte de un muro: achica o elimina el muro abajo.', 'Part of a wall: shrink or delete the wall below.') : undefined}
-                        className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                        className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}
                       >
                         {getText('Eliminar', 'Delete')}
                       </button>
@@ -1040,9 +1042,11 @@ export function BoardContent({
                                   disabled={screenBusyId === screen.id}
                                   onClick={() => toggleScreenCategory(screen, stale)}
                                   title={getText('Esta categoría ya no existe en tu menú. Toca para quitarla.', 'This category no longer exists in your menu. Tap to remove it.')}
-                                  className="rounded-full border border-red-300 bg-red-50 px-3 py-1 text-xs font-medium text-red-600 disabled:opacity-50 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-3 py-1 text-xs font-medium text-red-600 disabled:opacity-50 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
                                 >
-                                  ⚠ {stale} ✕
+                                  <TriangleExclamationPoint className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                  {stale}
+                                  <X className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                 </button>
                               ))}
                           </div>
@@ -1183,14 +1187,14 @@ export function BoardContent({
                   <button
                     onClick={() => toggleActive(ad)}
                     disabled={busyId === ad.id}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-50"
+                    className={buttonClasses('secondary', 'sm')}
                   >
                     {ad.active ? getText('Pausar', 'Pause') : getText('Activar', 'Activate')}
                   </button>
                   <button
                     onClick={() => deleteAd(ad.id)}
                     disabled={busyId === ad.id}
-                    className="rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-500 hover:border-red-400 hover:text-red-500 disabled:opacity-50"
+                    className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}
                   >
                     {getText('Eliminar', 'Delete')}
                   </button>
