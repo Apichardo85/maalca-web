@@ -3,7 +3,7 @@
 // Atributos de tienda de un producto (Retail): marca, variante, peso/medidas para cotizar envíos, material
 // peligroso (perfumes → solo envío terrestre), advertencia de asfixia (juguetes) y reglas de cantidad por pedido.
 // Lo usan NewItemForm y EditForm. Todo es opcional: un producto sin nada de esto se vende como siempre.
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import type { ChokingWarning, ProductSpec, RetailAttributes } from '@/lib/commerce';
 
 export interface RetailAttributesForm {
@@ -264,8 +264,8 @@ function SpecsEditor({
                 <input className={inputCls} value={row.valueEn} onChange={(e) => setRow(i, 'valueEn', e.target.value)} maxLength={300} aria-label={getText('Valor en inglés', 'Value in English')} placeholder={getText('En inglés (opcional)', 'In English (optional)')} />
               </div>
               <div className="mt-2 flex justify-end gap-2">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="h-11 w-11 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 disabled:opacity-40">↑</button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={getText('Bajar', 'Move down')} className="h-11 w-11 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 disabled:opacity-40">↓</button>
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={getText('Bajar', 'Move down')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
                 <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={getText('Quitar fila', 'Remove row')} className="inline-flex items-center justify-center h-11 w-11 rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-red-600"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
               </div>
             </div>

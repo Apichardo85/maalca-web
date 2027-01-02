@@ -758,7 +758,7 @@ export function ProposalsContent({ slug, currency, initialProposals, customers, 
                     onClick={() => setStatusFilter(key as 'all' | ProposalRow['status'])}
                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       statusFilter === key
-                        ? 'border-brand-primary bg-brand-primary text-white'
+                        ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                         : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                     }`}
                   >

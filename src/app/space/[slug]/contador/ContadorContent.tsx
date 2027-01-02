@@ -7,7 +7,7 @@
 // se queda con el más reciente por categoría, así que reenviar nunca duplica. Sin nombres ni datos personales.
 
 import { buttonClasses } from '@/components/ds/Button';
-import { Repeat } from 'lucide-react';
+import { Repeat, ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -298,7 +298,7 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
                 >
                   <span className="block text-lg font-bold text-gray-900 dark:text-white">{pickName(language, s.session.serviceName, s.session.serviceNameEn)}</span>
                   <span className="mt-1 block text-sm text-gray-600 dark:text-neutral-300">
-                    {s.session.serviceDate} · {localTotals(s).total} {getText('contados', 'counted')} — {getText('seguir contando →', 'keep counting →')}
+                    {s.session.serviceDate} · {localTotals(s).total} {getText('contados', 'counted')} — <span className="inline-flex items-center gap-1.5">{getText('seguir contando', 'keep counting')} <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></span>
                   </span>
                 </button>
               ))}
@@ -312,8 +312,8 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
             <div className="mt-2 rounded-2xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-neutral-700 dark:text-neutral-400">
               {getText('Todavía no hay servicios para contar.', 'There are no services to count yet.')}
               {canConfigure && (
-                <Link href={`/space/${slug}/servicios?tab=config`} className="mt-2 block font-semibold text-brand-primary">
-                  {getText('Configúralos en Registro de servicios →', 'Set them up in Service log →')}
+                <Link href={`/space/${slug}/servicios?tab=config`} className="mt-2 flex items-center justify-center gap-1.5 font-semibold text-brand-primary">
+                  {getText('Configúralos en Registro de servicios', 'Set them up in Service log')} <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               )}
             </div>
@@ -346,8 +346,8 @@ export function ContadorContent({ slug, groups, types, canConfigure }: Props) {
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-4xl flex-col px-4 py-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <button type="button" onClick={() => setActiveId(null)} className="text-sm font-medium text-gray-500 hover:text-gray-800 dark:text-neutral-400 dark:hover:text-white">
-            ← {getText('Servicios', 'Services')}
+          <button type="button" onClick={() => setActiveId(null)} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800 dark:text-neutral-400 dark:hover:text-white">
+            <ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Servicios', 'Services')}
           </button>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{pickName(language, active.session.serviceName, active.session.serviceNameEn)}</h1>
           <p className="text-sm text-gray-500 dark:text-neutral-400">{active.session.serviceDate}</p>

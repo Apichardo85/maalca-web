@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -91,8 +92,9 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500">{getText('Cobros y crédito', 'Collections and credit')}</h2>
-            <Link href={`/space/${slug}/contratos`} className="text-xs font-semibold text-brand-primary hover:underline">
-              {getText('Ir a Contratos y cobros →', 'Go to Contracts & collections →')}
+            <Link href={`/space/${slug}/contratos`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline">
+              {getText('Ir a Contratos y cobros', 'Go to Contracts & collections')}
+              <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -144,8 +146,9 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500">{getText('Utilidad por mes', 'Profit by month')}</h2>
-            <Link href={`/space/${slug}/gastos`} className="text-xs font-semibold text-brand-primary hover:underline">
-              {getText('Ir a Gastos y utilidad →', 'Go to Expenses & profit →')}
+            <Link href={`/space/${slug}/gastos`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline">
+              {getText('Ir a Gastos y utilidad', 'Go to Expenses & profit')}
+              <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
           <div className={`${card} mt-3`}>
@@ -175,8 +178,9 @@ export function OperationStats({ slug, data }: { slug: string; data: OperationDa
         <section>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-widest text-gray-400 dark:text-neutral-500">{getText('Reparto', 'Delivery')}</h2>
-            <Link href={`/space/${slug}/reparto`} className="text-xs font-semibold text-brand-primary hover:underline">
-              {getText('Ir a Reparto →', 'Go to Delivery →')}
+            <Link href={`/space/${slug}/reparto`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline">
+              {getText('Ir a Reparto', 'Go to Delivery')}
+              <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">

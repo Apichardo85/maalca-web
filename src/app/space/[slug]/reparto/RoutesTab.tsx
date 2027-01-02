@@ -13,7 +13,7 @@ import type { ServiceZone } from '@/lib/embarques';
 import { AnnouncementPanel } from '../embarques/AnnouncementPanel';
 import { PickupPayments } from '../embarques/PickupPayments';
 import { buttonClasses } from '@/components/ds/Button';
-import { MapPin, Phone, Truck, User, X } from 'lucide-react';
+import { MapPin, Phone, Truck, User, X, ChevronUp, ChevronDown } from 'lucide-react';
 
 interface Customer {
   id: string;
@@ -384,7 +384,7 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
               </span>
             </div>
           </div>
-          <span aria-hidden="true" className={`mt-1 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+          <ChevronDown aria-hidden="true" strokeWidth={1.75} className={`mt-1 h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
 
         {/* Mientras la ruta no haya salido, chofer y camión se cambian aquí mismo, sin abrir el formulario. */}
@@ -667,8 +667,8 @@ export function RoutesTab({ slug, currency = 'DOP', routes, vehicles, drivers, c
                       <span className="block break-words">{c?.name ?? id}</span>
                       {c && !c.address && <span className="block text-xs font-medium text-amber-700 dark:text-amber-400">{getText('Sin dirección', 'No address')}</span>}
                     </span>
-                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="h-8 w-8 rounded border border-gray-300 disabled:opacity-30 dark:border-neutral-700">↑</button>
-                    <button type="button" onClick={() => move(i, 1)} disabled={i === form.stops.length - 1} aria-label={getText('Bajar', 'Move down')} className="h-8 w-8 rounded border border-gray-300 disabled:opacity-30 dark:border-neutral-700">↓</button>
+                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={getText('Subir', 'Move up')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => move(i, 1)} disabled={i === form.stops.length - 1} aria-label={getText('Bajar', 'Move down')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"><ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
                     <button type="button" onClick={() => setForm({ ...form, stops: form.stops.filter((s) => s !== id) })} aria-label={getText('Quitar', 'Remove')} className="flex h-8 w-8 items-center justify-center rounded border border-gray-300 dark:border-neutral-700"><X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /></button>
                   </li>
                 );

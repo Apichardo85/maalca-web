@@ -316,7 +316,7 @@ export function ShippingContent({ slug, initialMethods, currency }: Props) {
                     <button type="button" onClick={() => startEdit(m)} className={buttonClasses('secondary', 'sm')}>
                       {getText('Editar', 'Edit')}
                     </button>
-                    <button type="button" onClick={() => remove(m)} className="min-h-9 rounded-full border border-red-300 px-3 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-500/40 dark:text-red-300 dark:hover:bg-red-950">
+                    <button type="button" onClick={() => remove(m)} className={buttonClasses('danger-outline', 'sm')}>
                       {getText('Eliminar', 'Delete')}
                     </button>
                   </div>

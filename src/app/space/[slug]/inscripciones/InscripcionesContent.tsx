@@ -21,8 +21,7 @@ interface Props {
 
 const cardClass = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const chipBase = 'rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors';
-const contactBtn =
-  'inline-flex min-h-9 items-center gap-1 rounded-full border border-gray-300 dark:border-neutral-700 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-neutral-300 hover:border-brand-primary hover:text-brand-primary';
+const contactBtn = buttonClasses('secondary', 'sm');
 
 const STATUS_LABELS: Record<Signup['status'], { es: string; en: string }> = {
   New: { es: 'Nueva', en: 'New' },
@@ -319,7 +318,7 @@ export function InscripcionesContent({ slug, canManage, initialSignups, events }
                       <button
                         type="button"
                         onClick={() => setConfirmingDeleteId(s.id)}
-                        className={buttonClasses('secondary', 'sm', 'text-gray-500 hover:border-red-400 hover:text-red-500')}
+                        className={buttonClasses('danger-outline', 'sm')}
                       >
                         {getText('Eliminar', 'Delete')}
                       </button>

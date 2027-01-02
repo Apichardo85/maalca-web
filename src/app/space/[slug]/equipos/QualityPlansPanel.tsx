@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { Modal } from '@/components/ui/Modal';
 import { equipApi, rangeLabel, ui, type QualityPlan } from '@/lib/equipment';
+import { buttonClasses } from '@/components/ds/Button';
 
 interface ParamDraft {
   key: number;
@@ -143,7 +144,7 @@ function PlanModal({ slug, plan, onClose, onSaved }: { slug: string; plan: Quali
 
         <div className="flex items-center justify-between">
           <h4 className="font-semibold">{t('Qué se mide', 'What is measured')}</h4>
-          <button type="button" className={ui.chip} onClick={() => setParams((p) => [...p, { key: nextKey++, id: null, name: '', nameEn: '', unit: '', kind: 'number', min: '', max: '', isRequired: true }])}>+ {t('Parámetro', 'Parameter')}</button>
+          <button type="button" className={buttonClasses('secondary', 'sm')} onClick={() => setParams((p) => [...p, { key: nextKey++, id: null, name: '', nameEn: '', unit: '', kind: 'number', min: '', max: '', isRequired: true }])}>+ {t('Parámetro', 'Parameter')}</button>
         </div>
         {params.length === 0 && <p className={ui.muted}>{t('Sin parámetros: la inspección solo registra el resultado.', 'No parameters: the inspection only records the result.')}</p>}
         <div className="space-y-2">

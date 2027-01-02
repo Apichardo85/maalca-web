@@ -4,6 +4,7 @@
 // Exportar una obra como libro (EPUB 3) desde los capítulos que ya están en la plataforma. Primero la revisión
 // previa del API (qué bloquea y qué conviene arreglar antes de subirlo a una tienda), después la descarga.
 // Lo usan la ficha de la obra (autor) y el panel del sello (editor): `base` es el proxy de obras de ese espacio.
+import { X } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReadingLang, WorkExportPreflight } from '@/lib/creator';
@@ -134,7 +135,7 @@ export function ExportPanel({ base, workId, getText, refreshKey }: Props) {
 
           {errors.length > 0 && (
             <ul className="space-y-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-              {errors.map((i) => <li key={i.code}>✕ {i.message}</li>)}
+              {errors.map((i) => <li key={i.code} className="flex gap-1.5"><X className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-danger" strokeWidth={2} aria-hidden="true" />{i.message}</li>)}
             </ul>
           )}
           {warnings.length > 0 && (

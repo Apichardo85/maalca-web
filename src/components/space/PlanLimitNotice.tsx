@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 
 interface Props {
@@ -17,7 +18,8 @@ export function PlanLimitNotice({ slug }: Props) {
         href={`/space/${slug}/settings`}
         className={buttonClasses('primary', 'sm')}
       >
-        Mejorar a Growth →
+        Mejorar a Growth
+        <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
       </Link>
     </div>
   );

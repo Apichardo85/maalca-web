@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Camera, Flame, Sprout, Star, WheatOff, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Camera, ChevronDown, ChevronUp, Flame, Sprout, Star, WheatOff, type LucideIcon } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -218,10 +218,10 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
                     key={key}
                     type="button"
                     onClick={() => setActiveTab(key)}
-                    className={`flex-shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    className={`flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                       activeTab === key
-                        ? 'bg-brand-primary text-white'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700'
+                        ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
+                        : 'border-transparent bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700'
                     }`}
                   >
                     {label}
@@ -285,9 +285,10 @@ export function CatalogView({ slug, plan, items: initialItems, productCount, bus
               {productCount >= limits.itemsPerBusiness && (
                 <Link
                   href={`/space/${slug}/settings`}
-                  className="text-xs font-medium text-brand-primary hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary hover:underline"
                 >
-                  {getText('Mejorar para más →', 'Upgrade for more →')}
+                  {getText('Mejorar para más', 'Upgrade for more')}
+                  <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               )}
             </div>
@@ -383,7 +384,7 @@ function ItemRow({
             <p className="mt-1 text-xs italic text-gray-400 dark:text-neutral-600">{getText('Sin descripción', 'No description')}</p>
           )}
         </div>
-        <span className="mt-1 flex-shrink-0 text-gray-400 dark:text-neutral-500" aria-hidden>{open ? '▴' : '▾'}</span>
+        <span className="mt-1 flex-shrink-0 text-gray-400 dark:text-neutral-500" aria-hidden>{open ? <ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> : <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />}</span>
       </button>
 
       {open && (
@@ -451,9 +452,10 @@ function ItemRow({
         </button>
         <Link
           href={`/space/${slug}/catalog/${item.id}/edit?from=catalog`}
-          className="flex min-h-11 items-center justify-center px-2 text-xs font-medium text-gray-500 dark:text-neutral-400 transition hover:text-gray-900 dark:hover:text-white"
+          className="flex min-h-11 items-center justify-center gap-1.5 px-2 text-xs font-medium text-gray-500 dark:text-neutral-400 transition hover:text-gray-900 dark:hover:text-white"
         >
-          {getText('Editar →', 'Edit →')}
+          {getText('Editar', 'Edit')}
+          <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
     </div>

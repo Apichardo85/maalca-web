@@ -233,7 +233,7 @@ export function CalidadContent({ slug, initialTests, initialMaintenance, initial
       <div className="mt-4 flex gap-2">
         {(['tests', 'maintenance'] as const).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? 'bg-brand-primary text-white' : 'border border-gray-300 dark:border-neutral-700'}`}>
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? 'border border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border border-gray-300 dark:border-neutral-700'}`}>
             {t === 'tests' ? getText('Análisis', 'Tests') : getText('Mantenimiento', 'Maintenance')}
           </button>
         ))}

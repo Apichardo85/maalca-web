@@ -167,7 +167,7 @@ export function CustomersPanel({ slug, lists, getText, onError, onSuccess }: Pro
       }}
       className={`min-h-9 rounded-full border px-3 text-xs font-medium ${
         filter === value
-          ? 'border-brand-primary bg-brand-primary text-white'
+          ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
           : 'border-border text-text-secondary hover:border-brand-primary'
       }`}
     >

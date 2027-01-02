@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Check } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { buttonClasses } from '@/components/ds/Button';
 import { track } from '@/lib/analytics';
@@ -155,7 +156,7 @@ export function PlanPicker({ slug, summary, successPath, cancelPath, defaultPlan
               )}
               <ul className="mt-3 space-y-1">
                 {(language === 'es' ? p.es : p.en).map((f) => (
-                  <li key={f} className="text-xs text-gray-600 dark:text-neutral-300">✓ {f}</li>
+                  <li key={f} className="flex gap-1.5 text-xs text-gray-600 dark:text-neutral-300"><Check className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-success" strokeWidth={2} aria-hidden="true" />{f}</li>
                 ))}
               </ul>
             </button>

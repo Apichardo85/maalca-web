@@ -9,7 +9,7 @@ import { Toast } from '@/components/ui/Toast';
 import { isPaidPlan } from '@/lib/plan-limits';
 import { ACCESS_CHOICES, accessLabel, accessValue, parseAccess, suggestedAccess } from '@/lib/access-profiles';
 import { buttonClasses } from '@/components/ds/Button';
-import { Camera, KeyRound, X } from 'lucide-react';
+import { Camera, KeyRound, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface PersonalMember {
   id: string;
@@ -1580,7 +1580,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                               disabled={taskBusyId === t.id}
                               className={buttonClasses('secondary', 'sm')}
                             >
-                              {getText('← Pendiente', '← Pending')}
+                              <ChevronLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('Pendiente', 'Pending')}
                             </button>
                           )}
                           {status !== 'InProgress' && (
@@ -1589,7 +1589,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                               disabled={taskBusyId === t.id}
                               className={buttonClasses('secondary', 'sm')}
                             >
-                              {status === 'Pending' ? getText('En progreso →', 'In progress →') : getText('← En progreso', '← In progress')}
+                              {status === 'Pending' ? <>{getText('En progreso', 'In progress')} <ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></> : <><ChevronLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> {getText('En progreso', 'In progress')}</>}
                             </button>
                           )}
                           {status !== 'Done' && (
@@ -1598,7 +1598,7 @@ export function EquipoContent({ slug, businessType, plan, role, initialPersonal,
                               disabled={taskBusyId === t.id}
                               className={buttonClasses('secondary', 'sm')}
                             >
-                              {getText('Hecho →', 'Done →')}
+                              {getText('Hecho', 'Done')} <ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             </button>
                           )}
                           {canManagePersonal && (

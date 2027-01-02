@@ -3,6 +3,7 @@
 // Líneas de una cotización: producto del catálogo (llave InventoryItemId) o línea libre, con cantidad, precio,
 // descuento e impuesto por línea. Los totales se calculan igual que ProposalLines en el API (el API los recalcula).
 import { useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 
 export interface ProposalLineDraft {
   inventoryItemId: string | null;
@@ -105,9 +106,9 @@ export function ProposalLinesEditor({
                   type="button"
                   onClick={() => onChange(lines.filter((_, j) => j !== i))}
                   aria-label={getText('Quitar línea', 'Remove line')}
-                  className="h-10 w-10 shrink-0 rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-400 hover:text-red-600"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-400 hover:text-red-600"
                 >
-                  ×
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
               {l.inventoryItemId && (

@@ -3,7 +3,7 @@
 // Configuración del diseño "Flyers verticales" (layout Panels): cómo está montada la TV y qué
 // flyer va en cada espacio. Se usa para la pantalla base (negocio) y para cada pantalla extra
 // (con "Heredar del negocio"). El board resuelve: pantalla ?? negocio ?? [Menú del día, Comerciales].
-import { TreePalm } from 'lucide-react';
+import { RectangleHorizontal, RectangleVertical, TreePalm } from 'lucide-react';
 import { MAX_PANELS, type BoardOrientation, type BoardPanel, type BoardPanelStyle } from '@/lib/board-layouts';
 
 interface Props {
@@ -93,10 +93,10 @@ export function PanelsConfig({ orientation, panels, categories, images, allowInh
                 </button>
               )}
               <button type="button" disabled={disabled} className={btn(!inheritOrientation && effOrientation === 'Landscape')} onClick={() => onChange({ orientation: 'Landscape', panels })}>
-                ▭ {getText('Horizontal · flyers lado a lado', 'Horizontal · flyers side by side')}
+                <span className="inline-flex items-center gap-1.5"><RectangleHorizontal className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Horizontal · flyers lado a lado', 'Horizontal · flyers side by side')}</span>
               </button>
               <button type="button" disabled={disabled} className={btn(!inheritOrientation && effOrientation === 'Portrait')} onClick={() => onChange({ orientation: 'Portrait', panels })}>
-                ▯ {getText('Vertical · un flyer', 'Vertical · one flyer')}
+                <span className="inline-flex items-center gap-1.5"><RectangleVertical className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />{getText('Vertical · un flyer', 'Vertical · one flyer')}</span>
               </button>
             </div>
           </div>

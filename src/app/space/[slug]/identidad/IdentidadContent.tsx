@@ -10,6 +10,7 @@ import { QrCopyButton } from './QrCopyButton';
 import { BusinessCard } from './BusinessCard';
 import { TableQrSheet } from './TableQrSheet';
 import { buttonClasses } from '@/components/ds/Button';
+import { ExternalLink } from 'lucide-react';
 
 interface Props {
   slug: string;
@@ -71,7 +72,7 @@ export function IdentidadContent({ slug, publicUrl, qrTargetUrl, qrDataUrl, busi
           'Your QR code and business card, ready to print or share.',
         )}
         steps={[
-          getText('El QR lleva a tu página pública; ábrela con Ver mi página → para revisarla.', 'The QR leads to your public page; open it with View my page → to check it.'),
+          getText('El QR lleva a tu página pública; ábrela con el botón Ver mi página para revisarla.', 'The QR leads to your public page; open it with the View my page button to check it.'),
           getText('Envía el enlace con Copiar link, o baja el QR con Descargar PNG o Descargar SVG.', 'Send the link with Copy link, or get the QR with Download PNG or Download SVG.'),
           getText('Toca Descargar tarjeta para bajar tu tarjeta con logo, contacto y QR.', 'Tap Download card to get your card with logo, contact info and QR.'),
           ...(business.business_type === 'restaurant'
@@ -114,7 +115,7 @@ export function IdentidadContent({ slug, publicUrl, qrTargetUrl, qrDataUrl, busi
               rel="noopener noreferrer"
               className={buttonClasses('secondary', 'md', 'w-full')}
             >
-              {getText('Ver mi página →', 'View my page →')}
+              {getText('Ver mi página', 'View my page')} <ExternalLink className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </a>
             <QrCopyButton text={publicUrl} />
             <div className="flex gap-3">

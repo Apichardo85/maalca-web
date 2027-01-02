@@ -116,10 +116,10 @@ export function ImageCropper({
             key={r.label}
             type="button"
             onClick={() => { setAspect(r.value); setCrop({ x: 0, y: 0 }); setZoom(1); }}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
               Math.abs(aspect - r.value) < 0.001
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
+                ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
+                : 'border-transparent bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
             }`}
           >
             {r.label}

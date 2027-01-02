@@ -10,7 +10,7 @@ import { safeHttps, type Carrier, type Shipment } from '@/lib/fleet';
 import { buttonClasses } from '@/components/ds/Button';
 
 const input = 'w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand-primary';
-const chip = 'min-h-9 rounded-full border border-border px-3 text-xs font-medium text-text-primary hover:border-brand-primary disabled:opacity-50';
+const chip = buttonClasses('secondary', 'sm');
 
 export function CarriersCard({ slug, notify }: { slug: string; notify: { success: (m: string) => void; error: (m: string) => void } }) {
   const { language } = useSimpleLanguage();

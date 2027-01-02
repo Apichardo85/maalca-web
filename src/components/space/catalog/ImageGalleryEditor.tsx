@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Star, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Star, X } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { ImageCropper } from '@/components/space/catalog/ImageCropper';
 import { parseApiError } from '@/lib/api-errors';
@@ -138,7 +138,7 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
                 aria-label={getText('Mover a la izquierda', 'Move left')}
                 className="flex h-8 w-8 items-center justify-center rounded-md bg-black/60 text-sm text-white disabled:opacity-30"
               >
-                ←
+                <ChevronLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </button>
               {idx !== 0 && (
                 <button
@@ -157,7 +157,7 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
                 aria-label={getText('Mover a la derecha', 'Move right')}
                 className="flex h-8 w-8 items-center justify-center rounded-md bg-black/60 text-sm text-white disabled:opacity-30"
               >
-                →
+                <ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -182,8 +182,8 @@ export function ImageGalleryEditor({ slug, itemId, images, onChange, onError, ma
 
       <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-600">
         {getText(
-          'La primera foto (Portada) es la que se usa en el catálogo y el Menu Board. Usa ✕ para quitar, ← → para ordenar y ⭐ para hacerla portada. JPEG, PNG, WebP · máx. 5 MB c/u.',
-          'The first photo (Cover) is the one used in the catalog and the Menu Board. Use ✕ to remove, ← → to reorder and ⭐ to make it the cover. JPEG, PNG, WebP · max. 5 MB each.',
+          'La primera foto (Portada) es la que se usa en el catálogo y el Menu Board. Usa la X para quitar, las flechas para ordenar y la estrella para hacerla portada. JPEG, PNG, WebP · máx. 5 MB c/u.',
+          'The first photo (Cover) is the one used in the catalog and the Menu Board. Use the X to remove, the arrows to reorder and the star to make it the cover. JPEG, PNG, WebP · max. 5 MB each.',
         )}
       </p>
 

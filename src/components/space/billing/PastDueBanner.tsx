@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { TriangleExclamationPoint } from 'lucide-react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
+import { buttonClasses } from '@/components/ds/Button';
 import { readApiError } from '@/lib/billing';
 
 /**
@@ -48,7 +49,7 @@ export function PastDueBanner({ slug, canManage }: { slug: string; canManage: bo
             type="button"
             onClick={openPortal}
             disabled={loading}
-            className="shrink-0 rounded-full bg-amber-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+            className={buttonClasses('secondary', 'sm', 'border-warning/50 text-warning hover:bg-warning-soft shrink-0')}
           >
             {loading ? getText('Redirigiendo...', 'Redirecting...') : getText('Actualizar tarjeta', 'Update card')}
           </button>

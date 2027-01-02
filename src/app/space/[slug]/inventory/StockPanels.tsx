@@ -8,7 +8,6 @@ import { buttonClasses } from '@/components/ds/Button';
 type Notify = (kind: 'success' | 'error', message: string) => void;
 
 const input = 'w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-sm';
-const chip = 'flex min-h-9 items-center justify-center rounded-full border border-gray-300 dark:border-neutral-700 px-3 text-xs font-semibold text-gray-600 dark:text-neutral-300 disabled:opacity-40';
 const card = 'rounded-2xl border border-gray-200/70 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4';
 const primary = buttonClasses('primary', 'md');
 
@@ -34,7 +33,7 @@ export function ExpiringPanel({ slug, notify, onOpenItem }: { slug: string; noti
       <div className="flex flex-wrap items-center gap-2">
         {[30, 60, 90, 180].map((d) => (
           <button key={d} type="button" onClick={() => setDays(d)}
-            className={`${chip} ${days === d ? 'border-brand-primary bg-brand-primary text-white dark:text-white' : ''}`}>
+            className={`flex min-h-9 items-center justify-center rounded-full border px-3 text-xs font-semibold disabled:opacity-40 ${days === d ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700 text-gray-600 dark:text-neutral-300'}`}>
             {t(`${d} días`, `${d} days`)}
           </button>
         ))}
@@ -129,7 +128,7 @@ export function SuppliersPanel({ slug, notify }: { slug: string; notify: Notify 
               {saving ? t('Guardando…', 'Saving…') : t('Guardar', 'Save')}
             </button>
             {editing !== 'new' && (
-              <button type="button" disabled={saving} onClick={() => save(false)} className={chip}>{t('Desactivar', 'Deactivate')}</button>
+              <button type="button" disabled={saving} onClick={() => save(false)} className={buttonClasses('secondary', 'sm')}>{t('Desactivar', 'Deactivate')}</button>
             )}
             <button type="button" onClick={() => setEditing(null)} className="text-xs text-gray-400 underline">{t('Cancelar', 'Cancel')}</button>
           </div>

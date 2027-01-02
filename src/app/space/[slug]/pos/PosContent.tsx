@@ -2,7 +2,7 @@
 
 import { buttonClasses } from '@/components/ds/Button';
 import type { LucideIcon } from 'lucide-react';
-import { Banknote, CreditCard, Landmark, BookOpen, Receipt, Monitor, ShoppingCart, Tag, CircleCheck } from 'lucide-react';
+import { Banknote, CreditCard, Landmark, BookOpen, Receipt, Monitor, ShoppingCart, Tag, CircleCheck, ChevronDown, Info } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { ModuleIntro } from '@/components/space/ModuleIntro';
@@ -399,7 +399,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
             </span>
             <span className="flex items-center gap-1 text-sm font-bold">
               {fmt(total)}
-              <span aria-hidden="true">▾</span>
+              <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </span>
           </button>
         )}
@@ -434,7 +434,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                   onClick={() => setCategory(ALL_TAB)}
                   className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                     category === ALL_TAB
-                      ? 'border-brand-primary bg-brand-primary text-white'
+                      ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                       : 'border-gray-300 text-gray-700 dark:border-neutral-700 dark:text-neutral-300'
                   }`}
                 >
@@ -447,7 +447,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                     onClick={() => setCategory(c)}
                     className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                       category === c
-                        ? 'border-brand-primary bg-brand-primary text-white'
+                        ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                         : 'border-gray-300 text-gray-700 dark:border-neutral-700 dark:text-neutral-300'
                     }`}
                   >
@@ -506,7 +506,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                       title={getText('Ver detalles', 'View details')}
                       className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-xs font-bold text-white backdrop-blur-sm hover:bg-black/70"
                     >
-                      i
+                      <Info className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -613,7 +613,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                     onClick={() => setTipMode((prev) => (prev === pct ? null : pct))}
                     className={`flex-1 rounded-full border px-2 py-1.5 text-xs font-semibold ${
                       tipMode === pct
-                        ? 'border-brand-primary bg-brand-primary text-white'
+                        ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                         : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                     }`}
                   >
@@ -625,7 +625,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                   onClick={() => setTipMode((prev) => (prev === 'custom' ? null : 'custom'))}
                   className={`flex-1 rounded-full border px-2 py-1.5 text-xs font-semibold ${
                     tipMode === 'custom'
-                      ? 'border-brand-primary bg-brand-primary text-white'
+                      ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                       : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                   }`}
                 >
@@ -676,6 +676,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                     <button
                       type="button"
                       onClick={() => setSplitCount((n) => Math.max(2, (n ?? 2) - 1))}
+                      aria-label={getText('Una persona menos', 'One fewer person')}
                       className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-300 text-sm font-bold hover:border-brand-primary hover:text-brand-primary dark:border-neutral-700"
                     >
                       −
@@ -686,6 +687,7 @@ export function PosContent({ slug, affiliateId, currency, items, businessType, c
                     <button
                       type="button"
                       onClick={() => setSplitCount((n) => Math.min(12, (n ?? 2) + 1))}
+                      aria-label={getText('Una persona más', 'One more person')}
                       className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-300 text-sm font-bold hover:border-brand-primary hover:text-brand-primary dark:border-neutral-700"
                     >
                       +

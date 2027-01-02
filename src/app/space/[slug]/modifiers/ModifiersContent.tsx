@@ -368,7 +368,7 @@ export function ModifiersContent({ slug, initialGroups }: Props) {
                   aria-pressed={reqFilter === key}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     reqFilter === key
-                      ? 'border-brand-primary bg-brand-primary text-white'
+                      ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                       : 'border-border text-text-secondary'
                   }`}
                 >

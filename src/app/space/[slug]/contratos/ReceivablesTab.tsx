@@ -15,6 +15,7 @@ import {
   moneyFormatter,
   readApiError,
 } from '@/lib/receivables';
+import { MessageCircle } from 'lucide-react';
 
 interface PayTarget {
   customerId: string;
@@ -305,7 +306,7 @@ export function ReceivablesTab({
                 {getText('Descargar PDF', 'Download PDF')}
               </button>
               <button type="button" onClick={() => whatsappStatement(statement)} className={buttonClasses('secondary', 'md')}>
-                WhatsApp
+                <MessageCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /> WhatsApp
               </button>
             </div>
 

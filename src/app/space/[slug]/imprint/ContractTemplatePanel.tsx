@@ -90,7 +90,7 @@ export function ContractTemplatePanel({ slug, getText, lang, toastError, toastSu
           <div className="flex gap-2">
             {(['es', 'en'] as const).map((l) => (
               <button key={l} type="button" onClick={() => setTab(l)}
-                className={`rounded-full px-3 py-1 text-sm font-medium ${tab === l ? 'bg-brand-primary text-white' : 'border border-gray-300 dark:border-neutral-700'}`}>
+                className={`rounded-full border px-3 py-1 text-sm font-medium ${tab === l ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 dark:border-neutral-700'}`}>
                 {l === 'es' ? 'Español' : 'English'}
               </button>
             ))}

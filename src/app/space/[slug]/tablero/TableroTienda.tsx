@@ -1,6 +1,6 @@
 'use client';
 
-import { Truck, ShoppingBag } from 'lucide-react';
+import { Truck, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
@@ -184,8 +184,8 @@ export function TableroTienda({ slug, currency, initialOrders }: Props) {
           </ul>
         )}
         {(toShip.length + toAttend.length > pending.length) && (
-          <Link href={`/space/${slug}/orders`} className="mt-3 inline-block text-sm font-semibold text-brand-primary">
-            {getText('Ver todos los pedidos →', 'See all orders →')}
+          <Link href={`/space/${slug}/orders`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary">
+            {getText('Ver todos los pedidos', 'See all orders')} <ArrowRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         )}
       </section>

@@ -76,12 +76,12 @@ export function SolicitudesContent({ slug, hasQuotes, hasMembers, proposals, lis
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
               className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                tab === t.key ? 'border-brand-primary bg-brand-primary text-white' : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
+                tab === t.key ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
               }`}
             >
               {t.label}
               {t.count > 0 && (
-                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-xs ${tab === t.key ? 'bg-white/25' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}`}>{t.count}</span>
+                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-xs ${tab === t.key ? 'bg-brand-primary/15' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}`}>{t.count}</span>
               )}
             </button>
           ))}

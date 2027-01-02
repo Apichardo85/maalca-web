@@ -42,10 +42,10 @@ export function MealPeriodEditor({ value, onChange, compact = false }: MealPerio
             key={p}
             type="button"
             onClick={() => toggle(p)}
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
+            className={`px-2.5 py-1 rounded-full border text-xs font-semibold transition-colors ${
               active
-                ? "bg-brand-primary text-white"
-                : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+                ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                : "border-transparent bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             {MEAL_PERIOD_LABELS[p]}

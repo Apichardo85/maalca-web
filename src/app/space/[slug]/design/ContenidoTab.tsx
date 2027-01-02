@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { TriangleExclamationPoint } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, TriangleExclamationPoint } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { useSimpleLanguage } from '@/hooks/useSimpleLanguage';
 import { parseApiError } from '@/lib/api-errors';
@@ -467,7 +467,7 @@ function CategoryTranslationsSection({
           aria-expanded={open}
           className="flex min-w-0 items-center gap-2 text-left"
         >
-          <span aria-hidden className={`inline-block text-xs text-gray-500 transition-transform dark:text-neutral-400 ${open ? 'rotate-90' : ''}`}>▶</span>
+          <ChevronRight aria-hidden="true" strokeWidth={1.75} className={`h-4 w-4 flex-shrink-0 text-gray-500 transition-transform dark:text-neutral-400 ${open ? 'rotate-90' : ''}`} />
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
             {getText('Nombres de categorías', 'Category names')}
           </h2>
@@ -639,17 +639,19 @@ function GallerySection({
                     type="button"
                     onClick={() => move(i, -1)}
                     disabled={i === 0}
-                    className="rounded bg-white/90 px-1.5 py-0.5 text-xs text-gray-700 disabled:opacity-30"
+                    aria-label={getText('Subir', 'Move up')}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/90 text-gray-700 disabled:opacity-40"
                   >
-                    ↑
+                    <ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => move(i, 1)}
                     disabled={i === images.length - 1}
-                    className="rounded bg-white/90 px-1.5 py-0.5 text-xs text-gray-700 disabled:opacity-30"
+                    aria-label={getText('Bajar', 'Move down')}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/90 text-gray-700 disabled:opacity-40"
                   >
-                    ↓
+                    <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
                 <button
@@ -841,16 +843,18 @@ function ListSection<T extends object>({
                     <button
                       onClick={() => move(i, -1)}
                       disabled={i === 0}
-                      className="flex min-h-11 min-w-11 items-center justify-center rounded-lg px-1.5 text-xs text-gray-400 dark:text-neutral-500 hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30"
+                      aria-label={getText('Subir', 'Move up')}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"
                     >
-                      ↑
+                      <ChevronUp className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => move(i, 1)}
                       disabled={i === items.length - 1}
-                      className="flex min-h-11 min-w-11 items-center justify-center rounded-lg px-1.5 text-xs text-gray-400 dark:text-neutral-500 hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30"
+                      aria-label={getText('Bajar', 'Move down')}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40"
                     >
-                      ↓
+                      <ChevronDown className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                     {confirmDeleteIndex === i ? (
                       <>
@@ -1107,10 +1111,10 @@ function CausasSection({
             key={t.value}
             type="button"
             onClick={() => setDraft({ ...draft, type: t.value })}
-            className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+            className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
               draft.type === t.value
-                ? 'bg-brand-primary text-white'
-                : 'bg-gray-100 dark:bg-neutral-700 text-gray-600 dark:text-neutral-300'
+                ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
+                : 'border-transparent bg-gray-100 dark:bg-neutral-700 text-gray-600 dark:text-neutral-300'
             }`}
           >
             {getText(t.es, t.en)}

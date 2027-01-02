@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Flame, Sprout, Star, WheatOff } from 'lucide-react';
+import { ArrowLeft, Flame, Sprout, Star, WheatOff } from 'lucide-react';
 import { buttonClasses } from '@/components/ds/Button';
 import { PlanLimitNotice } from '@/components/space/PlanLimitNotice';
 import { TrialExpiredNotice } from '@/components/space/TrialExpiredNotice';
@@ -280,8 +280,9 @@ export default function EditForm({
     <main className="min-h-screen bg-neutral-50 dark:bg-neutral-950 py-12 px-4">
       <div className="mx-auto max-w-md">
         <div className="mb-6 flex items-center gap-3">
-          <Link href={backHref} className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white">
-            ← {getText('Volver', 'Back')}
+          <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white">
+            <ArrowLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            {getText('Volver', 'Back')}
           </Link>
           <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
             {getText('Editar item', 'Edit item')}
@@ -655,7 +656,7 @@ export default function EditForm({
         <button
           onClick={deleteItem}
           disabled={busy}
-          className={buttonClasses('secondary', 'md', 'mt-3 w-full hover:border-red-200 hover:text-red-600 dark:hover:border-red-500/50 dark:hover:text-red-400')}
+          className={buttonClasses('danger-outline', 'md', 'mt-3 w-full')}
         >
           {getText('Eliminar item', 'Delete item')}
         </button>

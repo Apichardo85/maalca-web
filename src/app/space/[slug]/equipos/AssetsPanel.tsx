@@ -24,6 +24,7 @@ import {
   type QualityPlan,
   type TeamMemberLite,
 } from '@/lib/equipment';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function HealthBadge({ health, language }: { health: Health; language: 'es' | 'en' }) {
   const h = HEALTH_LABEL[health] ?? HEALTH_LABEL.ok;
@@ -136,9 +137,9 @@ export function AssetsPanel({ slug, canManage }: { slug: string; canManage: bool
       </div>
       {pages > 1 && (
         <div className="flex items-center gap-2">
-          <button type="button" className={ui.chip} disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</button>
+          <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label={t('Página anterior', 'Previous page')}><ChevronLeft className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
           <span className={ui.muted}>{page} / {pages}</span>
-          <button type="button" className={ui.chip} disabled={page >= pages} onClick={() => setPage(page + 1)}>›</button>
+          <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-muted disabled:opacity-40" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label={t('Página siguiente', 'Next page')}><ChevronRight className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" /></button>
         </div>
       )}
       {importing && <ImportEquipmentModal slug={slug} onClose={() => setImporting(false)} onDone={() => { void load(); void loadDemo(); }} />}

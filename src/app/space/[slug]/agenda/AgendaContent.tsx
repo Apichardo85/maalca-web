@@ -580,7 +580,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                         }}
                         className={`flex shrink-0 flex-col items-center rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                           active
-                            ? 'border-brand-primary bg-brand-primary text-white'
+                            ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                             : closed
                               ? 'border-gray-200 text-gray-300 dark:border-neutral-800 dark:text-neutral-600'
                               : 'border-gray-300 text-gray-700 dark:border-neutral-700 dark:text-neutral-300'
@@ -620,7 +620,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                             onClick={() => setTime(slot)}
                             className={`flex min-h-11 items-center justify-center rounded-lg border px-2 text-xs font-semibold transition-colors ${
                               active
-                                ? 'border-brand-primary bg-brand-primary text-white'
+                                ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                                 : 'border-gray-300 text-gray-700 dark:border-neutral-700 dark:text-neutral-300'
                             }`}
                           >
@@ -672,7 +672,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                     onClick={() => setDateFilter(key)}
                     className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       dateFilter === key
-                        ? 'border-brand-primary bg-brand-primary text-white'
+                        ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                         : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                     }`}
                   >
@@ -690,7 +690,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                       onClick={() => setStatusFilter(key)}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         statusFilter === key
-                          ? 'border-brand-primary bg-brand-primary text-white'
+                          ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
                           : 'border-gray-300 text-gray-600 dark:border-neutral-700 dark:text-neutral-300'
                       }`}
                     >
@@ -918,7 +918,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
               <button
                 type="button"
                 onClick={() => applyBlockPreset('lunch')}
-                className="min-h-[40px] rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary"
+                className={buttonClasses('secondary', 'sm')}
               >
                 {getText('Almuerzo 12:00–13:00', 'Lunch 12:00–13:00')}
               </button>
@@ -926,7 +926,7 @@ export function AgendaContent({ slug, canManage, initialAppointments, services, 
                 type="button"
                 onClick={() => applyBlockPreset('day')}
                 disabled={!blockDate}
-                className="min-h-[40px] rounded-full border border-gray-300 dark:border-neutral-700 px-4 text-xs font-medium hover:border-brand-primary hover:text-brand-primary disabled:opacity-40"
+                className={buttonClasses('secondary', 'sm')}
               >
                 {getText('Todo el día', 'Whole day')}
               </button>
