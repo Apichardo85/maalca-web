@@ -644,7 +644,7 @@ export function SpaceDashboard({
             <ModuleCard
               token="modules"
               title={getText('Explora más módulos', 'Explore more modules')}
-              body={getText('Ve qué más puedes activar →', 'See what else you can activate →')}
+              body={getText('Ve qué más puedes activar', 'See what else you can activate')}
               href={`/space/${business.slug}/modules`}
               compact
             />
